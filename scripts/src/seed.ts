@@ -1,5 +1,5 @@
 import { db, pool } from "@workspace/db";
-import { categoriesTable, listingsTable, wikiArticlesTable } from "@workspace/db";
+import { categoriesTable, listingsTable, tagsTable, wikiArticlesTable } from "@workspace/db";
 
 async function seed() {
   console.log("Seeding database...");
@@ -278,7 +278,25 @@ async function seed() {
     },
   ]);
 
-  console.log("Seed complete: 4 categories, 10 listings, 8 wiki articles");
+  const allTags = new Map<string, number>();
+  const listingRows = await db.select({ tags: listingsTable.tags }).from(listingsTable);
+  for (const row of listingRows) {
+    for (const tag of row.tags) {
+      allTags.set(tag, (allTags.get(tag) || 0) + 1);
+    }
+  }
+
+  if (allTags.size > 0) {
+    await db.insert(tagsTable).values(
+      Array.from(allTags.entries()).map(([name, count]) => ({
+        name,
+        slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        usageCount: count,
+      }))
+    );
+  }
+
+  console.log(`Seed complete: 4 categories, 10 listings, ${allTags.size} tags, 8 wiki articles`);
   await pool.end();
 }
 
