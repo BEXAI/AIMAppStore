@@ -46,7 +46,7 @@ export default function Browse() {
   const { data: listingsResponse, isLoading } = useGetListings({
     search: debouncedSearch || undefined,
     category: category !== "all" ? category : undefined,
-    sort: sort as any,
+    sort: sort as "newest" | "oldest" | "popular" | "trending" | "price_asc" | "price_desc",
     limit: 20
   });
 

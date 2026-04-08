@@ -157,7 +157,7 @@ router.get("/wiki/:slug", async (req, res) => {
           .where(inArray(wikiArticlesTable.slug, article.relatedSlugs))
       : [];
 
-    let relatedListings: any[] = [];
+    let relatedListings: Array<Record<string, unknown>> = [];
     if (article.relatedCategorySlug) {
       const rawListings = await db
         .select()

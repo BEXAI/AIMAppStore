@@ -13,7 +13,7 @@ import {
   UpdateListingParams,
   DeleteListingParams,
 } from "@workspace/api-zod";
-import { eq, ilike, or, and, sql, asc, desc } from "drizzle-orm";
+import { eq, ilike, or, and, sql, asc, desc, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import slugify from "slugify";
 
@@ -93,14 +93,10 @@ router.get("/listings", async (req, res) => {
         .where(and(...conditions)),
     ]);
 
-    const categories = await db
-      .select()
-      .from(categoriesTable)
-      .where(
-        sql`${categoriesTable.slug} = ANY(${sql.raw(
-          `ARRAY[${listings.map((l) => `'${l.categorySlug}'`).join(",")}]`
-        )})`
-      );
+    const uniqueSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueSlugs))
+      : [];
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
     const result = listings.map((l) => ({

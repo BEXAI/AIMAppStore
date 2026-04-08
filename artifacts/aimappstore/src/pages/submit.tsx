@@ -10,10 +10,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Rocket, HelpCircle } from "lucide-react";
+import { Upload, Rocket, HelpCircle, LogIn } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAuth } from "@clerk/react";
 
 const formSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(100),
@@ -41,6 +42,7 @@ type FormValues = z.infer<typeof formSchema>;
 export default function Submit() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isSignedIn, isLoaded } = useAuth();
   const { data: categories } = useGetCategories();
   const createListing = useCreateListing();
 
@@ -51,7 +53,7 @@ export default function Submit() {
       description: "",
       longDescription: "",
       categorySlug: "",
-      tags: [] as any, // Transformed
+      tags: "",
       isFree: true,
       price: "",
       demoUrl: "",
@@ -62,6 +64,25 @@ export default function Submit() {
 
   const isFree = form.watch("isFree");
 
+  if (isLoaded && !isSignedIn) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <LogIn className="w-16 h-16 mx-auto mb-4 text-primary" />
+            <h1 className="text-3xl font-display font-black mb-2">Sign In Required</h1>
+            <p className="font-mono text-muted-foreground mb-6">You need to sign in to submit a tool to the marketplace.</p>
+            <Button asChild className="rounded-none border-2 border-black font-bold">
+              <Link href="/sign-in">Sign In</Link>
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
   const onSubmit = (values: FormValues) => {
     createListing.mutate({
       data: {
@@ -70,7 +91,7 @@ export default function Submit() {
         demoUrl: values.demoUrl || null,
         repoUrl: values.repoUrl || null,
         imageUrl: values.imageUrl || null,
-        tags: values.tags as any as string[],
+        tags: Array.isArray(values.tags) ? values.tags : [],
         longDescription: values.longDescription || null
       }
     }, {

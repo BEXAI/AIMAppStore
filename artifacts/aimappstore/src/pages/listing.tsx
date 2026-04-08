@@ -8,7 +8,8 @@ import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute, Link } from "wouter";
-import { ExternalLink, Github, Star, LayoutGrid, AlertCircle, Share2, Tag } from "lucide-react";
+import { ExternalLink, Github, Star, AlertCircle, Share2, Tag } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
@@ -171,7 +172,7 @@ export default function Listing() {
 
               {listing.longDescription && (
                 <div className="prose prose-lg prose-neutral max-w-none font-sans mt-8">
-                  <div dangerouslySetInnerHTML={{ __html: listing.longDescription.replace(/\n/g, '<br />') }} />
+                  <ReactMarkdown>{listing.longDescription}</ReactMarkdown>
                 </div>
               )}
 
