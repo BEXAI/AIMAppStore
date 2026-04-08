@@ -1,0 +1,141 @@
+import { Router, type IRouter } from "express";
+import { db } from "@workspace/db";
+import { starsTable, listingsTable } from "@workspace/db";
+import { eq, and, sql } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
+
+const router: IRouter = Router();
+
+router.post("/listings/:id/star", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+
+  try {
+    const [existing] = await db
+      .select()
+      .from(starsTable)
+      .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)))
+      .limit(1);
+
+    if (existing) {
+      await db
+        .delete(starsTable)
+        .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)));
+
+      await db
+        .update(listingsTable)
+        .set({ starCount: sql`${listingsTable.starCount} - 1` })
+        .where(eq(listingsTable.id, id));
+
+      const [listing] = await db
+        .select({ starCount: listingsTable.starCount })
+        .from(listingsTable)
+        .where(eq(listingsTable.id, id))
+        .limit(1);
+
+      res.json({ starred: false, starCount: listing?.starCount ?? 0 });
+    } else {
+      await db.insert(starsTable).values({ userClerkId: userId, listingId: id });
+
+      await db
+        .update(listingsTable)
+        .set({ starCount: sql`${listingsTable.starCount} + 1` })
+        .where(eq(listingsTable.id, id));
+
+      const [listing] = await db
+        .select({ starCount: listingsTable.starCount })
+        .from(listingsTable)
+        .where(eq(listingsTable.id, id))
+        .limit(1);
+
+      res.json({ starred: true, starCount: listing?.starCount ?? 0 });
+    }
+  } catch (err) {
+    req.log.error({ err }, "Error toggling star");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/listings/:id/starred", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) {
+    return res.status(400).json({ error: "Invalid id" });
+  }
+
+  try {
+    const [listing] = await db
+      .select({ starCount: listingsTable.starCount })
+      .from(listingsTable)
+      .where(eq(listingsTable.id, id))
+      .limit(1);
+
+    if (!listing) {
+      return res.status(404).json({ error: "Not found" });
+    }
+
+    if (!userId) {
+      return res.json({ starred: false, starCount: listing.starCount });
+    }
+
+    const [star] = await db
+      .select()
+      .from(starsTable)
+      .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)))
+      .limit(1);
+
+    res.json({ starred: !!star, starCount: listing.starCount });
+  } catch (err) {
+    req.log.error({ err }, "Error getting star status");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/stars/my", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const stars = await db
+      .select({ listingId: starsTable.listingId })
+      .from(starsTable)
+      .where(eq(starsTable.userClerkId, userId));
+
+    if (stars.length === 0) {
+      return res.json([]);
+    }
+
+    const listingIds = stars.map((s) => s.listingId);
+
+    const listings = await db
+      .select()
+      .from(listingsTable)
+      .where(sql`${listingsTable.id} = ANY(${listingIds})`);
+
+    res.json(
+      listings.map((l) => ({
+        ...l,
+        price: l.price ? parseFloat(l.price) : null,
+        category: l.categorySlug,
+      }))
+    );
+  } catch (err) {
+    req.log.error({ err }, "Error fetching starred listings");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+export default router;

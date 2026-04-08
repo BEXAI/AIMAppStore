@@ -1,0 +1,154 @@
+import { Router, type IRouter } from "express";
+import { db } from "@workspace/db";
+import { sellersTable, listingsTable, starsTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
+import { getAuth } from "@clerk/express";
+
+const router: IRouter = Router();
+
+router.get("/profiles/:clerkUserId", async (req, res) => {
+  try {
+    const { clerkUserId } = req.params;
+
+    let [seller] = await db
+      .select()
+      .from(sellersTable)
+      .where(eq(sellersTable.clerkUserId, clerkUserId))
+      .limit(1);
+
+    if (!seller) {
+      const listings = await db
+        .select()
+        .from(listingsTable)
+        .where(eq(listingsTable.sellerClerkId, clerkUserId));
+
+      if (listings.length === 0) {
+        return res.status(404).json({ error: "Profile not found" });
+      }
+
+      const firstName = listings[0].sellerName ?? "Unknown";
+      seller = {
+        clerkUserId,
+        displayName: firstName,
+        bio: null,
+        avatarUrl: listings[0].sellerAvatarUrl ?? null,
+        githubUrl: null,
+        websiteUrl: null,
+        createdAt: listings[0].createdAt,
+        updatedAt: listings[0].updatedAt,
+      };
+    }
+
+    const listings = await db
+      .select()
+      .from(listingsTable)
+      .where(eq(listingsTable.sellerClerkId, clerkUserId))
+      .orderBy(sql`${listingsTable.createdAt} DESC`);
+
+    const [starRow] = await db
+      .select({ total: sql<number>`sum(${listingsTable.starCount})::int` })
+      .from(listingsTable)
+      .where(eq(listingsTable.sellerClerkId, clerkUserId));
+
+    res.json({
+      clerkUserId: seller.clerkUserId,
+      displayName: seller.displayName,
+      bio: seller.bio,
+      avatarUrl: seller.avatarUrl,
+      githubUrl: seller.githubUrl,
+      websiteUrl: seller.websiteUrl,
+      createdAt: seller.createdAt.toISOString(),
+      listings: listings.map((l) => ({
+        ...l,
+        price: l.price ? parseFloat(l.price) : null,
+        category: l.categorySlug,
+      })),
+      totalStars: starRow?.total ?? 0,
+      totalListings: listings.length,
+    });
+  } catch (err) {
+    req.log.error({ err }, "Error fetching profile");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.patch("/profiles/:clerkUserId", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  const { clerkUserId } = req.params;
+  if (userId !== clerkUserId) {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  try {
+    const { displayName, bio, githubUrl, websiteUrl } = req.body;
+
+    const existing = await db
+      .select()
+      .from(sellersTable)
+      .where(eq(sellersTable.clerkUserId, clerkUserId))
+      .limit(1);
+
+    let seller;
+    if (existing.length === 0) {
+      [seller] = await db
+        .insert(sellersTable)
+        .values({
+          clerkUserId,
+          displayName: displayName ?? "Unknown",
+          bio: bio ?? null,
+          githubUrl: githubUrl ?? null,
+          websiteUrl: websiteUrl ?? null,
+        })
+        .returning();
+    } else {
+      const update: Record<string, unknown> = {};
+      if (displayName !== undefined) update.displayName = displayName;
+      if (bio !== undefined) update.bio = bio;
+      if (githubUrl !== undefined) update.githubUrl = githubUrl;
+      if (websiteUrl !== undefined) update.websiteUrl = websiteUrl;
+
+      [seller] = await db
+        .update(sellersTable)
+        .set(update)
+        .where(eq(sellersTable.clerkUserId, clerkUserId))
+        .returning();
+    }
+
+    const listings = await db
+      .select()
+      .from(listingsTable)
+      .where(eq(listingsTable.sellerClerkId, clerkUserId));
+
+    const [starRow] = await db
+      .select({ total: sql<number>`sum(${listingsTable.starCount})::int` })
+      .from(listingsTable)
+      .where(eq(listingsTable.sellerClerkId, clerkUserId));
+
+    res.json({
+      clerkUserId: seller.clerkUserId,
+      displayName: seller.displayName,
+      bio: seller.bio,
+      avatarUrl: seller.avatarUrl,
+      githubUrl: seller.githubUrl,
+      websiteUrl: seller.websiteUrl,
+      createdAt: seller.createdAt.toISOString(),
+      listings: listings.map((l) => ({
+        ...l,
+        price: l.price ? parseFloat(l.price) : null,
+        category: l.categorySlug,
+      })),
+      totalStars: starRow?.total ?? 0,
+      totalListings: listings.length,
+    });
+  } catch (err) {
+    req.log.error({ err }, "Error updating profile");
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+export default router;

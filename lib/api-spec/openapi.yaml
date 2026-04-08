@@ -3,13 +3,26 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: AIMAPPSTORE API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: listings
+    description: Marketplace listings
+  - name: categories
+    description: Listing categories
+  - name: stars
+    description: Star/save listings
+  - name: profiles
+    description: Seller profiles
+  - name: stats
+    description: Platform statistics
+  - name: wiki
+    description: AI knowledge base wiki articles
+
 paths:
   /healthz:
     get:
@@ -24,6 +37,446 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /listings:
+    get:
+      operationId: getListings
+      tags: [listings]
+      summary: Get all listings
+      description: Returns paginated listings with optional search and filter
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: tags
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: isFree
+          in: query
+          schema:
+            type: boolean
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, oldest, popular, trending, price_asc, price_desc]
+        - name: page
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of listings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListingsResponse"
+    post:
+      operationId: createListing
+      tags: [listings]
+      summary: Create a new listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateListingBody"
+      responses:
+        "201":
+          description: Created listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /listings/featured:
+    get:
+      operationId: getFeaturedListings
+      tags: [listings]
+      summary: Get featured listings
+      description: Returns hand-picked featured listings for homepage display
+      responses:
+        "200":
+          description: Featured listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+
+  /listings/trending:
+    get:
+      operationId: getTrendingListings
+      tags: [listings]
+      summary: Get trending listings
+      description: Returns the most starred listings recently
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Trending listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+
+  /listings/{id}:
+    get:
+      operationId: getListing
+      tags: [listings]
+      summary: Get a listing by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Listing details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateListing
+      tags: [listings]
+      summary: Update a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateListingBody"
+      responses:
+        "200":
+          description: Updated listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Listing"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteListing
+      tags: [listings]
+      summary: Delete a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /listings/{id}/star:
+    post:
+      operationId: toggleListingStar
+      tags: [stars]
+      summary: Toggle star on a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated star status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StarStatus"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /listings/{id}/starred:
+    get:
+      operationId: getListingStarStatus
+      tags: [stars]
+      summary: Get star status for a listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Star status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StarStatus"
+
+  /categories:
+    get:
+      operationId: getCategories
+      tags: [categories]
+      summary: Get all categories
+      responses:
+        "200":
+          description: All categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /profiles/{clerkUserId}:
+    get:
+      operationId: getProfile
+      tags: [profiles]
+      summary: Get seller profile
+      parameters:
+        - name: clerkUserId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Seller profile with listings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProfile"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateProfile
+      tags: [profiles]
+      summary: Update profile
+      parameters:
+        - name: clerkUserId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SellerProfile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /stars/my:
+    get:
+      operationId: getMyStarredListings
+      tags: [stars]
+      summary: Get current user's starred listings
+      responses:
+        "200":
+          description: Starred listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Listing"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /stats/platform:
+    get:
+      operationId: getPlatformStats
+      tags: [stats]
+      summary: Get platform-wide statistics
+      responses:
+        "200":
+          description: Platform statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformStats"
+
+  /wiki:
+    get:
+      operationId: getWikiArticles
+      tags: [wiki]
+      summary: Get all wiki articles
+      description: Returns structured knowledge base articles about AI LLMs, tools, and skills
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: tag
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of wiki articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WikiArticle"
+
+  /wiki/{slug}:
+    get:
+      operationId: getWikiArticle
+      tags: [wiki]
+      summary: Get a wiki article by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Wiki article with JSON-LD structured data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WikiArticleDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /wiki/jsonld:
+    get:
+      operationId: getWikiJsonLd
+      tags: [wiki]
+      summary: Get full JSON-LD structured data for all wiki content
+      description: Returns schema.org JSON-LD for AI crawlers and search engines
+      responses:
+        "200":
+          description: JSON-LD structured data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WikiJsonLd"
+
+  /wiki/categories:
+    get:
+      operationId: getWikiCategories
+      tags: [wiki]
+      summary: Get all wiki categories with counts
+      responses:
+        "200":
+          description: Wiki categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WikiCategory"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +487,400 @@ components:
       required:
         - status
 
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        count:
+          type: integer
+      required:
+        - id
+        - slug
+        - name
+        - description
+        - icon
+        - count
+
+    Listing:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        longDescription:
+          type: ["string", "null"]
+        category:
+          type: string
+        categorySlug:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        price:
+          type: ["number", "null"]
+        isFree:
+          type: boolean
+        demoUrl:
+          type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        screenshots:
+          type: array
+          items:
+            type: string
+        sellerClerkId:
+          type: string
+        sellerName:
+          type: string
+        sellerAvatarUrl:
+          type: ["string", "null"]
+        starCount:
+          type: integer
+        isFeatured:
+          type: boolean
+        status:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - slug
+        - description
+        - category
+        - categorySlug
+        - tags
+        - isFree
+        - sellerClerkId
+        - sellerName
+        - starCount
+        - isFeatured
+        - status
+        - createdAt
+        - updatedAt
+
+    ListingsResponse:
+      type: object
+      properties:
+        listings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - listings
+        - total
+        - page
+        - limit
+        - totalPages
+
+    CreateListingBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        longDescription:
+          type: ["string", "null"]
+        categorySlug:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        price:
+          type: ["number", "null"]
+        isFree:
+          type: boolean
+        demoUrl:
+          type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+      required:
+        - title
+        - description
+        - categorySlug
+        - isFree
+
+    UpdateListingBody:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        longDescription:
+          type: ["string", "null"]
+        categorySlug:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        price:
+          type: ["number", "null"]
+        isFree:
+          type: boolean
+        demoUrl:
+          type: ["string", "null"]
+        repoUrl:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+
+    StarStatus:
+      type: object
+      properties:
+        starred:
+          type: boolean
+        starCount:
+          type: integer
+      required:
+        - starred
+        - starCount
+
+    SellerProfile:
+      type: object
+      properties:
+        clerkUserId:
+          type: string
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        listings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        totalStars:
+          type: integer
+        totalListings:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - clerkUserId
+        - displayName
+        - listings
+        - totalStars
+        - totalListings
+        - createdAt
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+
+    PlatformStats:
+      type: object
+      properties:
+        totalListings:
+          type: integer
+        totalSellers:
+          type: integer
+        totalStars:
+          type: integer
+        categoryCounts:
+          type: array
+          items:
+            type: object
+            properties:
+              slug:
+                type: string
+              name:
+                type: string
+              count:
+                type: integer
+            required:
+              - slug
+              - name
+              - count
+      required:
+        - totalListings
+        - totalSellers
+        - totalStars
+        - categoryCounts
+
+    WikiArticle:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        icon:
+          type: string
+        lastUpdated:
+          type: string
+        viewCount:
+          type: integer
+      required:
+        - id
+        - slug
+        - title
+        - summary
+        - category
+        - tags
+        - icon
+        - lastUpdated
+        - viewCount
+
+    WikiArticleDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        icon:
+          type: string
+        lastUpdated:
+          type: string
+        viewCount:
+          type: integer
+        relatedArticles:
+          type: array
+          items:
+            type: object
+            properties:
+              slug:
+                type: string
+              title:
+                type: string
+            required:
+              - slug
+              - title
+        relatedListings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Listing"
+        jsonLd:
+          type: object
+      required:
+        - id
+        - slug
+        - title
+        - summary
+        - content
+        - category
+        - tags
+        - icon
+        - lastUpdated
+        - viewCount
+        - relatedArticles
+        - relatedListings
+        - jsonLd
+
+    WikiJsonLd:
+      type: object
+      properties:
+        context:
+          type: string
+        type:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        hasPart:
+          type: array
+          items:
+            type: object
+      required:
+        - context
+        - type
+        - name
+        - description
+        - url
+        - hasPart
+
+    WikiCategory:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        count:
+          type: integer
+      required:
+        - slug
+        - name
+        - description
+        - count

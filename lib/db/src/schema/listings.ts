@@ -1,0 +1,38 @@
+import { pgTable, text, serial, integer, boolean, numeric, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const listingsTable = pgTable("listings", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  description: text("description").notNull(),
+  longDescription: text("long_description"),
+  categorySlug: text("category_slug").notNull(),
+  tags: text("tags").array().notNull().default([]),
+  price: numeric("price", { precision: 10, scale: 2 }),
+  isFree: boolean("is_free").notNull().default(true),
+  demoUrl: text("demo_url"),
+  repoUrl: text("repo_url"),
+  imageUrl: text("image_url"),
+  screenshots: text("screenshots").array().notNull().default([]),
+  sellerClerkId: text("seller_clerk_id").notNull(),
+  sellerName: text("seller_name").notNull(),
+  sellerAvatarUrl: text("seller_avatar_url"),
+  starCount: integer("star_count").notNull().default(0),
+  isFeatured: boolean("is_featured").notNull().default(false),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const insertListingSchema = createInsertSchema(listingsTable).omit({
+  id: true,
+  starCount: true,
+  isFeatured: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertListing = z.infer<typeof insertListingSchema>;
+export type Listing = typeof listingsTable.$inferSelect;

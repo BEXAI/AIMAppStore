@@ -1,0 +1,261 @@
+import { 
+  useGetListing, 
+  useGetListingStarStatus, 
+  useToggleListingStar,
+  getGetListingStarStatusQueryKey
+} from "@workspace/api-client-react";
+import { Navbar, Footer } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useRoute, Link } from "wouter";
+import { ExternalLink, Github, Star, LayoutGrid, AlertCircle, Share2, Tag } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@clerk/react";
+
+export default function Listing() {
+  const [, params] = useRoute("/listing/:id");
+  const id = parseInt(params?.id || "0");
+  const queryClient = useQueryClient();
+  const { isSignedIn } = useAuth();
+
+  const { data: listing, isLoading, error } = useGetListing(id, {
+    query: { enabled: !!id }
+  });
+
+  const { data: starStatus } = useGetListingStarStatus(id, {
+    query: { enabled: !!id }
+  });
+
+  const toggleStar = useToggleListingStar();
+
+  const handleStar = () => {
+    if (!id) return;
+    toggleStar.mutate({ id }, {
+      onSuccess: (newStatus) => {
+        queryClient.setQueryData(getGetListingStarStatusQueryKey(id), newStatus);
+        queryClient.invalidateQueries({ queryKey: ["/api/listings"] }); // Refresh counts in lists
+      }
+    });
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <main className="flex-1 container mx-auto px-4 py-8">
+          <Skeleton className="w-full h-96 rounded-none border-2 border-black mb-8" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="md:col-span-2 space-y-4">
+              <Skeleton className="h-12 w-3/4" />
+              <Skeleton className="h-6 w-full" />
+              <Skeleton className="h-6 w-full" />
+              <Skeleton className="h-6 w-2/3" />
+            </div>
+            <div>
+              <Skeleton className="h-64 w-full rounded-none border-2 border-black" />
+            </div>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (error || !listing) {
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
+            <h1 className="text-2xl font-display font-bold">Listing Not Found</h1>
+            <Button asChild variant="outline" className="mt-4 border-2 border-black rounded-none">
+              <Link href="/browse">Back to Browse</Link>
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navbar />
+      
+      {/* Top Banner / Image */}
+      <div className="w-full bg-muted border-b-4 border-black relative">
+        {listing.imageUrl ? (
+          <div className="h-[300px] md:h-[400px] w-full overflow-hidden">
+            <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover" />
+          </div>
+        ) : (
+          <div className="h-[200px] md:h-[300px] w-full flex items-center justify-center bg-black">
+            <h1 className="text-6xl font-display font-black text-white/10 uppercase tracking-widest">{listing.categorySlug}</h1>
+          </div>
+        )}
+      </div>
+
+      <main className="flex-1 container mx-auto px-4 py-8 -mt-16 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          
+          {/* Main Content */}
+          <div className="lg:col-span-2">
+            <div className="bg-card border-4 border-black p-6 md:p-8 mb-8 shadow-sm">
+              <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Badge className="rounded-none border-black font-mono font-bold">{listing.category}</Badge>
+                    {listing.isFeatured && (
+                      <Badge variant="secondary" className="rounded-none border-black font-mono font-bold bg-primary text-white">FEATURED</Badge>
+                    )}
+                  </div>
+                  <h1 className="text-3xl md:text-5xl font-display font-black">{listing.title}</h1>
+                </div>
+                <div className="text-right">
+                  <div className="text-3xl font-display font-black bg-accent px-4 py-2 border-2 border-black inline-block transform rotate-2">
+                    {listing.isFree ? "FREE" : `$${listing.price}`}
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-xl text-muted-foreground font-sans mb-8">
+                {listing.description}
+              </p>
+
+              <div className="flex flex-wrap gap-4 border-y-2 border-black/10 py-6 mb-8 font-mono">
+                {listing.demoUrl && (
+                  <Button asChild size="lg" className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none flex-1 sm:flex-none">
+                    <a href={listing.demoUrl} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="w-5 h-5 mr-2" /> Try Demo
+                    </a>
+                  </Button>
+                )}
+                {listing.repoUrl && (
+                  <Button asChild variant="outline" size="lg" className="rounded-none border-2 border-black font-bold hover:bg-black hover:text-white transition-colors flex-1 sm:flex-none">
+                    <a href={listing.repoUrl} target="_blank" rel="noopener noreferrer">
+                      <Github className="w-5 h-5 mr-2" /> View Source
+                    </a>
+                  </Button>
+                )}
+                
+                <div className="flex items-center gap-2 ml-auto">
+                  {isSignedIn ? (
+                    <Button 
+                      variant="outline" 
+                      size="lg" 
+                      onClick={handleStar}
+                      disabled={toggleStar.isPending}
+                      className={`rounded-none border-2 border-black font-bold font-mono transition-colors ${
+                        starStatus?.starred ? 'bg-primary text-primary-foreground hover:bg-primary/90' : 'hover:bg-accent'
+                      }`}
+                    >
+                      <Star className={`w-5 h-5 mr-2 ${starStatus?.starred ? 'fill-current' : ''}`} /> 
+                      {starStatus?.starCount ?? listing.starCount}
+                    </Button>
+                  ) : (
+                    <Button 
+                      asChild
+                      variant="outline" 
+                      size="lg" 
+                      className="rounded-none border-2 border-black font-bold font-mono hover:bg-accent"
+                    >
+                      <Link href="/sign-in">
+                        <Star className="w-5 h-5 mr-2" /> {listing.starCount}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {listing.longDescription && (
+                <div className="prose prose-lg prose-neutral max-w-none font-sans mt-8">
+                  <div dangerouslySetInnerHTML={{ __html: listing.longDescription.replace(/\n/g, '<br />') }} />
+                </div>
+              )}
+
+              {listing.screenshots && listing.screenshots.length > 0 && (
+                <div className="mt-12">
+                  <h3 className="text-2xl font-display font-bold mb-6 border-b-2 border-black pb-2">Screenshots</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {listing.screenshots.map((src, i) => (
+                      <div key={i} className="border-2 border-black p-1 bg-white">
+                        <img src={src} alt={`Screenshot ${i+1}`} className="w-full h-auto object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            <div className="bg-card border-4 border-black p-6 shadow-sm">
+              <h3 className="font-display font-bold text-xl mb-4 border-b-2 border-black pb-2">Maker</h3>
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-accent border-2 border-black flex items-center justify-center font-display font-bold text-2xl overflow-hidden shrink-0">
+                  {listing.sellerAvatarUrl ? (
+                    <img src={listing.sellerAvatarUrl} alt={listing.sellerName} className="w-full h-full object-cover" />
+                  ) : (
+                    listing.sellerName.substring(0, 2).toUpperCase()
+                  )}
+                </div>
+                <div>
+                  <Link href={`/profile/${listing.sellerClerkId}`} className="font-bold font-mono text-lg hover:text-primary transition-colors block">
+                    {listing.sellerName}
+                  </Link>
+                  <Button asChild variant="link" className="p-0 h-auto font-mono text-xs text-muted-foreground hover:text-primary">
+                    <Link href={`/profile/${listing.sellerClerkId}`}>View Profile →</Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-card border-4 border-black p-6 shadow-sm font-mono text-sm">
+              <h3 className="font-display font-bold text-xl mb-4 border-b-2 border-black pb-2">Details</h3>
+              <ul className="space-y-3">
+                <li className="flex justify-between border-b border-black/10 pb-2">
+                  <span className="text-muted-foreground">Category</span>
+                  <span className="font-bold">{listing.category}</span>
+                </li>
+                <li className="flex justify-between border-b border-black/10 pb-2">
+                  <span className="text-muted-foreground">Added</span>
+                  <span className="font-bold">{new Date(listing.createdAt).toLocaleDateString()}</span>
+                </li>
+                <li className="flex justify-between border-b border-black/10 pb-2">
+                  <span className="text-muted-foreground">Updated</span>
+                  <span className="font-bold">{new Date(listing.updatedAt).toLocaleDateString()}</span>
+                </li>
+                <li className="flex justify-between border-b border-black/10 pb-2">
+                  <span className="text-muted-foreground">License</span>
+                  <span className="font-bold">Check Source</span>
+                </li>
+              </ul>
+              
+              <div className="mt-6">
+                <h4 className="font-bold mb-3 flex items-center gap-2"><Tag className="w-4 h-4" /> Tags</h4>
+                <div className="flex flex-wrap gap-2">
+                  {listing.tags.map(tag => (
+                    <Link key={tag} href={`/browse?tags=${tag}`}>
+                      <Badge variant="outline" className="rounded-none border-black hover:bg-black hover:text-white cursor-pointer transition-colors">
+                        {tag}
+                      </Badge>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>
+            
+            <Button variant="outline" className="w-full rounded-none border-2 border-black font-bold font-mono py-6">
+              <Share2 className="w-4 h-4 mr-2" /> Share Listing
+            </Button>
+          </div>
+        </div>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
