@@ -1,4 +1,4 @@
-import { useGetMyStarredListings } from "@workspace/api-client-react";
+import { useGetMyStarredListings, getGetMyStarredListingsQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,7 +10,7 @@ export default function Starred() {
   const { isSignedIn, isLoaded } = useAuth();
   
   const { data: listings, isLoading } = useGetMyStarredListings({
-    query: { enabled: !!isSignedIn }
+    query: { enabled: !!isSignedIn, queryKey: getGetMyStarredListingsQueryKey() }
   });
 
   if (isLoaded && !isSignedIn) {

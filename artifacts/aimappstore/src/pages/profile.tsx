@@ -1,4 +1,4 @@
-import { useGetProfile } from "@workspace/api-client-react";
+import { useGetProfile, getGetProfileQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,7 +11,7 @@ export default function Profile() {
   const clerkUserId = params?.clerkUserId;
 
   const { data: profile, isLoading, error } = useGetProfile(clerkUserId || "", {
-    query: { enabled: !!clerkUserId }
+    query: { enabled: !!clerkUserId, queryKey: getGetProfileQueryKey(clerkUserId || "") }
   });
 
   if (isLoading) {

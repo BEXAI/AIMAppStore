@@ -2,6 +2,7 @@ import {
   useGetListing, 
   useGetListingStarStatus, 
   useToggleListingStar,
+  getGetListingQueryKey,
   getGetListingStarStatusQueryKey
 } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
@@ -21,11 +22,11 @@ export default function Listing() {
   const { isSignedIn } = useAuth();
 
   const { data: listing, isLoading, error } = useGetListing(id, {
-    query: { enabled: !!id }
+    query: { enabled: !!id, queryKey: getGetListingQueryKey(id) }
   });
 
   const { data: starStatus } = useGetListingStarStatus(id, {
-    query: { enabled: !!id }
+    query: { enabled: !!id, queryKey: getGetListingStarStatusQueryKey(id) }
   });
 
   const toggleStar = useToggleListingStar();

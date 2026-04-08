@@ -1,4 +1,4 @@
-import { useGetWikiArticle } from "@workspace/api-client-react";
+import { useGetWikiArticle, getGetWikiArticleQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +13,7 @@ export default function WikiArticle() {
   const slug = params?.slug || "";
 
   const { data: article, isLoading, error } = useGetWikiArticle(slug, {
-    query: { enabled: !!slug }
+    query: { enabled: !!slug, queryKey: getGetWikiArticleQueryKey(slug) }
   });
 
   if (isLoading) {

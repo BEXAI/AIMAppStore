@@ -21,7 +21,7 @@ const formSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters").max(300),
   longDescription: z.string().optional(),
   categorySlug: z.string().min(1, "Category is required"),
-  tags: z.string().transform(val => val.split(',').map(t => t.trim()).filter(Boolean)),
+  tags: z.string(),
   isFree: z.boolean(),
   price: z.coerce.number().min(0).optional().or(z.literal("")),
   demoUrl: z.string().url("Must be a valid URL").optional().or(z.literal("")),
@@ -91,7 +91,7 @@ export default function Submit() {
         demoUrl: values.demoUrl || null,
         repoUrl: values.repoUrl || null,
         imageUrl: values.imageUrl || null,
-        tags: Array.isArray(values.tags) ? values.tags : [],
+        tags: typeof values.tags === "string" ? values.tags.split(",").map(t => t.trim()).filter(Boolean) : [],
         longDescription: values.longDescription || null
       }
     }, {
@@ -102,11 +102,12 @@ export default function Submit() {
         });
         setLocation(`/listing/${newListing.id}`);
       },
-      onError: (err) => {
+      onError: (err: unknown) => {
+        const message = err instanceof Error ? err.message : "An unexpected error occurred.";
         toast({
           variant: "destructive",
           title: "Failed to submit",
-          description: err.error || "An unexpected error occurred.",
+          description: message,
         });
       }
     });
