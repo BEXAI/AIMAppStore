@@ -50,7 +50,7 @@ router.get("/profiles/:clerkUserId", async (req, res) => {
       .from(listingsTable)
       .where(eq(listingsTable.sellerClerkId, clerkUserId));
 
-    res.json({
+    return void res.json({
       clerkUserId: seller.clerkUserId,
       displayName: seller.displayName,
       bio: seller.bio,
@@ -68,7 +68,7 @@ router.get("/profiles/:clerkUserId", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching profile");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -129,7 +129,7 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
       .from(listingsTable)
       .where(eq(listingsTable.sellerClerkId, clerkUserId));
 
-    res.json({
+    return void res.json({
       clerkUserId: seller.clerkUserId,
       displayName: seller.displayName,
       bio: seller.bio,
@@ -147,7 +147,7 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error updating profile");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 

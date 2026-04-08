@@ -34,6 +34,9 @@ router.get("/listings", async (req, res) => {
     const {
       search,
       category,
+      tags,
+      minPrice,
+      maxPrice,
       isFree,
       sort = "newest",
       page = 1,
@@ -53,6 +56,21 @@ router.get("/listings", async (req, res) => {
 
     if (category) {
       conditions.push(eq(listingsTable.categorySlug, category));
+    }
+
+    if (tags) {
+      const tagList = tags.split(",").map((t) => t.trim()).filter(Boolean);
+      if (tagList.length > 0) {
+        conditions.push(sql`${listingsTable.tags} && ${sql`ARRAY[${sql.join(tagList.map(t => sql`${t}`), sql`, `)}]::text[]`}`);
+      }
+    }
+
+    if (minPrice !== undefined) {
+      conditions.push(sql`${listingsTable.price}::numeric >= ${minPrice}`);
+    }
+
+    if (maxPrice !== undefined && maxPrice !== null) {
+      conditions.push(sql`${listingsTable.price}::numeric <= ${maxPrice}`);
     }
 
     if (isFree !== undefined) {
@@ -105,7 +123,7 @@ router.get("/listings", async (req, res) => {
       category: catMap.get(l.categorySlug) ?? l.categorySlug,
     }));
 
-    res.json({
+    return void res.json({
       listings: result,
       total: count,
       page: pageNum,
@@ -114,7 +132,7 @@ router.get("/listings", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching listings");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -130,7 +148,7 @@ router.get("/listings/featured", async (req, res) => {
     const categories = await db.select().from(categoriesTable);
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
-    res.json(
+    return void res.json(
       listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
@@ -139,7 +157,7 @@ router.get("/listings/featured", async (req, res) => {
     );
   } catch (err) {
     req.log.error({ err }, "Error fetching featured listings");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -156,7 +174,7 @@ router.get("/listings/trending", async (req, res) => {
     const categories = await db.select().from(categoriesTable);
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
-    res.json(
+    return void res.json(
       listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
@@ -165,7 +183,7 @@ router.get("/listings/trending", async (req, res) => {
     );
   } catch (err) {
     req.log.error({ err }, "Error fetching trending listings");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -192,14 +210,14 @@ router.get("/listings/:id", async (req, res) => {
       .where(eq(categoriesTable.slug, listing.categorySlug))
       .limit(1);
 
-    res.json({
+    return void res.json({
       ...listing,
       price: listing.price ? parseFloat(listing.price) : null,
       category: category?.name ?? listing.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching listing");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -252,14 +270,14 @@ router.post("/listings", async (req, res) => {
       .where(eq(categoriesTable.slug, listing.categorySlug))
       .limit(1);
 
-    res.status(201).json({
+    return void res.status(201).json({
       ...listing,
       price: listing.price ? parseFloat(listing.price) : null,
       category: category?.name ?? listing.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error creating listing");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -320,14 +338,14 @@ router.patch("/listings/:id", async (req, res) => {
       .where(eq(categoriesTable.slug, updated.categorySlug))
       .limit(1);
 
-    res.json({
+    return void res.json({
       ...updated,
       price: updated.price ? parseFloat(updated.price) : null,
       category: category?.name ?? updated.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error updating listing");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -360,10 +378,10 @@ router.delete("/listings/:id", async (req, res) => {
 
     await db.delete(listingsTable).where(eq(listingsTable.id, params.data.id));
 
-    res.status(204).send();
+    return void res.status(204).send();
   } catch (err) {
     req.log.error({ err }, "Error deleting listing");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 

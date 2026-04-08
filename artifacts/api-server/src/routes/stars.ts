@@ -41,7 +41,7 @@ router.post("/listings/:id/star", async (req, res) => {
         .where(eq(listingsTable.id, id))
         .limit(1);
 
-      res.json({ starred: false, starCount: listing?.starCount ?? 0 });
+      return void res.json({ starred: false, starCount: listing?.starCount ?? 0 });
     } else {
       await db.insert(starsTable).values({ userClerkId: userId, listingId: id });
 
@@ -56,11 +56,11 @@ router.post("/listings/:id/star", async (req, res) => {
         .where(eq(listingsTable.id, id))
         .limit(1);
 
-      res.json({ starred: true, starCount: listing?.starCount ?? 0 });
+      return void res.json({ starred: true, starCount: listing?.starCount ?? 0 });
     }
   } catch (err) {
     req.log.error({ err }, "Error toggling star");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -94,10 +94,10 @@ router.get("/listings/:id/starred", async (req, res) => {
       .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)))
       .limit(1);
 
-    res.json({ starred: !!star, starCount: listing.starCount });
+    return void res.json({ starred: !!star, starCount: listing.starCount });
   } catch (err) {
     req.log.error({ err }, "Error getting star status");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -125,7 +125,7 @@ router.get("/stars/my", async (req, res) => {
       .from(listingsTable)
       .where(sql`${listingsTable.id} = ANY(${listingIds})`);
 
-    res.json(
+    return void res.json(
       listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
@@ -134,7 +134,7 @@ router.get("/stars/my", async (req, res) => {
     );
   } catch (err) {
     req.log.error({ err }, "Error fetching starred listings");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 

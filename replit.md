@@ -34,7 +34,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 ## Frontend Pages
 
 - `/` — Homepage with hero, featured listings, trending, categories, stats
-- `/browse` — Full browse/search with category/sort filters
+- `/browse` — Full browse/search with category, sort, tag input (Enter/comma to add chips), and price range filters; supports `?tags=` URL params from listing tag links
 - `/listing/:id` — Listing detail page
 - `/profile/:clerkUserId` — Seller profile
 - `/submit` — Submit new listing (auth required)
@@ -45,7 +45,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 
 ## API Endpoints
 
-- `GET /api/listings` — Paginated listings with search/filter
+- `GET /api/listings` — Paginated listings with search, category, tags (comma-separated, array overlap), minPrice, maxPrice, isFree, sort filters
 - `POST /api/listings` — Create listing (auth required)
 - `GET /api/listings/featured` — Featured listings
 - `GET /api/listings/trending` — Trending by stars

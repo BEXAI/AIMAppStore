@@ -45,10 +45,10 @@ router.get("/wiki", async (req, res) => {
       result = result.filter((a) => a.tags.includes(tag));
     }
 
-    res.json(result);
+    return void res.json(result);
   } catch (err) {
     req.log.error({ err }, "Error fetching wiki articles");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -81,10 +81,10 @@ router.get("/wiki/jsonld", async (req, res) => {
       })),
     };
 
-    res.json(jsonLd);
+    return void res.json(jsonLd);
   } catch (err) {
     req.log.error({ err }, "Error generating JSON-LD");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -120,10 +120,10 @@ router.get("/wiki/categories", async (req, res) => {
       count: data.count,
     }));
 
-    res.json(result);
+    return void res.json(result);
   } catch (err) {
     req.log.error({ err }, "Error fetching wiki categories");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -207,7 +207,7 @@ router.get("/wiki/:slug", async (req, res) => {
       },
     };
 
-    res.json({
+    return void res.json({
       id: article.id,
       slug: article.slug,
       title: article.title,
@@ -224,7 +224,7 @@ router.get("/wiki/:slug", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching wiki article");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 

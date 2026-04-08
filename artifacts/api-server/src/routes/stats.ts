@@ -39,7 +39,7 @@ router.get("/stats/platform", async (req, res) => {
       count: countMap.get(cat.slug) ?? 0,
     }));
 
-    res.json({
+    return void res.json({
       totalListings: listingCount.count,
       totalSellers: sellerCount.count,
       totalStars: starCount.count,
@@ -47,7 +47,7 @@ router.get("/stats/platform", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching platform stats");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
