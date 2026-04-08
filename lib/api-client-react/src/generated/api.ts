@@ -29,6 +29,7 @@ import type {
   PlatformStats,
   SellerProfile,
   StarStatus,
+  TagInfo,
   UpdateListingBody,
   UpdateProfileBody,
   WikiArticle,
@@ -977,6 +978,71 @@ export function useGetCategories<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetCategoriesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get all unique tags used across listings
+ */
+export const getGetTagsUrl = () => {
+  return `/api/tags`;
+};
+
+export const getTags = async (options?: RequestInit): Promise<TagInfo[]> => {
+  return customFetch<TagInfo[]>(getGetTagsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTagsQueryKey = () => {
+  return [`/api/tags`] as const;
+};
+
+export const getGetTagsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTags>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getTags>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTagsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTags>>> = ({
+    signal,
+  }) => getTags({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTags>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTagsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTags>>
+>;
+export type GetTagsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all unique tags used across listings
+ */
+
+export function useGetTags<
+  TData = Awaited<ReturnType<typeof getTags>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getTags>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTagsQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

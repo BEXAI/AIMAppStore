@@ -6,4 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type WikiJsonLdHasPartItem = { [key: string]: unknown };
+export interface TagInfo {
+  tag: string;
+  count: number;
+}

@@ -306,6 +306,21 @@ paths:
                 items:
                   $ref: "#/components/schemas/Category"
 
+  /tags:
+    get:
+      operationId: getTags
+      tags: [listings]
+      summary: Get all unique tags used across listings
+      responses:
+        "200":
+          description: List of unique tags with usage counts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TagInfo"
+
   /profiles/{clerkUserId}:
     get:
       operationId: getProfile
@@ -845,28 +860,8 @@ components:
 
     WikiJsonLd:
       type: object
-      properties:
-        context:
-          type: string
-        type:
-          type: string
-        name:
-          type: string
-        description:
-          type: string
-        url:
-          type: string
-        hasPart:
-          type: array
-          items:
-            type: object
-      required:
-        - context
-        - type
-        - name
-        - description
-        - url
-        - hasPart
+      additionalProperties: true
+      description: JSON-LD structured data following schema.org conventions. Contains @context, @type, name, description, url, and hasPart fields.
 
     WikiCategory:
       type: object
@@ -883,4 +878,15 @@ components:
         - slug
         - name
         - description
+        - count
+
+    TagInfo:
+      type: object
+      properties:
+        tag:
+          type: string
+        count:
+          type: integer
+      required:
+        - tag
         - count

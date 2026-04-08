@@ -279,6 +279,15 @@ export const GetCategoriesResponseItem = zod.object({
 export const GetCategoriesResponse = zod.array(GetCategoriesResponseItem);
 
 /**
+ * @summary Get all unique tags used across listings
+ */
+export const GetTagsResponseItem = zod.object({
+  tag: zod.string(),
+  count: zod.number(),
+});
+export const GetTagsResponse = zod.array(GetTagsResponseItem);
+
+/**
  * @summary Get seller profile
  */
 export const GetProfileParams = zod.object({
@@ -502,14 +511,11 @@ export const GetWikiArticleResponse = zod.object({
  * Returns schema.org JSON-LD for AI crawlers and search engines
  * @summary Get full JSON-LD structured data for all wiki content
  */
-export const GetWikiJsonLdResponse = zod.object({
-  context: zod.string(),
-  type: zod.string(),
-  name: zod.string(),
-  description: zod.string(),
-  url: zod.string(),
-  hasPart: zod.array(zod.object({}).passthrough()),
-});
+export const GetWikiJsonLdResponse = zod
+  .record(zod.string(), zod.unknown())
+  .describe(
+    "JSON-LD structured data following schema.org conventions. Contains @context, @type, name, description, url, and hasPart fields.",
+  );
 
 /**
  * @summary Get all wiki categories with counts

@@ -136,6 +136,31 @@ router.get("/listings", async (req, res) => {
   }
 });
 
+router.get("/tags", async (req, res) => {
+  try {
+    const listings = await db
+      .select({ tags: listingsTable.tags })
+      .from(listingsTable)
+      .where(eq(listingsTable.status, "active"));
+
+    const tagCounts = new Map<string, number>();
+    for (const listing of listings) {
+      for (const tag of listing.tags) {
+        tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+      }
+    }
+
+    const result = Array.from(tagCounts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count);
+
+    return void res.json(result);
+  } catch (err) {
+    req.log.error({ err }, "Error fetching tags");
+    return void res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.get("/listings/featured", async (req, res) => {
   try {
     const listings = await db

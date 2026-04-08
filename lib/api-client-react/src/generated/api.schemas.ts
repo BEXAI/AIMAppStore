@@ -177,21 +177,22 @@ export interface WikiArticleDetail {
   jsonLd: WikiArticleDetailJsonLd;
 }
 
-export type WikiJsonLdHasPartItem = { [key: string]: unknown };
-
+/**
+ * JSON-LD structured data following schema.org conventions. Contains @context, @type, name, description, url, and hasPart fields.
+ */
 export interface WikiJsonLd {
-  context: string;
-  type: string;
-  name: string;
-  description: string;
-  url: string;
-  hasPart: WikiJsonLdHasPartItem[];
+  [key: string]: unknown;
 }
 
 export interface WikiCategory {
   slug: string;
   name: string;
   description: string;
+  count: number;
+}
+
+export interface TagInfo {
+  tag: string;
   count: number;
 }
 
