@@ -132,7 +132,7 @@ router.get("/wiki/:slug", async (req, res) => {
     const { slug } = req.params;
 
     if (slug === "jsonld" || slug === "categories") {
-      return;
+      return void res.status(400).json({ error: "Reserved slug" });
     }
 
     const [article] = await db
