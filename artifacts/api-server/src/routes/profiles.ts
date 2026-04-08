@@ -3,12 +3,17 @@ import { db } from "@workspace/db";
 import { sellersTable, listingsTable, starsTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
+import { GetProfileParams, UpdateProfileParams, UpdateProfileBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
 router.get("/profiles/:clerkUserId", async (req, res) => {
   try {
-    const { clerkUserId } = req.params;
+    const params = GetProfileParams.safeParse({ clerkUserId: req.params.clerkUserId });
+    if (!params.success) {
+      return res.status(400).json({ error: "Invalid parameters" });
+    }
+    const { clerkUserId } = params.data;
 
     let [seller] = await db
       .select()
@@ -79,13 +84,23 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
-  const { clerkUserId } = req.params;
+  const params = UpdateProfileParams.safeParse({ clerkUserId: req.params.clerkUserId });
+  if (!params.success) {
+    return res.status(400).json({ error: "Invalid parameters" });
+  }
+  const { clerkUserId } = params.data;
+
   if (userId !== clerkUserId) {
     return res.status(403).json({ error: "Forbidden" });
   }
 
   try {
-    const { displayName, bio, githubUrl, websiteUrl } = req.body;
+    const body = UpdateProfileBody.safeParse(req.body);
+    if (!body.success) {
+      return res.status(400).json({ error: "Validation failed", details: body.error.issues });
+    }
+
+    const { displayName, bio, githubUrl, websiteUrl } = body.data;
 
     const existing = await db
       .select()

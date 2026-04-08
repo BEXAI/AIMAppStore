@@ -1,14 +1,15 @@
-import { useGetFeaturedListings, useGetTrendingListings, useGetCategories, useGetPlatformStats } from "@workspace/api-client-react";
+import { useGetFeaturedListings, useGetTrendingListings, useGetListings, useGetCategories, useGetPlatformStats } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import { ArrowRight, Zap, TrendingUp, BarChart3, Layers } from "lucide-react";
+import { ArrowRight, Zap, TrendingUp, BarChart3, Layers, Clock } from "lucide-react";
 
 export default function Home() {
   const { data: featured, isLoading: isLoadingFeatured } = useGetFeaturedListings();
   const { data: trending, isLoading: isLoadingTrending } = useGetTrendingListings({ limit: 4 });
+  const { data: newest, isLoading: isLoadingNewest } = useGetListings({ sort: "newest", limit: 4 });
   const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
   const { data: stats, isLoading: isLoadingStats } = useGetPlatformStats();
 
@@ -161,6 +162,39 @@ export default function Home() {
               No trending listings found.
             </div>
           )}
+        </section>
+
+        {/* New Listings Section */}
+        <section className="py-16 md:py-24 bg-muted border-y-4 border-black">
+          <div className="container mx-auto px-4">
+            <div className="flex items-end justify-between mb-10 border-b-4 border-black pb-4">
+              <div>
+                <h2 className="text-4xl md:text-5xl font-display font-black uppercase flex items-center gap-3">
+                  <Clock className="w-10 h-10 text-primary" /> New
+                </h2>
+                <p className="font-mono mt-2 text-muted-foreground">Fresh drops from the community.</p>
+              </div>
+              <Link href="/browse?sort=newest" className="hidden md:inline-flex font-mono font-bold hover:text-primary transition-colors items-center gap-1">
+                View all <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+
+            {isLoadingNewest ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[1,2,3,4].map(i => <Skeleton key={i} className="h-80 w-full rounded-none border-2 border-black" />)}
+              </div>
+            ) : newest?.listings && newest.listings.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {newest.listings.map(listing => (
+                  <ListingCard key={listing.id} listing={listing} />
+                ))}
+              </div>
+            ) : (
+              <div className="p-12 border-2 border-dashed border-black/20 text-center font-mono">
+                No new listings yet.
+              </div>
+            )}
+          </div>
         </section>
 
         {/* CTA Banner */}

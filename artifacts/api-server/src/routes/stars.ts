@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { starsTable, listingsTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
+import { ToggleListingStarParams, GetListingStarStatusParams } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
@@ -13,10 +14,11 @@ router.post("/listings/:id/star", async (req, res) => {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
-  const id = parseInt(req.params.id, 10);
-  if (isNaN(id)) {
+  const params = ToggleListingStarParams.safeParse({ id: Number(req.params.id) });
+  if (!params.success) {
     return res.status(400).json({ error: "Invalid id" });
   }
+  const { id } = params.data;
 
   try {
     const [existing] = await db
@@ -68,10 +70,11 @@ router.get("/listings/:id/starred", async (req, res) => {
   const auth = getAuth(req);
   const userId = auth?.userId;
 
-  const id = parseInt(req.params.id, 10);
-  if (isNaN(id)) {
+  const params = GetListingStarStatusParams.safeParse({ id: Number(req.params.id) });
+  if (!params.success) {
     return res.status(400).json({ error: "Invalid id" });
   }
+  const { id } = params.data;
 
   try {
     const [listing] = await db

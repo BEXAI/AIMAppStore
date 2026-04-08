@@ -127,6 +127,9 @@ export default function Listing() {
               </p>
 
               <div className="flex flex-wrap gap-4 border-y-2 border-black/10 py-6 mb-8 font-mono">
+                <Button size="lg" className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white text-lg">
+                  {listing.isFree ? "Get — Free" : `Buy — $${listing.price}`}
+                </Button>
                 {listing.demoUrl && (
                   <Button asChild size="lg" className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none flex-1 sm:flex-none">
                     <a href={listing.demoUrl} target="_blank" rel="noopener noreferrer">

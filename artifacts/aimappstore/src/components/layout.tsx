@@ -1,14 +1,17 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@clerk/react";
-import { Search, Compass, Star, PlusCircle, BookOpen, User } from "lucide-react";
+import { Search, Compass, Star, PlusCircle, BookOpen, User, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
+import { useGetCategories } from "@workspace/api-client-react";
 
 export function Navbar() {
   const [, setLocation] = useLocation();
   const [search, setSearch] = useState("");
+  const [catOpen, setCatOpen] = useState(false);
   const { isSignedIn } = useAuth();
+  const { data: categories } = useGetCategories();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,6 +33,34 @@ export function Navbar() {
             <Button variant="ghost" size="sm" asChild className="text-primary-foreground hover:bg-black/20 hover:text-white rounded-none">
               <Link href="/browse"><Compass className="w-4 h-4 mr-2" />Browse</Link>
             </Button>
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-primary-foreground hover:bg-black/20 hover:text-white rounded-none"
+                onClick={() => setCatOpen(!catOpen)}
+                onBlur={() => setTimeout(() => setCatOpen(false), 150)}
+              >
+                Categories
+                <ChevronDown className="w-3 h-3 ml-1" />
+              </Button>
+              {catOpen && categories && (
+                <div className="absolute top-full left-0 mt-1 w-56 bg-white border-2 border-black shadow-lg z-50">
+                  {categories.map((c) => (
+                    <button
+                      key={c.slug}
+                      className="w-full text-left px-4 py-2 text-sm font-mono text-black hover:bg-purple-100 transition-colors"
+                      onMouseDown={() => {
+                        setLocation(`/browse?category=${c.slug}`);
+                        setCatOpen(false);
+                      }}
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <Button variant="ghost" size="sm" asChild className="text-primary-foreground hover:bg-black/20 hover:text-white rounded-none">
               <Link href="/wiki"><BookOpen className="w-4 h-4 mr-2" />Wiki</Link>
             </Button>
