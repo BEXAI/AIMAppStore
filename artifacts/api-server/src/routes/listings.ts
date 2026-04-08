@@ -274,21 +274,23 @@ router.post("/listings", async (req, res) => {
       })
       .returning();
 
-    await db
+    const finalSlug = makeSlug(title, listing.id);
+    const [updated] = await db
       .update(listingsTable)
-      .set({ slug: makeSlug(title, listing.id) })
-      .where(eq(listingsTable.id, listing.id));
+      .set({ slug: finalSlug })
+      .where(eq(listingsTable.id, listing.id))
+      .returning();
 
     const [category] = await db
       .select()
       .from(categoriesTable)
-      .where(eq(categoriesTable.slug, listing.categorySlug))
+      .where(eq(categoriesTable.slug, updated.categorySlug))
       .limit(1);
 
     return void res.status(201).json({
-      ...listing,
-      price: listing.price ? parseFloat(listing.price) : null,
-      category: category?.name ?? listing.categorySlug,
+      ...updated,
+      price: updated.price ? parseFloat(updated.price) : null,
+      category: category?.name ?? updated.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error creating listing");

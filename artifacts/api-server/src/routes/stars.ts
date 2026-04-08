@@ -21,6 +21,16 @@ router.post("/listings/:id/star", async (req, res) => {
   const { id } = params.data;
 
   try {
+    const [listingExists] = await db
+      .select({ id: listingsTable.id })
+      .from(listingsTable)
+      .where(eq(listingsTable.id, id))
+      .limit(1);
+
+    if (!listingExists) {
+      return void res.status(404).json({ error: "Listing not found" });
+    }
+
     const [existing] = await db
       .select()
       .from(starsTable)
