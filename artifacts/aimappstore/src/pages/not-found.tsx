@@ -1,21 +1,36 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { Navbar, Footer } from "@/components/layout";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { AlertCircle, ArrowLeft, Search } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">404 Page Not Found</h1>
+    <div className="min-h-screen flex flex-col bg-background">
+      <Navbar />
+      <main className="flex-1 flex items-center justify-center px-4">
+        <div className="text-center max-w-lg">
+          <div className="inline-block bg-black text-white px-6 py-3 font-mono font-bold text-7xl mb-6 transform -rotate-3 border-4 border-black shadow-sm">
+            404
           </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
+          <h1 className="text-3xl md:text-4xl font-display font-black uppercase mb-4">Page Not Found</h1>
+          <p className="font-mono text-muted-foreground mb-8">
+            The page you're looking for doesn't exist or has been moved.
           </p>
-        </CardContent>
-      </Card>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button asChild size="lg" className="rounded-none border-2 border-black font-bold font-mono shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none transition-all">
+              <Link href="/">
+                <ArrowLeft className="w-5 h-5 mr-2" /> Back to Home
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="rounded-none border-2 border-black font-bold font-mono hover:bg-black hover:text-white transition-colors">
+              <Link href="/browse">
+                <Search className="w-5 h-5 mr-2" /> Browse Tools
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }
