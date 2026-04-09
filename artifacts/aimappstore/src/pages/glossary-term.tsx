@@ -122,7 +122,7 @@ export default function GlossaryTermPage() {
                   </h3>
                   <div className="space-y-1">
                     {listingLinks.map((l) => (
-                      <Link key={l.slug} href={`/listing/${l.id}`}>
+                      <Link key={l.slug} href={`/browse?search=${encodeURIComponent(l.slug)}`}>
                         <div className="font-mono text-primary hover:underline cursor-pointer py-1">
                           → {l.slug} <span className="text-xs text-muted-foreground">({l.relationship})</span>
                         </div>

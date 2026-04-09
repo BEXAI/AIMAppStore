@@ -15,6 +15,7 @@ export default function WikiIndex() {
   
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = searchParams.get("category") || "";
+  const initialSpace = searchParams.get("space") || "";
   const initialTag = searchParams.get("tag") || "";
   
   const [search, setSearch] = useState(initialSearch);
@@ -37,7 +38,8 @@ export default function WikiIndex() {
   const { data: categories } = useGetWikiCategories();
   const { data: articles, isLoading } = useGetWikiArticles({
     search: debouncedSearch || undefined,
-    category: initialCategory || undefined,
+    space: initialSpace || undefined,
+    category: !initialSpace ? (initialCategory || undefined) : undefined,
     tag: initialTag || undefined
   });
   
@@ -119,7 +121,7 @@ export default function WikiIndex() {
               </ul>
             </div>
             
-            {(initialCategory || initialTag || debouncedSearch) && (
+            {(initialCategory || initialSpace || initialTag || debouncedSearch) && (
               <Button variant="outline" asChild className="w-full border-2 border-black rounded-none font-mono font-bold">
                 <Link href="/wiki">Clear Filters</Link>
               </Button>
