@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@clerk/react";
-import { Search, Compass, Star, PlusCircle, BookOpen, User, ChevronDown, BookA, Hash } from "lucide-react";
+import { Search, Compass, Star, PlusCircle, BookOpen, User, ChevronDown, BookA, Hash, Rocket } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { useGetSpaces } from "@workspace/api-client-react";
@@ -69,6 +69,9 @@ export function Navbar() {
             <Button variant="ghost" size="sm" asChild className="text-primary-foreground hover:bg-black/20 hover:text-white rounded-none">
               <Link href="/glossary"><BookA className="w-4 h-4 mr-2" />Glossary</Link>
             </Button>
+            <Button variant="ghost" size="sm" asChild className="text-primary-foreground hover:bg-black/20 hover:text-white rounded-none">
+              <Link href="/roadmap"><Rocket className="w-4 h-4 mr-2" />Roadmap</Link>
+            </Button>
           </div>
         </div>
 
@@ -134,16 +137,17 @@ export function Footer() {
               <li><Link href="/browse" className="text-muted-foreground hover:text-primary transition-colors">Browse Tools</Link></li>
               <li><Link href="/wiki" className="text-muted-foreground hover:text-primary transition-colors">Knowledge Base</Link></li>
               <li><Link href="/glossary" className="text-muted-foreground hover:text-primary transition-colors">Glossary</Link></li>
-              <li><Link href="/submit" className="text-muted-foreground hover:text-primary transition-colors">Submit Tool</Link></li>
+              <li><Link href="/sources" className="text-muted-foreground hover:text-primary transition-colors">Data Sources</Link></li>
+              <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Roadmap</Link></li>
             </ul>
           </div>
           
           <div>
             <h3 className="font-bold text-lg mb-4 font-display uppercase tracking-widest text-black">Legal</h3>
             <ul className="space-y-2 font-mono text-sm">
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="text-muted-foreground hover:text-primary transition-colors">Guidelines</a></li>
+              <li><Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">DMCA & Takedown</Link></li>
             </ul>
           </div>
         </div>

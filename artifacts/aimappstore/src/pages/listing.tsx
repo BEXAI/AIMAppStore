@@ -9,7 +9,7 @@ import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute, Link } from "wouter";
-import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash, BookOpen, BookA } from "lucide-react";
+import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash, BookOpen, BookA, Flag, Shield } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
@@ -313,7 +313,16 @@ export default function Listing() {
                 </li>
                 <li className="flex justify-between border-b border-black/10 pb-2">
                   <span className="text-muted-foreground">License</span>
-                  <span className="font-bold">Check Source</span>
+                  <span className="font-bold flex items-center gap-1">
+                    {meta?.license ? (
+                      <>
+                        <Shield className="w-3 h-3 text-green-600" />
+                        {meta.license}
+                      </>
+                    ) : (
+                      "Check Source"
+                    )}
+                  </span>
                 </li>
               </ul>
               
@@ -334,6 +343,13 @@ export default function Listing() {
             <Button variant="outline" className="w-full rounded-none border-2 border-black font-bold font-mono py-6">
               <Share2 className="w-4 h-4 mr-2" /> Share Listing
             </Button>
+
+            <a
+              href={`mailto:dmca@aimappstore.com?subject=Content%20Report%20-%20${encodeURIComponent(listing.title)}&body=Listing%20URL%3A%20${encodeURIComponent(window.location.href)}%0A%0ADescribe%20the%20issue%3A%0A`}
+              className="w-full flex items-center justify-center gap-2 rounded-none border-2 border-black/30 font-mono text-xs py-3 text-muted-foreground hover:text-destructive hover:border-destructive transition-colors"
+            >
+              <Flag className="w-3 h-3" /> Report Content
+            </a>
           </div>
         </div>
       </main>

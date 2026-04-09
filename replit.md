@@ -47,6 +47,9 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `/starred` — User's starred listings (auth required)
 - `/wiki` — AI Knowledge Base index with search, category filter, JSON-LD badge
 - `/wiki/:slug` — Individual wiki article with markdown, JSON-LD, related content
+- `/sources` — Data provenance page listing every ingested data source with license, scale, status
+- `/legal` — Legal center with tabbed TOS, Privacy Policy, DMCA & Takedown sections
+- `/roadmap` — MVP build timeline + cost table from research brief
 - `/sign-in`, `/sign-up` — Clerk auth pages
 - `*` — Branded 404 page
 
@@ -77,6 +80,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `GET /api/wiki/jsonld` — Full JSON-LD structured data for AI crawlers
 - `GET /api/wiki/categories` — Wiki categories with counts
 - `GET /api/wiki/:slug` — Single wiki article
+- `GET /robots.txt` — Robots.txt for crawlers (served at root, not under /api)
 
 ## Production Features
 
@@ -88,6 +92,11 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - Clerk FAPI proxy for production auth on custom domains
 - JSON-LD SoftwareApplication schema on listing detail pages
 - XML sitemap for SEO/LLM discoverability
+- robots.txt allowing GPTBot, ChatGPT-User, Claude-Web, Googlebot
+- License badges on listing cards (green shield with license name)
+- Report Content mailto link on listing detail pages
+- Footer links to Sources, Legal (TOS/Privacy/DMCA), and Roadmap pages
+- Roadmap link in main navbar
 
 ## Key Commands
 

@@ -1,10 +1,13 @@
 import { Link } from "wouter";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Hash } from "lucide-react";
+import { Star, Hash, Shield } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
 
 export function ListingCard({ listing }: { listing: Listing }) {
+  const meta = listing.metadata as Record<string, unknown> | null;
+  const license = typeof meta?.license === "string" ? meta.license : undefined;
+
   return (
     <Link href={`/listing/${listing.id}`}>
       <Card className="h-full flex flex-col hover-elevate transition-all border-2 border-black rounded-none group overflow-hidden bg-card relative">
@@ -28,6 +31,11 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <div className="absolute top-2 right-2 bg-white text-black px-2 py-1 text-xs font-bold font-mono border-2 border-black flex items-center gap-1">
             <Star className="w-3 h-3 fill-black" /> {listing.starCount}
           </div>
+          {license && (
+            <div className="absolute bottom-2 left-2 bg-green-600 text-white px-2 py-0.5 text-[10px] font-bold font-mono border border-green-800 flex items-center gap-1">
+              <Shield className="w-2.5 h-2.5" /> {license}
+            </div>
+          )}
         </CardHeader>
         <CardContent className="p-4 flex-1">
           <div className="flex justify-between items-start gap-2 mb-2">
