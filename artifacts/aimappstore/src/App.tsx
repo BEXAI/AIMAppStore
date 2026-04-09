@@ -15,6 +15,8 @@ import Submit from "@/pages/submit";
 import Starred from "@/pages/starred";
 import WikiIndex from "@/pages/wiki-index";
 import WikiArticle from "@/pages/wiki-article";
+import SpacePage from "@/pages/space";
+import GlossaryPage from "@/pages/glossary";
 
 const queryClient = new QueryClient();
 
@@ -89,6 +91,8 @@ function ClerkProviderWithRoutes() {
           <Route path="/starred" component={Starred} />
           <Route path="/wiki" component={WikiIndex} />
           <Route path="/wiki/:slug" component={WikiArticle} />
+          <Route path="/s/:slug" component={SpacePage} />
+          <Route path="/glossary" component={GlossaryPage} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route component={NotFound} />

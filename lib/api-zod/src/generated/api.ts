@@ -529,3 +529,101 @@ export const GetWikiCategoriesResponseItem = zod.object({
 export const GetWikiCategoriesResponse = zod.array(
   GetWikiCategoriesResponseItem,
 );
+
+/**
+ * Returns all Reddit-style dynamic spaces
+ * @summary Get all spaces
+ */
+export const GetSpacesResponseItem = zod.object({
+  id: zod.number(),
+  slug: zod.string(),
+  name: zod.string(),
+  description: zod.string(),
+  sidebarContent: zod.string().nullish(),
+  icon: zod.string(),
+  bannerImageUrl: zod.string().nullish(),
+  color: zod.string().nullish(),
+  subscriberCount: zod.number(),
+  listingCount: zod.number(),
+  wikiCount: zod.number(),
+  isDefault: zod.boolean(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const GetSpacesResponse = zod.array(GetSpacesResponseItem);
+
+/**
+ * @summary Create a new space
+ */
+export const CreateSpaceBody = zod.object({
+  name: zod.string(),
+  slug: zod.string(),
+  description: zod.string(),
+  icon: zod.string().optional(),
+  color: zod.string().nullish(),
+  sidebarContent: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a space by slug
+ */
+export const GetSpaceParams = zod.object({
+  slug: zod.coerce.string(),
+});
+
+export const GetSpaceResponse = zod.object({
+  id: zod.number(),
+  slug: zod.string(),
+  name: zod.string(),
+  description: zod.string(),
+  sidebarContent: zod.string().nullish(),
+  icon: zod.string(),
+  bannerImageUrl: zod.string().nullish(),
+  color: zod.string().nullish(),
+  subscriberCount: zod.number(),
+  listingCount: zod.number(),
+  wikiCount: zod.number(),
+  isDefault: zod.boolean(),
+  createdBy: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Get glossary terms
+ */
+export const GetGlossaryQueryParams = zod.object({
+  search: zod.coerce.string().optional(),
+  space: zod.coerce.string().optional(),
+});
+
+export const GetGlossaryResponseItem = zod.object({
+  id: zod.number(),
+  term: zod.string(),
+  slug: zod.string(),
+  definition: zod.string(),
+  spaceSlug: zod.string().nullish(),
+  relatedWikiSlugs: zod.array(zod.string()),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const GetGlossaryResponse = zod.array(GetGlossaryResponseItem);
+
+/**
+ * @summary Get a glossary term by slug
+ */
+export const GetGlossaryTermParams = zod.object({
+  slug: zod.coerce.string(),
+});
+
+export const GetGlossaryTermResponse = zod.object({
+  id: zod.number(),
+  term: zod.string(),
+  slug: zod.string(),
+  definition: zod.string(),
+  spaceSlug: zod.string().nullish(),
+  relatedWikiSlugs: zod.array(zod.string()),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});

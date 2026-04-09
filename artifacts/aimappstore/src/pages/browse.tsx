@@ -1,4 +1,4 @@
-import { useGetListings, useGetCategories } from "@workspace/api-client-react";
+import { useGetListings, useGetSpaces } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Input } from "@/components/ui/input";
@@ -102,7 +102,7 @@ export default function Browse() {
     }
   };
 
-  const { data: categories } = useGetCategories();
+  const { data: spaces } = useGetSpaces();
 
   const { data: listingsResponse, isLoading } = useGetListings({
     search: debouncedSearch || undefined,
@@ -135,13 +135,13 @@ export default function Browse() {
             <div className="w-full md:w-48">
               <Select value={category} onValueChange={setCategory}>
                 <SelectTrigger className="border-2 border-black rounded-none h-12 font-mono">
-                  <SelectValue placeholder="Category" />
+                  <SelectValue placeholder="Space" />
                 </SelectTrigger>
-                <SelectContent className="rounded-none border-2 border-black font-mono">
-                  <SelectItem value="all">All Categories</SelectItem>
-                  {categories?.map((c) => (
-                    <SelectItem key={c.slug} value={c.slug}>
-                      {c.name}
+                <SelectContent className="rounded-none border-2 border-black font-mono max-h-72">
+                  <SelectItem value="all">All Spaces</SelectItem>
+                  {spaces?.map((s) => (
+                    <SelectItem key={s.slug} value={s.slug}>
+                      s/{s.slug}
                     </SelectItem>
                   ))}
                 </SelectContent>

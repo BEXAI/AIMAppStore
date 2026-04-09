@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, numeric, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, numeric, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -9,6 +9,7 @@ export const listingsTable = pgTable("listings", {
   description: text("description").notNull(),
   longDescription: text("long_description"),
   categorySlug: text("category_slug").notNull(),
+  spaceSlug: text("space_slug"),
   tags: text("tags").array().notNull().default([]),
   price: numeric("price", { precision: 10, scale: 2 }),
   isFree: boolean("is_free").notNull().default(true),
@@ -22,6 +23,7 @@ export const listingsTable = pgTable("listings", {
   starCount: integer("star_count").notNull().default(0),
   isFeatured: boolean("is_featured").notNull().default(false),
   status: text("status").notNull().default("active"),
+  metadata: jsonb("metadata"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

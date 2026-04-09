@@ -9,6 +9,7 @@ export const wikiArticlesTable = pgTable("wiki_articles", {
   summary: text("summary").notNull(),
   content: text("content").notNull(),
   category: text("category").notNull(),
+  spaceSlug: text("space_slug"),
   tags: text("tags").array().notNull().default([]),
   icon: text("icon").notNull().default("FileText"),
   relatedSlugs: text("related_slugs").array().notNull().default([]),

@@ -4,3 +4,6 @@ export * from "./listings";
 export * from "./stars";
 export * from "./tags";
 export * from "./wiki";
+export * from "./spaces";
+export * from "./glossary";
+export * from "./entity-links";

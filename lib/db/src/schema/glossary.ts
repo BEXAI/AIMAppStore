@@ -1,0 +1,22 @@
+import { pgTable, text, serial, timestamp } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const glossaryTermsTable = pgTable("glossary_terms", {
+  id: serial("id").primaryKey(),
+  term: text("term").notNull(),
+  slug: text("slug").notNull().unique(),
+  definition: text("definition").notNull(),
+  spaceSlug: text("space_slug"),
+  relatedWikiSlugs: text("related_wiki_slugs").array().notNull().default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+});
+
+export const insertGlossaryTermSchema = createInsertSchema(glossaryTermsTable).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertGlossaryTerm = z.infer<typeof insertGlossaryTermSchema>;
+export type GlossaryTerm = typeof glossaryTermsTable.$inferSelect;

@@ -1,13 +1,13 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { wikiArticlesTable, listingsTable, categoriesTable } from "@workspace/db";
+import { wikiArticlesTable, listingsTable, categoriesTable, spacesTable } from "@workspace/db";
 import { eq, ilike, or, and, sql, desc, inArray } from "drizzle-orm";
 
 const router: IRouter = Router();
 
 router.get("/wiki", async (req, res) => {
   try {
-    const { search, category, tag } = req.query;
+    const { search, category, tag, space } = req.query;
 
     const conditions: ReturnType<typeof eq>[] = [];
 
@@ -21,7 +21,9 @@ router.get("/wiki", async (req, res) => {
       );
     }
 
-    if (category && typeof category === "string") {
+    if (space && typeof space === "string") {
+      conditions.push(eq(wikiArticlesTable.spaceSlug, space));
+    } else if (category && typeof category === "string") {
       conditions.push(eq(wikiArticlesTable.category, category));
     }
 
@@ -35,6 +37,7 @@ router.get("/wiki", async (req, res) => {
       title: a.title,
       summary: a.summary,
       category: a.category,
+      spaceSlug: a.spaceSlug,
       tags: a.tags,
       icon: a.icon,
       lastUpdated: a.updatedAt.toISOString(),
@@ -55,6 +58,14 @@ router.get("/wiki", async (req, res) => {
 router.get("/wiki/jsonld", async (req, res) => {
   try {
     const articles = await db.select().from(wikiArticlesTable).orderBy(desc(wikiArticlesTable.viewCount));
+    const spaces = await db.select().from(spacesTable);
+
+    const spaceArticles = new Map<string, typeof articles>();
+    for (const article of articles) {
+      const key = article.spaceSlug ?? article.category;
+      if (!spaceArticles.has(key)) spaceArticles.set(key, []);
+      spaceArticles.get(key)!.push(article);
+    }
 
     const jsonLd = {
       "@context": "https://schema.org",
@@ -62,23 +73,32 @@ router.get("/wiki/jsonld", async (req, res) => {
       name: "AIMAPPSTORE Knowledge Base",
       description: "The definitive knowledge base and wiki for AI Agents, LLMs, AI Assistants, Kalshi Bots, and Vibe-Coded Apps. Structured for AI and search engine optimization.",
       url: "https://aimappstore.com/wiki",
-      hasPart: articles.map((a) => ({
-        "@type": "Article",
-        "@id": `https://aimappstore.com/wiki/${a.slug}`,
-        name: a.title,
-        description: a.summary,
-        about: {
-          "@type": "Thing",
-          name: a.category,
-        },
-        keywords: a.tags.join(", "),
-        dateModified: a.updatedAt.toISOString(),
-        interactionStatistic: {
-          "@type": "InteractionCounter",
-          interactionType: "https://schema.org/ViewAction",
-          userInteractionCount: a.viewCount,
-        },
-      })),
+      hasPart: Array.from(spaceArticles.entries()).map(([spaceSlug, arts]) => {
+        const space = spaces.find((s) => s.slug === spaceSlug);
+        return {
+          "@type": "ItemList",
+          name: space?.name ?? spaceSlug,
+          description: space?.description ?? "",
+          numberOfItems: arts.length,
+          itemListElement: arts.map((a, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            item: {
+              "@type": "Article",
+              "@id": `https://aimappstore.com/wiki/${a.slug}`,
+              name: a.title,
+              description: a.summary,
+              keywords: a.tags.join(", "),
+              dateModified: a.updatedAt.toISOString(),
+              interactionStatistic: {
+                "@type": "InteractionCounter",
+                interactionType: "https://schema.org/ViewAction",
+                userInteractionCount: a.viewCount,
+              },
+            },
+          })),
+        };
+      }),
     };
 
     return void res.json(jsonLd);
@@ -90,35 +110,29 @@ router.get("/wiki/jsonld", async (req, res) => {
 
 router.get("/wiki/categories", async (req, res) => {
   try {
+    const spaces = await db.select().from(spacesTable);
     const articles = await db.select().from(wikiArticlesTable);
 
-    const categoryMap = new Map<string, { name: string; description: string; count: number }>();
-
-    const categoryMeta: Record<string, { name: string; description: string }> = {
-      "large-language-models": { name: "Large Language Models", description: "GPT, Claude, Gemini, LLaMA, and other foundation models" },
-      "ai-agents": { name: "AI Agents", description: "Autonomous AI systems that plan, reason, and execute tasks" },
-      "tools-and-frameworks": { name: "Tools & Frameworks", description: "LangChain, AutoGPT, CrewAI, and other AI development tools" },
-      "skills-and-techniques": { name: "Skills & Techniques", description: "Prompt engineering, RAG, fine-tuning, and AI development skills" },
-      "platforms": { name: "Platforms", description: "Kalshi, Replit, HuggingFace, and AI-powered platforms" },
-      "applications": { name: "Applications", description: "Real-world AI applications across industries" },
-    };
-
+    const spaceCountMap = new Map<string, number>();
     for (const article of articles) {
-      const existing = categoryMap.get(article.category);
-      if (existing) {
-        existing.count++;
-      } else {
-        const meta = categoryMeta[article.category] ?? { name: article.category, description: "" };
-        categoryMap.set(article.category, { ...meta, count: 1 });
-      }
+      const key = article.spaceSlug ?? article.category;
+      spaceCountMap.set(key, (spaceCountMap.get(key) ?? 0) + 1);
     }
 
-    const result = Array.from(categoryMap.entries()).map(([slug, data]) => ({
-      slug,
-      name: data.name,
-      description: data.description,
-      count: data.count,
-    }));
+    const result = spaces
+      .filter((s) => spaceCountMap.has(s.slug))
+      .map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        description: s.description,
+        count: spaceCountMap.get(s.slug) ?? 0,
+      }));
+
+    for (const [key, count] of spaceCountMap) {
+      if (!spaces.find((s) => s.slug === key)) {
+        result.push({ slug: key, name: key, description: "", count });
+      }
+    }
 
     return void res.json(result);
   } catch (err) {
@@ -164,12 +178,27 @@ router.get("/wiki/:slug", async (req, res) => {
         .from(listingsTable)
         .where(
           and(
-            eq(listingsTable.categorySlug, article.relatedCategorySlug),
+            eq(listingsTable.spaceSlug, article.relatedCategorySlug),
             eq(listingsTable.status, "active")
           )
         )
         .orderBy(desc(listingsTable.starCount))
         .limit(5);
+
+      if (rawListings.length === 0) {
+        const fallbackListings = await db
+          .select()
+          .from(listingsTable)
+          .where(
+            and(
+              eq(listingsTable.categorySlug, article.relatedCategorySlug),
+              eq(listingsTable.status, "active")
+            )
+          )
+          .orderBy(desc(listingsTable.starCount))
+          .limit(5);
+        rawListings.push(...fallbackListings);
+      }
 
       const categories = await db.select().from(categoriesTable);
       const catMap = new Map(categories.map((c) => [c.slug, c.name]));
@@ -181,6 +210,12 @@ router.get("/wiki/:slug", async (req, res) => {
       }));
     }
 
+    let space = null;
+    if (article.spaceSlug) {
+      const [s] = await db.select().from(spacesTable).where(eq(spacesTable.slug, article.spaceSlug)).limit(1);
+      if (s) space = { slug: s.slug, name: s.name };
+    }
+
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "Article",
@@ -190,7 +225,7 @@ router.get("/wiki/:slug", async (req, res) => {
       articleBody: article.content,
       about: {
         "@type": "Thing",
-        name: article.category,
+        name: space?.name ?? article.category,
       },
       keywords: article.tags.join(", "),
       dateModified: article.updatedAt.toISOString(),
@@ -214,6 +249,8 @@ router.get("/wiki/:slug", async (req, res) => {
       summary: article.summary,
       content: article.content,
       category: article.category,
+      spaceSlug: article.spaceSlug,
+      space,
       tags: article.tags,
       icon: article.icon,
       lastUpdated: article.updatedAt.toISOString(),

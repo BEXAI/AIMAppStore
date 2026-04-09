@@ -6,6 +6,9 @@ import starsRouter from "./stars";
 import profilesRouter from "./profiles";
 import statsRouter from "./stats";
 import wikiRouter from "./wiki";
+import spacesRouter from "./spaces";
+import glossaryRouter from "./glossary";
+import sitemapRouter from "./sitemap";
 
 const router: IRouter = Router();
 
@@ -16,5 +19,8 @@ router.use(starsRouter);
 router.use(profilesRouter);
 router.use(statsRouter);
 router.use(wikiRouter);
+router.use(spacesRouter);
+router.use(glossaryRouter);
+router.use(sitemapRouter);
 
 export default router;

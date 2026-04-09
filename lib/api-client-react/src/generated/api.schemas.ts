@@ -196,6 +196,51 @@ export interface TagInfo {
   count: number;
 }
 
+export interface Space {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  /** @nullable */
+  sidebarContent?: string | null;
+  icon: string;
+  /** @nullable */
+  bannerImageUrl?: string | null;
+  /** @nullable */
+  color?: string | null;
+  subscriberCount: number;
+  listingCount: number;
+  wikiCount: number;
+  isDefault: boolean;
+  /** @nullable */
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateSpaceBody {
+  name: string;
+  slug: string;
+  description: string;
+  icon?: string;
+  /** @nullable */
+  color?: string | null;
+  /** @nullable */
+  sidebarContent?: string | null;
+}
+
+export interface GlossaryTerm {
+  id: number;
+  term: string;
+  slug: string;
+  definition: string;
+  /** @nullable */
+  spaceSlug?: string | null;
+  relatedWikiSlugs: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type GetListingsParams = {
   search?: string;
   category?: string;
@@ -231,4 +276,9 @@ export type GetWikiArticlesParams = {
   search?: string;
   category?: string;
   tag?: string;
+};
+
+export type GetGlossaryParams = {
+  search?: string;
+  space?: string;
 };

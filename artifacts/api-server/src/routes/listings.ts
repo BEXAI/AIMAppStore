@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import {
   listingsTable,
   categoriesTable,
+  spacesTable,
   tagsTable,
   insertListingSchema,
 } from "@workspace/db";
@@ -25,6 +26,11 @@ function makeSlug(title: string, id?: number) {
   return id ? `${base}-${id}` : base;
 }
 
+function resolveSpaceName(spaceSlug: string | null, spaceMap: Map<string, string>, catMap: Map<string, string>, categorySlug: string): string {
+  if (spaceSlug && spaceMap.has(spaceSlug)) return spaceMap.get(spaceSlug)!;
+  return catMap.get(categorySlug) ?? categorySlug;
+}
+
 router.get("/listings", async (req, res) => {
   try {
     const query = GetListingsQueryParams.safeParse(req.query);
@@ -44,6 +50,8 @@ router.get("/listings", async (req, res) => {
       limit = 20,
     } = query.data;
 
+    const space = req.query.space as string | undefined;
+
     const conditions = [eq(listingsTable.status, "active")];
 
     if (search) {
@@ -55,7 +63,9 @@ router.get("/listings", async (req, res) => {
       );
     }
 
-    if (category) {
+    if (space) {
+      conditions.push(eq(listingsTable.spaceSlug, space));
+    } else if (category) {
       conditions.push(eq(listingsTable.categorySlug, category));
     }
 
@@ -112,16 +122,23 @@ router.get("/listings", async (req, res) => {
         .where(and(...conditions)),
     ]);
 
-    const uniqueSlugs = [...new Set(listings.map((l) => l.categorySlug))];
-    const categories = uniqueSlugs.length > 0
-      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueSlugs))
+    const uniqueCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
       : [];
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+    const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const spaces = uniqueSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, uniqueSpaceSlugs))
+      : [];
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
     const result = listings.map((l) => ({
       ...l,
       price: l.price ? parseFloat(l.price) : null,
-      category: catMap.get(l.categorySlug) ?? l.categorySlug,
+      category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
+      space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
     }));
 
     return void res.json({
@@ -163,11 +180,18 @@ router.get("/listings/featured", async (req, res) => {
     const categories = await db.select().from(categoriesTable);
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
+    const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const spaces = uniqueSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, uniqueSpaceSlugs))
+      : [];
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
+
     return void res.json(
       listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
-        category: catMap.get(l.categorySlug) ?? l.categorySlug,
+        category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
+        space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
       }))
     );
   } catch (err) {
@@ -189,11 +213,18 @@ router.get("/listings/trending", async (req, res) => {
     const categories = await db.select().from(categoriesTable);
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
+    const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const spaces = uniqueSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, uniqueSpaceSlugs))
+      : [];
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
+
     return void res.json(
       listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
-        category: catMap.get(l.categorySlug) ?? l.categorySlug,
+        category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
+        space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
       }))
     );
   } catch (err) {
@@ -225,10 +256,47 @@ router.get("/listings/:id", async (req, res) => {
       .where(eq(categoriesTable.slug, listing.categorySlug))
       .limit(1);
 
+    let space = null;
+    if (listing.spaceSlug) {
+      const [s] = await db.select().from(spacesTable).where(eq(spacesTable.slug, listing.spaceSlug)).limit(1);
+      if (s) space = { slug: s.slug, name: s.name };
+    }
+
+    const meta = listing.metadata as Record<string, string> | null;
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "@id": `https://aimappstore.com/listing/${listing.id}`,
+      name: listing.title,
+      description: listing.description,
+      url: listing.demoUrl ?? `https://aimappstore.com/listing/${listing.id}`,
+      applicationCategory: space?.name ?? category?.name ?? listing.categorySlug,
+      offers: {
+        "@type": "Offer",
+        price: listing.isFree ? "0" : (listing.price ?? "0"),
+        priceCurrency: "USD",
+      },
+      author: {
+        "@type": "Person",
+        name: listing.sellerName,
+      },
+      interactionStatistic: {
+        "@type": "InteractionCounter",
+        interactionType: "https://schema.org/LikeAction",
+        userInteractionCount: listing.starCount,
+      },
+      keywords: listing.tags.join(", "),
+      ...(meta?.license ? { license: meta.license } : {}),
+      ...(meta?.language ? { programmingLanguage: meta.language } : {}),
+      ...(listing.repoUrl ? { codeRepository: listing.repoUrl } : {}),
+    };
+
     return void res.json({
       ...listing,
       price: listing.price ? parseFloat(listing.price) : null,
       category: category?.name ?? listing.categorySlug,
+      space,
+      jsonLd,
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching listing");
@@ -251,6 +319,8 @@ router.post("/listings", async (req, res) => {
 
     const { title, description, longDescription, categorySlug, tags, price, isFree, demoUrl, repoUrl, imageUrl } = body.data;
 
+    const spaceSlug = (req.body.spaceSlug as string) ?? categorySlug;
+
     const slug = makeSlug(title);
 
     const [listing] = await db
@@ -261,6 +331,7 @@ router.post("/listings", async (req, res) => {
         description,
         longDescription: longDescription ?? null,
         categorySlug,
+        spaceSlug,
         tags: tags ?? [],
         price: price != null ? String(price) : null,
         isFree: isFree ?? true,
@@ -271,6 +342,7 @@ router.post("/listings", async (req, res) => {
         sellerName: "Unknown",
         screenshots: [],
         status: "active",
+        metadata: req.body.metadata ?? null,
       })
       .returning();
 
@@ -342,6 +414,9 @@ router.patch("/listings/:id", async (req, res) => {
     if (d.demoUrl !== undefined) update.demoUrl = d.demoUrl;
     if (d.repoUrl !== undefined) update.repoUrl = d.repoUrl;
     if (d.imageUrl !== undefined) update.imageUrl = d.imageUrl;
+
+    if (req.body.spaceSlug !== undefined) update.spaceSlug = req.body.spaceSlug;
+    if (req.body.metadata !== undefined) update.metadata = req.body.metadata;
 
     const [updated] = await db
       .update(listingsTable)

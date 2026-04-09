@@ -19,15 +19,19 @@ import type {
 import type {
   Category,
   CreateListingBody,
+  CreateSpaceBody,
   Error,
+  GetGlossaryParams,
   GetListingsParams,
   GetTrendingListingsParams,
   GetWikiArticlesParams,
+  GlossaryTerm,
   HealthStatus,
   Listing,
   ListingsResponse,
   PlatformStats,
   SellerProfile,
+  Space,
   StarStatus,
   TagInfo,
   UpdateListingBody,
@@ -1700,6 +1704,498 @@ export function useGetWikiCategories<
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetWikiCategoriesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns all Reddit-style dynamic spaces
+ * @summary Get all spaces
+ */
+export const getGetSpacesUrl = () => {
+  return `/api/spaces`;
+};
+
+export const getSpaces = async (options?: RequestInit): Promise<Space[]> => {
+  return customFetch<Space[]>(getGetSpacesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSpacesQueryKey = () => {
+  return [`/api/spaces`] as const;
+};
+
+export const getGetSpacesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSpaces>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getSpaces>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSpacesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpaces>>> = ({
+    signal,
+  }) => getSpaces({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSpaces>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSpacesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSpaces>>
+>;
+export type GetSpacesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all spaces
+ */
+
+export function useGetSpaces<
+  TData = Awaited<ReturnType<typeof getSpaces>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getSpaces>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSpacesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new space
+ */
+export const getCreateSpaceUrl = () => {
+  return `/api/spaces`;
+};
+
+export const createSpace = async (
+  createSpaceBody: CreateSpaceBody,
+  options?: RequestInit,
+): Promise<Space> => {
+  return customFetch<Space>(getCreateSpaceUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createSpaceBody),
+  });
+};
+
+export const getCreateSpaceMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSpace>>,
+    TError,
+    { data: BodyType<CreateSpaceBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createSpace>>,
+  TError,
+  { data: BodyType<CreateSpaceBody> },
+  TContext
+> => {
+  const mutationKey = ["createSpace"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createSpace>>,
+    { data: BodyType<CreateSpaceBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createSpace(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateSpaceMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createSpace>>
+>;
+export type CreateSpaceMutationBody = BodyType<CreateSpaceBody>;
+export type CreateSpaceMutationError = ErrorType<Error>;
+
+/**
+ * @summary Create a new space
+ */
+export const useCreateSpace = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createSpace>>,
+    TError,
+    { data: BodyType<CreateSpaceBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createSpace>>,
+  TError,
+  { data: BodyType<CreateSpaceBody> },
+  TContext
+> => {
+  return useMutation(getCreateSpaceMutationOptions(options));
+};
+
+/**
+ * @summary Get a space by slug
+ */
+export const getGetSpaceUrl = (slug: string) => {
+  return `/api/spaces/${slug}`;
+};
+
+export const getSpace = async (
+  slug: string,
+  options?: RequestInit,
+): Promise<Space> => {
+  return customFetch<Space>(getGetSpaceUrl(slug), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSpaceQueryKey = (slug: string) => {
+  return [`/api/spaces/${slug}`] as const;
+};
+
+export const getGetSpaceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSpace>>,
+  TError = ErrorType<Error>,
+>(
+  slug: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSpace>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSpaceQueryKey(slug);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSpace>>> = ({
+    signal,
+  }) => getSpace(slug, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!slug,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getSpace>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetSpaceQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSpace>>
+>;
+export type GetSpaceQueryError = ErrorType<Error>;
+
+/**
+ * @summary Get a space by slug
+ */
+
+export function useGetSpace<
+  TData = Awaited<ReturnType<typeof getSpace>>,
+  TError = ErrorType<Error>,
+>(
+  slug: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSpace>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSpaceQueryOptions(slug, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get glossary terms
+ */
+export const getGetGlossaryUrl = (params?: GetGlossaryParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/glossary?${stringifiedParams}`
+    : `/api/glossary`;
+};
+
+export const getGlossary = async (
+  params?: GetGlossaryParams,
+  options?: RequestInit,
+): Promise<GlossaryTerm[]> => {
+  return customFetch<GlossaryTerm[]>(getGetGlossaryUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetGlossaryQueryKey = (params?: GetGlossaryParams) => {
+  return [`/api/glossary`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetGlossaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGlossary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetGlossaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGlossary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetGlossaryQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGlossary>>> = ({
+    signal,
+  }) => getGlossary(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGlossary>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGlossaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGlossary>>
+>;
+export type GetGlossaryQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get glossary terms
+ */
+
+export function useGetGlossary<
+  TData = Awaited<ReturnType<typeof getGlossary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetGlossaryParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGlossary>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGlossaryQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get a glossary term by slug
+ */
+export const getGetGlossaryTermUrl = (slug: string) => {
+  return `/api/glossary/${slug}`;
+};
+
+export const getGlossaryTerm = async (
+  slug: string,
+  options?: RequestInit,
+): Promise<GlossaryTerm> => {
+  return customFetch<GlossaryTerm>(getGetGlossaryTermUrl(slug), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetGlossaryTermQueryKey = (slug: string) => {
+  return [`/api/glossary/${slug}`] as const;
+};
+
+export const getGetGlossaryTermQueryOptions = <
+  TData = Awaited<ReturnType<typeof getGlossaryTerm>>,
+  TError = ErrorType<Error>,
+>(
+  slug: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGlossaryTerm>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetGlossaryTermQueryKey(slug);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getGlossaryTerm>>> = ({
+    signal,
+  }) => getGlossaryTerm(slug, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!slug,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getGlossaryTerm>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetGlossaryTermQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getGlossaryTerm>>
+>;
+export type GetGlossaryTermQueryError = ErrorType<Error>;
+
+/**
+ * @summary Get a glossary term by slug
+ */
+
+export function useGetGlossaryTerm<
+  TData = Awaited<ReturnType<typeof getGlossaryTerm>>,
+  TError = ErrorType<Error>,
+>(
+  slug: string,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getGlossaryTerm>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetGlossaryTermQueryOptions(slug, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Returns XML sitemap of all public URLs for crawlers
+ * @summary Get XML sitemap
+ */
+export const getGetSitemapUrl = () => {
+  return `/api/sitemap.xml`;
+};
+
+export const getSitemap = async (options?: RequestInit): Promise<string> => {
+  return customFetch<string>(getGetSitemapUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSitemapQueryKey = () => {
+  return [`/api/sitemap.xml`] as const;
+};
+
+export const getGetSitemapQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSitemap>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSitemap>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSitemapQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSitemap>>> = ({
+    signal,
+  }) => getSitemap({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSitemap>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSitemapQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSitemap>>
+>;
+export type GetSitemapQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get XML sitemap
+ */
+
+export function useGetSitemap<
+  TData = Awaited<ReturnType<typeof getSitemap>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSitemap>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSitemapQueryOptions(options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

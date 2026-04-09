@@ -1,16 +1,16 @@
-import { useGetFeaturedListings, useGetTrendingListings, useGetListings, useGetCategories, useGetPlatformStats } from "@workspace/api-client-react";
+import { useGetFeaturedListings, useGetTrendingListings, useGetListings, useGetSpaces, useGetPlatformStats } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
-import { ArrowRight, Zap, TrendingUp, BarChart3, Layers, Clock } from "lucide-react";
+import { ArrowRight, Zap, TrendingUp, BarChart3, Hash, Clock } from "lucide-react";
 
 export default function Home() {
   const { data: featured, isLoading: isLoadingFeatured } = useGetFeaturedListings();
   const { data: trending, isLoading: isLoadingTrending } = useGetTrendingListings({ limit: 4 });
   const { data: newest, isLoading: isLoadingNewest } = useGetListings({ sort: "newest", limit: 4 });
-  const { data: categories, isLoading: isLoadingCategories } = useGetCategories();
+  const { data: spaces, isLoading: isLoadingSpaces } = useGetSpaces();
   const { data: stats, isLoading: isLoadingStats } = useGetPlatformStats();
 
   return (
@@ -18,7 +18,6 @@ export default function Home() {
       <Navbar />
       
       <main className="flex-1">
-        {/* Hero Section */}
         <section className="border-b-4 border-black bg-accent relative overflow-hidden">
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, black 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>
           <div className="container mx-auto px-4 py-24 md:py-32 relative z-10">
@@ -45,7 +44,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Stats Strip */}
         <div className="border-b-4 border-black bg-primary text-primary-foreground overflow-hidden">
           <div className="container mx-auto px-4 py-4">
             <div className="flex flex-wrap items-center justify-between gap-4 font-mono font-bold text-sm md:text-base">
@@ -64,13 +62,13 @@ export default function Home() {
                   <div>LISTINGS: {stats.totalListings}</div>
                   <div>SELLERS: {stats.totalSellers}</div>
                   <div>STARS: {stats.totalStars}</div>
+                  {spaces && <div>SPACES: {spaces.length}</div>}
                 </div>
               ) : null}
             </div>
           </div>
         </div>
 
-        {/* Featured Section */}
         <section className="py-16 md:py-24 container mx-auto px-4">
           <div className="flex items-end justify-between mb-10 border-b-4 border-black pb-4">
             <div>
@@ -101,29 +99,32 @@ export default function Home() {
           )}
         </section>
 
-        {/* Categories Section */}
         <section className="py-16 md:py-24 bg-muted border-y-4 border-black">
           <div className="container mx-auto px-4">
             <h2 className="text-4xl md:text-5xl font-display font-black uppercase mb-10 flex items-center gap-3">
-              <Layers className="w-10 h-10 text-primary" /> Categories
+              <Hash className="w-10 h-10 text-primary" /> Spaces
             </h2>
             
-            {isLoadingCategories ? (
+            {isLoadingSpaces ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {[1,2,3,4,5,6,7,8].map(i => <Skeleton key={i} className="h-24 w-full rounded-none border-2 border-black" />)}
+                {[1,2,3,4,5,6,7,8].map(i => <Skeleton key={i} className="h-28 w-full rounded-none border-2 border-black" />)}
               </div>
-            ) : categories ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {categories.map(category => (
-                  <Link key={category.id} href={`/browse?category=${category.slug}`}>
-                    <div className="bg-card border-2 border-black p-4 hover-elevate transition-all group h-full flex flex-col justify-between cursor-pointer">
-                      <div className="text-3xl mb-2 group-hover:scale-110 transition-transform origin-left text-primary font-bold font-mono">
-                        {/* Use initials if icon is empty */}
-                        {category.icon || category.name.substring(0, 2).toUpperCase()}
+            ) : spaces ? (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {spaces.map(space => (
+                  <Link key={space.id} href={`/s/${space.slug}`}>
+                    <div className="bg-card border-2 border-black p-4 hover-elevate transition-all group h-full flex flex-col justify-between cursor-pointer relative overflow-hidden">
+                      <div
+                        className="absolute top-0 right-0 w-16 h-16 opacity-20 rounded-bl-full"
+                        style={{ backgroundColor: space.color ?? "#6366F1" }}
+                      />
+                      <div className="relative z-10">
+                        <h3 className="font-bold font-display group-hover:text-primary transition-colors text-lg">s/{space.slug}</h3>
+                        <p className="text-xs font-mono text-muted-foreground mt-1 line-clamp-2">{space.description}</p>
                       </div>
-                      <div>
-                        <h3 className="font-bold font-display group-hover:text-primary transition-colors truncate">{category.name}</h3>
-                        <p className="text-xs font-mono text-muted-foreground">{category.count} tools</p>
+                      <div className="flex items-center gap-4 mt-3 font-mono text-xs text-muted-foreground relative z-10">
+                        <span>{space.listingCount} tools</span>
+                        <span>{space.wikiCount} articles</span>
                       </div>
                     </div>
                   </Link>
@@ -133,7 +134,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Trending Section */}
         <section className="py-16 md:py-24 container mx-auto px-4">
           <div className="flex items-end justify-between mb-10 border-b-4 border-black pb-4">
             <div>
@@ -164,7 +164,6 @@ export default function Home() {
           )}
         </section>
 
-        {/* New Listings Section */}
         <section className="py-16 md:py-24 bg-muted border-y-4 border-black">
           <div className="container mx-auto px-4">
             <div className="flex items-end justify-between mb-10 border-b-4 border-black pb-4">
@@ -197,7 +196,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* CTA Banner */}
         <section className="bg-black text-white py-24 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-primary rounded-full filter blur-3xl opacity-20 -translate-y-1/2 translate-x-1/4"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-secondary rounded-full filter blur-3xl opacity-20 translate-y-1/2 -translate-x-1/4"></div>
