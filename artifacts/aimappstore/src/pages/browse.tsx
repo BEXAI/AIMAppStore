@@ -106,7 +106,7 @@ export default function Browse() {
 
   const { data: listingsResponse, isLoading } = useGetListings({
     search: debouncedSearch || undefined,
-    space: category !== "all" ? category : undefined,
+    category: category !== "all" ? category : undefined,
     tags: activeTags.length > 0 ? activeTags.join(",") : undefined,
     minPrice: minPrice ? Number(minPrice) : undefined,
     maxPrice: maxPrice ? Number(maxPrice) : undefined,
