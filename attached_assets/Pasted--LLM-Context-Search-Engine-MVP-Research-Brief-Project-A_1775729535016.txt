@@ -1,0 +1,616 @@
+# LLM Context Search Engine — MVP Research Brief
+
+**Project:** A search engine / “wiki” that LLMs query first, before answering, to ground responses in real tool usage, code, and knowledge base material.
+
+**Goal of this document:** Give each data source and each pipeline stage enough extended context — access method, license, scale, cost, schema, gotchas, MVP priority — to make concrete build decisions without further research. Where external facts are used, they are cited.
+
+**Status:** Research draft, April 2026. Verify pricing and licenses before committing spend.
+
+-----
+
+## Table of contents
+
+1. Strategy recap
+1. Data sources (one section per source)
+- 2.1 GH Archive (BigQuery)
+- 2.2 BigQuery `github_repos` public dataset
+- 2.3 GitHub REST + GraphQL API
+- 2.4 Hugging Face Hub
+- 2.5 Stack Exchange data dump
+- 2.6 Common Crawl
+- 2.7 arXiv bulk access
+- 2.8 Wikipedia / Wikidata dumps
+- 2.9 Software Heritage
+- 2.10 ReadTheDocs / devdocs.io
+1. Pipeline stages (one section per stage)
+- 3.1 Ingestion
+- 3.2 License filter
+- 3.3 Normalization & chunking
+- 3.4 Embedding
+- 3.5 Vector storage
+- 3.6 Retrieval & serving
+- 3.7 Attribution / UX
+1. Legitimization checklist (legal + trust)
+1. MVP priority & bootstrap sequencing
+1. Rough cost envelope
+1. Open questions to resolve before building
+
+-----
+
+## 1. Strategy recap
+
+You are building a retrieval layer that LLMs (or LLM-powered agents) hit before generating answers, specifically to ground them in: (a) real open-source code snippets showing how tools/libraries are actually used, (b) README and doc content explaining those tools, (c) broader knowledge base content (Q&A, docs, wikis). Think of it as “Stack Overflow + GitHub search + docs search, optimized for machine retrieval.”
+
+Three hard constraints shape every decision below:
+
+- **Bootstrap economics.** Before there are users, you cannot pay for human-curated data. Every source must be free or near-free at ingest time, and the heavy lifting must happen in batch on cheap compute.
+- **Legitimacy.** The site must be legally defensible and trustworthy enough that developers will link to it. That means clean licenses, visible attribution, and a real takedown path — not scraping behind a VPN.
+- **Economies of scale at the MVP stage.** The first version needs to look credible — millions of clean, attributed, searchable items — without you touching each one. That forces a pipeline design where licensing, chunking, and embedding all run automatically over bulk datasets.
+
+-----
+
+## 2. Data sources
+
+For each source: **what it is → why it matters here → license → access → scale → cost → schema → gotchas → MVP priority.**
+
+### 2.1 GH Archive (via BigQuery)
+
+**What it is.** A long-running project that records the public GitHub event timeline (pushes, PRs, issues, comments, releases, stars, etc.) into hourly JSON archives dating back to February 2011. The entire GH Archive is also available as a public dataset on Google BigQuery: the dataset is automatically updated every hour and enables you to run arbitrary SQL-like queries over the entire dataset in seconds.
+
+**Why it matters here.** This is your *discovery* layer, not your content layer. You use GH Archive to find which repositories matter — ranked by stars, forks, release cadence, recent activity, language — so your ingestion pipeline spends effort on repos people actually use, not the long tail of abandoned projects.
+
+**License.** GH Archive is released under the MIT License, which allows for free use, modification, and distribution of the code. The website content is available under CC-BY-4.0 license. The *event data itself* is public GitHub activity. Note that the license on GH Archive’s tooling does not grant you rights to the *contents* of the repos it points at — those each have their own license, which you must resolve downstream (see §2.2 and §3.2).
+
+**Access.** SQL against `githubarchive.day.YYYYMMDD`, `githubarchive.month.YYYYMM`, and `githubarchive.year.YYYY` tables in BigQuery. Example query: `SELECT repo.name, created_at, id FROM \`githubarchive.day.20240424` AS events WHERE events.org.login IN (‘apache’) and type IN (‘ReleaseEvent’)`.
+
+**Scale.** Billions of events. Ecosyste.ms Timeline provides a WebUI and open API service of over 8 billion events for every public repo on GitHub dating back to 2015. As of 2023, the Snowflake mirror of GH Archive was already a 17 TB dataset.
+
+**Cost.** Note that you get 1 TB of data processed per month free of charge. In order to make best use of it, you can restrict your queries to relevant time ranges to minimize the amount of scanned data. For your use case — quarterly discovery queries scoped to recent months — the free tier should be enough. Beyond that, standard BigQuery pricing applies (~$6.25/TB scanned as of early 2026; verify).
+
+**Schema.** The content of the “other” field is a JSON string which contains all other data provided but GitHub that does not match the predefined BigQuery schema - e.g. if GitHub adds a new field, it will show up in “other” until and unless the schema is extended to support it. Core fields: `type`, `repo.name`, `repo.id`, `actor`, `payload`, `created_at`, `org`.
+
+**Gotchas.**
+
+- BigQuery has many issues with duplicated and missing rows — probably due to their ingestion pipeline. For example, BigQuery is missing data for 2022-12-20 02:0000, and also has many duplicated rows. Deduplicate by `id` in any aggregation query.
+- Using repo_name is more convenient than the numeric repo_id, but projects change names through their history. Key repos by `repo_id`, not by name, or you will double-count renames.
+- Do **not** use `SELECT *` — it scans every column and blows your free quota in one query.
+
+**MVP priority.** 🟢 **Must-have (Week 1).** This is how you build the target list of repos for ingestion. Without it you’re guessing.
+
+-----
+
+### 2.2 BigQuery `github_repos` public dataset
+
+**What it is.** A separate BigQuery public dataset, `bigquery-public-data.github_repos`, that mirrors the *contents* of millions of public GitHub repos (not just event metadata). It contains tables for `files`, `contents`, `commits`, `languages`, `licenses`, and a smaller `sample_*` set for cheap experimentation.
+
+**Why it matters here.** This is the single biggest shortcut in the whole plan. Instead of cloning millions of repos yourself (slow, IP-risky, and a ToS gray zone), you get the file contents of permissively-licensed repos already parsed, indexed, and queryable. This is where your actual code snippets and READMEs come from.
+
+**License.** The dataset itself is provided by GitHub/Google as a public BigQuery dataset. **Critically, the files inside carry their own upstream licenses**, and the dataset includes a `licenses` table so you can filter. This is the mechanism that lets you stay legal: join `files` against `licenses` and only keep rows whose license is on your allow-list.
+
+**Access.** Standard BigQuery SQL. Do not use SELECT * to view rows of a table. Even with a LIMIT clause, BigQuery scans all columns of all rows in the table, which will use up your free query quota. Enter the following query to find the most common commit messages in the GitHub public dataset: `SELECT subject AS subject, COUNT(*) AS num_duplicates FROM \`bigquery-public-data.github_repos.sample_commits` GROUP BY subject ORDER BY num_duplicates DESC LIMIT 100`.
+
+**Scale.** Tens of millions of files across millions of repos. The `contents` table alone is in the low terabytes.
+
+**Cost.** Given that the GitHub dataset is large, it helps to use a smaller sample dataset while experimenting to save on costs. Even though the sample_commits table is 2.49 GB, the query only processed 35.8 MB. Develop against the `sample_*` tables, then run the full-scan ingestion *once* against the real tables, export to GCS, and never re-query. Budget a one-time $50–$200 BigQuery bill depending on how aggressively you filter at query time.
+
+**Schema (key tables).**
+
+- `bigquery-public-data.github_repos.files` — `repo_name`, `ref`, `path`, `mode`, `id` (file hash), `symlink_target`
+- `bigquery-public-data.github_repos.contents` — `id`, `size`, `content`, `binary`, `copies`
+- `bigquery-public-data.github_repos.licenses` — `repo_name`, `license` (SPDX-ish)
+- `bigquery-public-data.github_repos.languages` — `repo_name`, `language` array with byte counts
+
+**Gotchas.**
+
+- **Not all repos have a detected license.** Rows with a missing license = “all rights reserved” by default. Exclude them, don’t include them.
+- **The dataset is a snapshot, not live.** It lags real GitHub by weeks or months. For anything that needs to be current, fall back to the API (§2.3).
+- **Content is stored deduplicated by hash.** One `content` row may correspond to many `files` rows (the same file appearing in many forks). Join carefully and decide whether you want one copy or many (usually: one).
+- **File size cap.** The dataset excludes very large files. Not a problem for snippets; is a problem if you wanted whole binary blobs.
+
+**MVP priority.** 🟢 **Must-have (Week 1–2).** This is the backbone of the corpus.
+
+-----
+
+### 2.3 GitHub REST + GraphQL API
+
+**What it is.** GitHub’s sanctioned programmatic access to repo metadata, file contents, issues, PRs, releases, and more.
+
+**Why it matters here.** Two roles: (a) *freshness* — fetching the current version of a file, README, or release when the BigQuery snapshot is stale; (b) *gap-filling* — pulling specific repos GH Archive flags as newly-popular but not yet in the dataset.
+
+**License / ToS.** The GitHub API is governed by GitHub’s Terms of Service and its Acceptable Use Policies. Key points for you: scraping HTML pages of github.com is discouraged; using the API is the sanctioned path. Rate limits are enforced. The *content* returned is still subject to each repo’s license — the API gives you access, not rights.
+
+**Access.** REST (`api.github.com`) and GraphQL (`api.github.com/graphql`). Authenticated requests via personal access token or GitHub App.
+
+**Scale / limits.** Authenticated: 5,000 requests/hour for REST; GraphQL is rate-limited by node cost (effectively similar). GitHub Apps get higher limits. For high-volume needs, an App with installation tokens is the right path.
+
+**Cost.** Free for open source use within rate limits.
+
+**Gotchas.**
+
+- Rate limits are *per token*. Don’t burn your personal token on ingestion; use a GitHub App.
+- README fetching via the REST contents endpoint returns base64-encoded content. Decode and detect encoding.
+- License detection via the API is based on the repo’s LICENSE file, parsed by GitHub’s `licensee` library. It is not 100% accurate. Double-check against the raw LICENSE file for anything you redistribute prominently.
+
+**MVP priority.** 🟡 **Nice-to-have (Week 3+).** The BigQuery dataset handles bulk; the API is for freshness and gap-filling, which you don’t strictly need on day one.
+
+-----
+
+### 2.4 Hugging Face Hub
+
+**What it is.** The central registry for open-source ML models, datasets, and “Spaces” (hosted demos). Each model and dataset has a “card” — a README-like document explaining what it is, how to use it, inputs, outputs, limitations, license, example code.
+
+**Why it matters here.** This is *the* place to learn how current AI tools are invoked. Model cards contain real, maintained example code for running and integrating models — exactly the kind of grounding content your LLM consumers need. Dataset cards describe inputs and schemas. It’s also actively maintained in a way that blog posts are not.
+
+**License.** The Hub infrastructure is free to query. **Each model/dataset has its own license**, visible in the card metadata (`license:` field). Common ones: Apache-2.0, MIT, CC-BY-4.0, OpenRAIL, Llama Community, Gemma Terms. You must filter exactly as you do with GitHub — treat each card as its own licensed work. OpenRAIL and the various “community” licenses have use restrictions you’ll want to surface in your attribution.
+
+**Access.** The `huggingface_hub` Python client, or the public REST API at `huggingface.co/api`. Endpoints for listing models, datasets, spaces, and for fetching individual card contents.
+
+**Scale.** Hundreds of thousands of models, tens of thousands of datasets, growing fast.
+
+**Cost.** Free for public content.
+
+**Schema (per model).** `modelId`, `author`, `tags`, `pipeline_tag`, `downloads`, `likes`, `library_name`, `license`, `cardData` (YAML frontmatter), and the README body.
+
+**Gotchas.**
+
+- Model cards are often sparse. Filter for ones with a minimum body length and an actual usage example.
+- Some cards embed proprietary terms despite having a permissive tag. When in doubt, trust the body over the tag.
+- Downloads/likes are your quality signal — sort by them to avoid noise.
+
+**MVP priority.** 🟢 **Must-have (Week 2).** This is directly on-thesis for “how LLMs use tools.”
+
+-----
+
+### 2.5 Stack Exchange data dump
+
+**What it is.** Historically, a quarterly CC-BY-SA dump of every question, answer, comment, and vote on every Stack Exchange site (Stack Overflow, Server Fault, Super User, etc.), posted to the Internet Archive.
+
+**Why it matters here.** The single highest-quality corpus of “how do I use tool X” Q&A that exists anywhere. If your site is about grounding LLMs in tool usage, Stack Overflow is half the answer.
+
+**License.** All user content contributed to the Stack Exchange network is cc-by-sa 4.0 licensed, intended to be shared and remixed. License: https://creativecommons.org/licenses/by-sa/4.0/ But our cc-by-sa 4.0 licensing, while intentionally permissive, does require attribution. Specifically the attribution requirements are as follows: Visually display or otherwise indicate the source of the content as coming from the Stack Exchange Network.
+
+CC-BY-SA 4.0 is a **share-alike** license. This has a major consequence: derivative works (including aggregated or modified collections) must be released under the same license. This is manageable for a retrieval site that displays snippets with attribution and a link back, but it does affect any “combined” product you build.
+
+**Access — this is where it gets complicated.** The historical process (upload to Internet Archive quarterly) was changed in mid-2024. The company formerly posted user-contributed data to the Internet Archive every three months, most recently in April 2024. The data is free to download, and accompanying text notes that “all user content contributed to the Stack Exchange network is CC-by-SA 4.0 licensed, intended to be shared and remixed.” Now Stack Exchange has informed users about a change to its data dump process. The key changes are that the data dump will be on the Stack Exchange site; accessed via the user profile, which requires login; and that downloaders must agree that “the file is being provided to me for my own use and for projects that do not include training a large language model [LLM].”
+
+**This matters for your project specifically** because your product is adjacent to LLM use. You are not training a model — you are building a retrieval index that LLMs query — but the distinction may or may not satisfy Stack Exchange’s click-through agreement. Get legal clarity before you ingest the first-party dumps.
+
+The post has been received negatively by contributors, with one highly upvoted comment claiming that the policy does not comply with the CC-BY-SA 4.0 license, specifically the part that says “you may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.”
+
+The practical workaround the community has settled on: However, volunteers have taken up the slack of continuing to upload all of the dumps to the Internet Archive. As of this writing, the latest version of the dump can be found in the stackexchange_20241231 collection; searching for stackexchange on archive.org will get the latest collection as well as a variety of older ones. At least for the moment, official checksums are posted when each quarter’s data dump is released, which can be used to verify the integrity of the volunteer-provided downloads.
+
+Volunteer mirrors exist on Academic Torrents and archive.org. The 2025-12-31 dump is publicly mirrored: This dump contains data up to and including 2025-12-31. The exact licenses for each bit of content is embedded in each entry. For license date ranges, see the root-level license.txt, or https://stackoverflow.com/help/licensing.
+
+Also note: Note that the 2025-06-30 data dump was identified to contain watermarks with bogus data entries. At the time of the upload, no watermarks have been identified for the 2025-12-31 data dump. See https://github.com/LunarWatcher/se-data-dump-transformer/blob/master/docs/meta/Known watermarks.md for a community-compiled list of known watermarks. Stack Exchange has been adding fingerprints/watermarks to trace redistributed dumps. Run any ingested content through the community-maintained watermark list before publishing.
+
+**Scale.** ~97 GB compressed per quarterly dump (recent quarters). Hundreds of millions of posts and comments across all sites.
+
+**Cost.** Free to download.
+
+**Schema (per site).** Posts, Users, Votes, Comments, Badges, Tags, PostHistory, PostLinks — all as XML files inside a 7z archive, one archive per site.
+
+**Gotchas (the big ones).**
+
+- **Licensing dates matter.** On 2011-04-08, the licence was changed from CC BY-SA 2.5 to 3.0; older content remains under 2.5. Note also that the announcement refers to CC BY-SA 3.0, despite the change to CC BY-SA 4.0 several years prior. Store the effective license per post, not one blanket license for the whole dump.
+- **Attribution is required on every displayed item.** Per CC-BY-SA, you must link back to the original question and credit the author by username. This is a product-design requirement, not a footnote.
+- **Share-alike propagates.** Your ingested/transformed version of the dump is also CC-BY-SA. Design your TOS accordingly.
+- **Watermarks.** Filter them out before publishing.
+- **Get your own legal read on the “no LLM” click-through** before ingesting a recent first-party dump. The volunteer mirror path is the less contentious option.
+
+**MVP priority.** 🟢 **Must-have (Week 2–3), but with legal check first.** This is too valuable to skip, but it is also the source most likely to create a real legal headache if mishandled.
+
+-----
+
+### 2.6 Common Crawl
+
+**What it is.** A nonprofit that produces a monthly crawl of a huge slice of the open web, released as petabytes of WARC files on AWS S3 (requester-pays and free-egress mirrors exist).
+
+**Why it matters here.** It’s how you get documentation sites, blog posts, tutorials, and other “out there on the web” content without running your own crawler. For an LLM grounding tool, this is how you pull content from `docs.python.org`, `pytorch.org/docs`, framework blogs, and so on — without the legal and operational overhead of building a web crawler.
+
+**License.** Common Crawl provides the *crawl* under a permissive arrangement, but the *content* of each page belongs to the original publisher under their own terms. This is the most license-messy source on this list. You can’t safely redistribute raw page text from arbitrary sites. You can:
+
+- Use it to *discover* canonical docs URLs, then fetch the canonical version yourself under that site’s ToS.
+- Restrict ingestion to domains whose content is known to be permissively licensed (e.g., `*.readthedocs.io` for projects that chose a CC/MIT license, Wikipedia, etc.).
+
+**Access.** WARC/WAT/WET files on S3 (`s3://commoncrawl/`), indexed by CDX. Tools: `cc-index`, `cdx-toolkit`, `warcio`.
+
+**Scale.** Petabytes. Monthly crawls of 2–3 billion pages each.
+
+**Cost.** Data is free. Compute to process it is not — budget for EMR/Spark or accept it will take weeks on a single machine. Alternatively, use Common Crawl’s hosted index to avoid downloading entire WARCs and only pull the pages you want.
+
+**Gotchas.**
+
+- Don’t ingest raw HTML blindly. Clean, boilerplate-strip, and dedupe first.
+- Respect `robots.txt` retroactively — if a site has since disallowed crawling, drop their pages.
+- License of source pages is almost never machine-readable. Require explicit allowlist by domain.
+
+**MVP priority.** 🟡 **Nice-to-have (Month 2+).** Too messy for Week 1. Start with sources that come with clean licenses.
+
+-----
+
+### 2.7 arXiv bulk access
+
+**What it is.** The preprint server for physics, math, CS, stats, and related fields. Bulk access is provided via AWS S3 (`s3://arxiv/`) under a requester-pays arrangement.
+
+**Why it matters here.** For any technical/research-adjacent query (“what’s the current SOTA for X”), arXiv is the canonical source. Abstracts are safe to redistribute broadly; full PDFs are per-paper licensed.
+
+**License.** Abstracts and metadata are freely available via the arXiv API under arXiv’s terms. Full-text licensing is per-paper: some papers are CC-BY, CC-BY-SA, CC-BY-NC; most default to arXiv’s non-exclusive license, which permits distribution by arXiv but not necessarily by third parties. For MVP, stick to titles + abstracts + metadata; these are the unambiguous case.
+
+**Access.** arXiv API (`export.arxiv.org/api/query`) for metadata. S3 bulk for PDFs/sources if you really need them.
+
+**Scale.** ~2M+ papers. Metadata is small; full text is hundreds of GB.
+
+**Cost.** API is free (be polite: 3-second delay per request). S3 bulk is requester-pays egress.
+
+**Gotchas.**
+
+- Respect the 3-second rate limit on the API or get blocked.
+- Don’t redistribute full-text without verifying per-paper license. Abstracts only is the safe default.
+
+**MVP priority.** 🟡 **Nice-to-have (Month 2+).** High value, low urgency.
+
+-----
+
+### 2.8 Wikipedia / Wikidata dumps
+
+**What it is.** Full XML dumps of every Wikipedia article in every language, plus structured Wikidata entity data, published by the Wikimedia Foundation.
+
+**Why it matters here.** General-knowledge grounding. When a query mentions an entity (“what’s the history of LLVM”), Wikipedia gives you a clean, attributed, well-licensed first stop.
+
+**License.** Article text: CC-BY-SA 4.0 (same share-alike considerations as Stack Exchange). Wikidata: CC0 (public domain, no attribution required — the easiest license on this whole list).
+
+**Access.** `dumps.wikimedia.org` — monthly full dumps and more frequent incremental ones. Tools: `mwparserfromhell`, `wikiextractor`.
+
+**Scale.** English Wikipedia: ~20 GB compressed XML, ~90 GB uncompressed; ~6M+ articles. Wikidata: ~100 GB compressed JSON.
+
+**Cost.** Free.
+
+**Gotchas.**
+
+- Wikitext parsing is its own art form. Use an existing extractor, don’t write your own.
+- Wikidata is structured and much more efficient for entity lookups than scraping article infoboxes.
+- Attribution for CC-BY-SA content still applies — credit “Wikipedia contributors” and link back.
+
+**MVP priority.** 🟡 **Nice-to-have (Month 2+).** Strong content, but not the *distinctive* thing your product offers.
+
+-----
+
+### 2.9 Software Heritage
+
+**What it is.** A project that archives the full source code of essentially every public software project from GitHub, GitLab, Bitbucket, Debian, PyPI, etc., with intrinsic cryptographic identifiers (`swh-id`) for every file, directory, revision, and release.
+
+**Why it matters here.** Two reasons: (a) it’s a legally respectable, research-grade alternative/complement to BigQuery’s `github_repos` for fetching source code; (b) the `swh-id` system gives you stable, citable references to specific lines of code — perfect for attribution.
+
+**License.** Archive access is free under Software Heritage’s terms. Each archived file retains its original upstream license.
+
+**Access.** The Software Heritage API and the “Save Code Now” endpoint. Bulk access via their “Vault” (archives of full revisions on request).
+
+**Scale.** Hundreds of millions of projects. One of the largest source code archives in existence.
+
+**Gotchas.**
+
+- API is rate-limited; not a firehose.
+- Better as a verification / citation layer than a primary ingestion source.
+
+**MVP priority.** 🟡 **Nice-to-have (Month 2+).** Excellent for attribution UX, but you can ship without it.
+
+-----
+
+### 2.10 ReadTheDocs / devdocs.io
+
+**What it is.** ReadTheDocs hosts documentation for tens of thousands of open-source projects. devdocs.io is a unified interface on top of many docs sources.
+
+**Why it matters here.** Canonical docs for the tools your users are asking about. This is where the “how do I actually use library X” content lives in its cleanest form.
+
+**License.** Each project’s docs carry that project’s license (often CC-BY, CC-BY-SA, MIT, Apache-2.0). ReadTheDocs exposes projects’ docs sources via their Git repos, so you can often pull directly from the source repo rather than scraping the rendered site.
+
+**Access.** For each target project: clone the docs source from its GitHub repo, build or just parse the Markdown/RST, and ingest. ReadTheDocs itself provides a public API for project metadata.
+
+**Gotchas.**
+
+- Doc source formats are inconsistent — Markdown, reStructuredText, MDX, Sphinx, MkDocs, Docusaurus. Normalize early.
+- Check per-project license files before ingesting. Many default to the project’s code license; some separate docs under CC-BY-SA.
+
+**MVP priority.** 🟢 **Must-have (Week 2–3), scoped.** Pick the top ~200 projects by relevance to LLM/agent tooling, ingest their docs specifically. Don’t try to ingest “all of ReadTheDocs” at once.
+
+-----
+
+## 3. Pipeline stages
+
+This is the build order. Each stage assumes the prior stages exist.
+
+### 3.1 Ingestion
+
+**Goal.** Pull raw content from each source into a staging area (object storage) with minimal transformation.
+
+**Design principles.**
+
+- **One raw folder per source, partitioned by date.** e.g., `s3://yourbucket/raw/github_bq/2026-04-09/`, `s3://yourbucket/raw/stackexchange/2025-12-31/`. Never overwrite; always version.
+- **Keep the original, even if it’s huge.** Storage is cheap; re-ingestion is expensive.
+- **Capture source metadata at ingest time** — URL, upstream license string, fetch timestamp, checksum. You cannot retroactively reconstruct what a README said two months ago.
+
+**Tools.** BigQuery → GCS export for the GitHub dataset. `huggingface_hub` client for HF. `wget`/`aria2` or torrent client for Stack Exchange. Git clone for ReadTheDocs project docs.
+
+**Gotcha.** Ingestion runs are *slow and lumpy*. Build them as idempotent jobs you can restart without re-fetching work that already succeeded.
+
+-----
+
+### 3.2 License filter
+
+**Goal.** Convert every raw item into a normalized record with a verified SPDX license identifier, and drop anything you can’t legally redistribute.
+
+**Allow-list (redistribute with attribution).**
+
+- MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, Unlicense
+- CC0-1.0 (no attribution required, but do it anyway for trust)
+- CC-BY-3.0, CC-BY-4.0
+- CC-BY-SA-3.0, CC-BY-SA-4.0 *(with share-alike implications on your own corpus)*
+
+**Deny-list (do not ingest without explicit per-project review).**
+
+- GPL-2.0, GPL-3.0, AGPL-3.0, LGPL-*
+- CC-BY-NC-* (non-commercial)
+- CC-BY-ND-* (no derivatives — rules out chunking/embedding)
+- Proprietary / “All Rights Reserved”
+- “No license” (default = all rights reserved)
+
+**Implementation.**
+
+1. For GitHub content, join against `bigquery-public-data.github_repos.licenses` and filter at query time. This is cheaper than filtering post-hoc.
+1. For HF content, read the `license` field from card metadata. If missing, exclude.
+1. For Stack Exchange, the dump embeds license info per entry; use that rather than assuming a single license for the whole dump.
+1. Store SPDX identifier + source URL + author with *every* chunk, even after downstream transformations. This is the row that makes attribution possible.
+
+**Gotcha.** License detection is imperfect. When in doubt, exclude. It’s much cheaper to leave content out than to take it down after a DMCA.
+
+-----
+
+### 3.3 Normalization & chunking
+
+**Goal.** Convert heterogeneous inputs (code, Markdown, RST, HTML, XML, JSON) into a single internal schema that your embedder and storage layer understand.
+
+**Canonical item schema.**
+
+```
+{
+  "id": "sha256 of content + source_url",
+  "source": "github_bq|hf_hub|stackexchange|readthedocs|...",
+  "source_url": "https://...",
+  "upstream_id": "repo_name/path@commit_sha or so_post_id",
+  "title": "...",
+  "body": "...",
+  "language": "python|rust|en|...",
+  "kind": "code|readme|docstring|qa|doc_page|model_card|...",
+  "license_spdx": "MIT",
+  "author": "...",
+  "author_url": "...",
+  "created_at": "...",
+  "ingested_at": "...",
+  "metadata": { /* source-specific */ }
+}
+```
+
+**Chunking strategy.**
+
+- **Code:** chunk by function/class boundaries using a tree-sitter parser. Fallback to N-line windows with overlap only when the parser fails.
+- **READMEs / docs:** chunk by heading, with soft max ~800 tokens per chunk. Preserve heading path as metadata.
+- **Stack Overflow Q&A:** one chunk per Q+accepted-A pair; treat comments as metadata, not body.
+- **Model cards:** one chunk for the “how to use” section, one for “limitations”, one for “training data” — prioritize the first.
+
+**Gotcha.** Don’t chunk arbitrarily. Bad chunking is the #1 reason retrieval feels dumb.
+
+-----
+
+### 3.4 Embedding
+
+**Goal.** Convert every chunk into a dense vector suitable for nearest-neighbor search.
+
+**Model choice.** The open-source embedding landscape is excellent in 2026. Key candidates:
+
+- **BGE-M3** (BAAI, MIT license). BGE-M3 scores 63.0 on MTEB. Recommended for “Production (budget matters): BGE-M3 or Jina v5-small self-hosted.” Strong multilingual, supports dense + sparse + multi-vector, 8K context.
+- **Nomic Embed v2 (MoE)** (nomic-ai, Apache-2.0). nomic-embed-text-v2-moe is a SoTA multilingual MoE text embedding model that excels at multilingual retrieval. Supports ~100 languages and trained on over 1.6B pairs. Supports flexible dimension from 768 to 256 through Matryoshka representation learning.
+- **Nomic Embed Code** for the code-specific half of your corpus. Nomic’s code embedding model delivers outstanding performance on code embedding and retrieval tasks, rivaling the best closed-source models (and outperforming general embedding models).
+- **Qwen3-Embedding-8B** (Apache-2.0). Multilingual performance: Qwen3-Embedding supports over 100 natural and programming languages. Instruction-aware architecture: Both the embedding and reranking models in the Qwen3 series support user-defined instructions. Flexible embedding dimensions: The model supports user-defined output dimensions ranging from 32 to 1024.
+
+**Critical licensing note:** Check for permissive licenses like MIT (BGE) or Apache 2.0 (E5-Mistral, GTE, Nomic, MiniLM). Some top performers like NV-Embed-v2 have non-commercial licenses (CC BY-NC 4.0), which is a significant restriction that is easy to overlook. This means the model cannot legally be used in any for-profit business context. **Do not pick NV-Embed-v2 despite its MTEB scores** — it’s CC-BY-NC. Stick to Apache-2.0 / MIT models.
+
+**Recommended MVP choice.** Two models, not one:
+
+- **Nomic Embed v2 MoE** for prose (READMEs, docs, Q&A, model cards) — Apache-2.0, strong multilingual, Matryoshka-compressible.
+- **Nomic Embed Code** for source code chunks — purpose-built for code retrieval.
+
+Use Matryoshka truncation to 256 dims at storage time to cut vector DB costs ~3x with minor quality loss. You can keep the full 768-dim vectors in cold storage and re-index later if quality becomes the bottleneck.
+
+**Compute.** Self-host on a single rented GPU (H100 or even 4090) for batch embedding. A few days of compute is enough for millions of chunks. Avoid paid embedding APIs at this scale — they will be 10–100x more expensive than self-hosting.
+
+**Gotcha.** Once you embed, you are *committed* to that model. Re-embedding is the most expensive operation in the whole pipeline. Choose carefully and lock the version.
+
+-----
+
+### 3.5 Vector storage
+
+**Goal.** Store chunks + embeddings + metadata, and serve nearest-neighbor queries with metadata filters at <100ms p50.
+
+**Options for bootstrap scale (≤10M vectors).**
+
+- **pgvector on Postgres.** Cheapest, simplest, integrates with structured metadata natively. pgvector is ideal for teams already using Postgres that want to unify structured data with vector search. If you’re already on PostgreSQL and staying under 5M vectors, pgvector is the cheapest and simplest path. Recent benchmarks show pgvectorscale competing with dedicated DBs: pgvectorscale achieves 471 QPS (Queries Per Second) at 99% recall on 50M vectors. That’s 11.4x better than Qdrant’s 41 QPS at the same recall (May 2025 benchmarks).
+- **Qdrant (self-hosted or cloud).** Rust-based, purpose-built. The Free Tier is ideal for testing, and prototypes being limited to 1GB RAM and 4GB disk without high availability. If your data size growth exceeds the Free Tier limits (1GB RAM and 4GB disk), you can easily upgrade to a Standard Tier and scale up your cluster. Qdrant Cloud pricing is based on resource usage. A pricing calculator is available, and based on our standard test the price is $102 on AWS us-east without quantization, which can reduce memory usage. With disk caching and quantization turned on, this can be reduced to $27.
+- **Turbopuffer.** S3-backed, serverless, hybrid search built in. Turbopuffer is a serverless vector and full-text search engine built on object storage. It is designed for extreme cost-effectiveness and scalability, making it an intriguing option for RAG pipelines at a massive scale. Supports both dense vector similarity and BM25 keyword indexes, allowing RAG applications to combine semantic and lexical relevance in one system. Downsides: The main downside is the trade-off in latency; cold queries and writes have higher latency (p50 > 200ms), which may not be suitable for all real-time RAG use cases. Also, the $64 minimum spend can catch small projects off guard. It is not open-source, so you rely on Turbopuffer’s cloud.
+
+**Recommendation.**
+
+- **Week 1–6: pgvector.** You already need Postgres for structured metadata (items, licenses, authors, etc.); adding a vector column means one system to operate. Stay here until it actually breaks.
+- **If/when pgvector becomes the bottleneck:** move hot partitions to Turbopuffer for cost, keep Postgres as source of truth. This is a one-way migration path, not a premature complication.
+
+**Storage cost sanity check for MVP.** At 256-dim float32 vectors: 256 × 4 bytes = 1 KB/vector. 10M vectors = ~10 GB of raw embeddings. Fits in a $20/month Postgres instance easily.
+
+-----
+
+### 3.6 Retrieval & serving
+
+**Goal.** Expose a public API that takes a natural-language query and returns the top-K grounded, attributed context items, fast.
+
+**Architecture.**
+
+1. Embed the query using the same model used for corpus.
+1. Nearest-neighbor search in the vector store, filtered by metadata (language, kind, license class, recency).
+1. Rerank top-50 results with a cheap cross-encoder (e.g., BGE reranker) to get top-10.
+1. Return items with full attribution metadata in the response.
+1. Cache aggressively at the query level (Cloudflare or Redis in front).
+
+**Hybrid search.** Combine dense (vector) and sparse (BM25) retrieval. Qdrant (Rust, open-source) consistently wins on raw speed and cost at scale — 22ms p95 vs Pinecone’s 45ms at 10M vectors. Weaviate is the only database that natively handles hybrid search (semantic + keyword) without a separate BM25 layer. For pgvector, run BM25 via Postgres full-text search and reciprocal-rank-fusion the results in your app layer.
+
+**API shape (sketch).**
+
+```
+POST /v1/retrieve
+{
+  "query": "how do I call the Anthropic tool use API from Python",
+  "top_k": 10,
+  "filters": {
+    "kind": ["code", "readme", "doc_page"],
+    "language": ["python"]
+  }
+}
+
+=>
+
+{
+  "results": [
+    {
+      "id": "...",
+      "score": 0.87,
+      "body": "...",
+      "title": "...",
+      "source_url": "https://github.com/...",
+      "author": "...",
+      "license_spdx": "MIT",
+      "attribution_html": "<a href='...'>source</a> by ... (MIT)"
+    },
+    ...
+  ]
+}
+```
+
+**Gotcha.** Pre-render the `attribution_html` at chunk time. Don’t make consumers construct attribution strings themselves — most will forget.
+
+-----
+
+### 3.7 Attribution / UX
+
+**Goal.** Make the site’s legitimacy visible. This is the difference between “AI slop aggregator” and “developers will link to it.”
+
+**Required UX elements.**
+
+- Every result card shows: source URL (clickable), author name/handle (clickable), license badge (e.g., “MIT”, “CC-BY-SA 4.0”), last-updated date.
+- A `/sources` page that lists every ingested source, its license, the pipeline that ingested it, and the last ingestion timestamp.
+- A `/legal` page with TOS, privacy, and a prominent DMCA / takedown email address.
+- A visible “Report content” link on every result.
+- On any Stack Exchange / Wikipedia content (CC-BY-SA), explicit link back to the original question/article and a notice that derivatives must be share-alike.
+
+**TOS elements specific to this product.**
+
+- Declare the licenses you redistribute under.
+- State that the share-alike clause flows through to users of CC-BY-SA-ingested content.
+- Reserve the right to remove content on takedown request.
+- Disclaim warranty on the accuracy of grounding content (it’s other people’s code, you can’t vouch for it).
+
+-----
+
+## 4. Legitimization checklist
+
+Concrete items that move the project from “side project scraping GitHub” to “credible developer tool.”
+
+- [ ] SPDX license identifier stored on every chunk
+- [ ] Attribution (author, URL, license) rendered on every result
+- [ ] `/sources` page listing ingestion pipelines + timestamps
+- [ ] DMCA / takedown endpoint (email is fine for v1)
+- [ ] `robots.txt` on your own site (be polite to the crawlers of the future)
+- [ ] TOS page declaring redistribution terms
+- [ ] Privacy policy (even a boilerplate one)
+- [ ] Per-item “Report content” link
+- [ ] Watermark scanner for Stack Exchange dumps before publishing
+- [ ] Legal review of the Stack Exchange “no LLM” click-through clause before ingesting first-party dumps
+- [ ] Deny-list for known proprietary / GPL repos (belt and suspenders after the BigQuery license filter)
+- [ ] Log of every source URL ever ingested, so takedowns can propagate across re-ingestions
+
+-----
+
+## 5. MVP priority & bootstrap sequencing
+
+**Week 1 — foundation.**
+
+- Set up GCP project + BigQuery access (free tier).
+- Set up object storage bucket (GCS or S3).
+- Run discovery queries against GH Archive to build a ranked list of ~10,000 target repos by recent activity and stars.
+- Run a sample query against `bigquery-public-data.github_repos.sample_files` to confirm license-filter SQL works.
+
+**Week 2 — corpus v0.**
+
+- Run full license-filtered export of READMEs + top source files from the ~10K target repos, BigQuery → GCS.
+- Ingest HF Hub model cards for the top ~5,000 models (by downloads), filtered by license.
+- Ingest ReadTheDocs sources for the top ~200 LLM/agent-adjacent projects.
+- Set up Postgres + pgvector.
+- Implement chunking + normalization pipeline.
+
+**Week 3 — embedding + search.**
+
+- Rent a GPU, run Nomic Embed v2 + Nomic Embed Code over the v0 corpus.
+- Store vectors in pgvector.
+- Implement `/v1/retrieve` endpoint with hybrid search.
+- Build minimal frontend: search box, result list with attribution.
+
+**Week 4 — legitimization.**
+
+- Implement `/sources`, `/legal`, report-content flow.
+- Write TOS + privacy.
+- Get legal review of the Stack Exchange ingestion plan.
+- Ingest first Stack Exchange dump (assuming legal greenlight) from the volunteer mirror with watermark scanning.
+
+**Month 2 — depth.**
+
+- Add Common Crawl (scoped to allowlisted doc domains).
+- Add Wikipedia + Wikidata.
+- Add arXiv metadata.
+- Add GitHub API gap-fill for freshness on high-traffic repos.
+- Add reranker to retrieval pipeline.
+
+**Month 3 — polish.**
+
+- Public launch.
+- Usage analytics, query logging, quality feedback loop.
+- Begin second embedding run with lessons learned.
+
+-----
+
+## 6. Rough cost envelope (bootstrap)
+
+These are order-of-magnitude estimates, not quotes. Verify each before committing.
+
+|Item                         |One-time        |Recurring      |Notes                                                                   |
+|-----------------------------|----------------|---------------|------------------------------------------------------------------------|
+|BigQuery ingestion           |$50–$200        |~$0            |First full scan of `github_repos`; free tier covers most ongoing queries|
+|GCS / S3 raw storage         |—               |$5–$20/mo      |Terabyte-scale raw                                                      |
+|GPU for embedding            |$100–$500       |—              |Rented H100 for a few days of batch                                     |
+|Postgres + pgvector host     |—               |$20–$50/mo     |Managed small instance at first                                         |
+|Domain + TLS                 |$15             |—              |One-time                                                                |
+|CDN (Cloudflare free)        |—               |$0             |Sufficient for v1                                                       |
+|Legal review (Stack Exchange)|$500–$2,000     |—              |One conversation with an IP lawyer                                      |
+|**Total to credible MVP**    |**~$700–$2,700**|**~$25–$70/mo**|                                                                        |
+
+The dominant cost is *your time*, not infrastructure. This is the whole point of the “economies of scale via bulk datasets” approach.
+
+-----
+
+## 7. Open questions to resolve before building
+
+1. **Is retrieval-for-LLM-grounding treated as “LLM training” under Stack Exchange’s 2024 click-through?** This is the single biggest legal question for your project. Needs an answer from counsel, not from Reddit.
+1. **CC-BY-SA share-alike scope.** If your retrieval index mixes CC-BY-SA and MIT content in a single “combined” response, does share-alike propagate to the whole response, to only the CC-BY-SA portion, or to nothing? Literature is mixed. Talk to counsel.
+1. **Do you want multilingual from day one?** Nomic v2 supports 100+ languages at no extra cost; the decision is really whether you want to UX around it or ship English-only first.
+1. **Who runs the ingestion pipeline operationally?** Cron on a cheap VM is fine for v1, but decide before Week 2.
+1. **How do you evaluate retrieval quality?** You need a labeled eval set (even 200 query-answer pairs) before you can compare embedding models or tune reranking. Building it early pays off.
+1. **Branding.** “Legitimize” partly means “looks like a real site.” A name, a clean landing page, and a clear value prop (one sentence: *“the grounding layer LLMs check first”*) matter more than most technical decisions.
+
+-----
+
+*End of brief.*
