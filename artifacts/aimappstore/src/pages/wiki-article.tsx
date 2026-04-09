@@ -4,7 +4,7 @@ import { ListingCard } from "@/components/listing-card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute, Link } from "wouter";
-import { AlertCircle, Calendar, Eye, Hash, ArrowLeft, Database, BookOpen } from "lucide-react";
+import { AlertCircle, Calendar, Eye, Hash, ArrowLeft, Database, BookOpen, BookA, Link2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -59,6 +59,8 @@ export default function WikiArticle() {
       </div>
     );
   }
+
+  const crossRefs = ((article as unknown as { crossReferences?: Array<{ type: string; slug: string; relationship: string }> }).crossReferences) ?? [];
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -169,6 +171,32 @@ export default function WikiArticle() {
                 <div className="space-y-4">
                   {article.relatedListings.map(listing => (
                     <ListingCard key={listing.id} listing={listing} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {crossRefs.length > 0 && (
+              <div className="bg-card border-4 border-black p-6 shadow-sm">
+                <h3 className="font-display font-bold text-xl mb-4 border-b-2 border-black pb-2 uppercase flex items-center gap-2">
+                  <Link2 className="w-5 h-5" /> Cross-References
+                </h3>
+                <div className="space-y-2">
+                  {crossRefs.filter(r => r.type === "wiki").map((ref) => (
+                    <Link key={ref.slug} href={`/wiki/${ref.slug}`}>
+                      <div className="flex items-center gap-2 p-2 hover:bg-accent transition-colors cursor-pointer font-mono text-sm">
+                        <BookOpen className="w-3 h-3 text-primary shrink-0" />
+                        <span className="hover:underline">{ref.slug}</span>
+                      </div>
+                    </Link>
+                  ))}
+                  {crossRefs.filter(r => r.type === "glossary").map((ref) => (
+                    <Link key={ref.slug} href={`/glossary/${ref.slug}`}>
+                      <div className="flex items-center gap-2 p-2 hover:bg-accent transition-colors cursor-pointer font-mono text-sm">
+                        <BookA className="w-3 h-3 text-primary shrink-0" />
+                        <span className="hover:underline">{ref.slug}</span>
+                      </div>
+                    </Link>
                   ))}
                 </div>
               </div>
