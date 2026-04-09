@@ -4,6 +4,7 @@ import {
   listingsTable,
   categoriesTable,
   spacesTable,
+  entityLinksTable,
   tagsTable,
   insertListingSchema,
 } from "@workspace/db";
@@ -262,6 +263,22 @@ router.get("/listings/:id", async (req, res) => {
       if (s) space = { slug: s.slug, name: s.name };
     }
 
+    const listingEntityLinks = await db
+      .select()
+      .from(entityLinksTable)
+      .where(
+        or(
+          and(eq(entityLinksTable.sourceType, "listing"), eq(entityLinksTable.sourceSlug, listing.slug)),
+          and(eq(entityLinksTable.targetType, "listing"), eq(entityLinksTable.targetSlug, listing.slug))
+        )
+      );
+
+    const crossReferences = listingEntityLinks.map((l) => ({
+      type: l.sourceSlug === listing.slug ? l.targetType : l.sourceType,
+      slug: l.sourceSlug === listing.slug ? l.targetSlug : l.sourceSlug,
+      relationship: l.relationship,
+    }));
+
     const meta = listing.metadata as Record<string, string> | null;
     const jsonLd = {
       "@context": "https://schema.org",
@@ -296,6 +313,7 @@ router.get("/listings/:id", async (req, res) => {
       price: listing.price ? parseFloat(listing.price) : null,
       category: category?.name ?? listing.categorySlug,
       space,
+      crossReferences,
       jsonLd,
     });
   } catch (err) {

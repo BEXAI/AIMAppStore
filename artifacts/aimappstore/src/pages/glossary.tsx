@@ -114,7 +114,9 @@ export default function GlossaryPage() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
-                            <h3 className="text-xl font-display font-bold">{term.term}</h3>
+                            <Link href={`/glossary/${term.slug}`}>
+                            <h3 className="text-xl font-display font-bold hover:text-primary transition-colors cursor-pointer">{term.term}</h3>
+                          </Link>
                             {term.spaceSlug && (
                               <Link href={`/s/${term.spaceSlug}`}>
                                 <Badge variant="outline" className="rounded-none border-black font-mono text-xs hover:bg-primary hover:text-primary-foreground cursor-pointer transition-colors">

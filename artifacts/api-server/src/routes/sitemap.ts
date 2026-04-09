@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { listingsTable, wikiArticlesTable, spacesTable } from "@workspace/db";
+import { listingsTable, wikiArticlesTable, spacesTable, glossaryTermsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 
 const router: IRouter = Router();
@@ -18,10 +18,11 @@ router.get("/sitemap.xml", async (req, res) => {
   try {
     const baseUrl = "https://aimappstore.com";
 
-    const [spaces, listings, articles] = await Promise.all([
+    const [spaces, listings, articles, glossary] = await Promise.all([
       db.select({ slug: spacesTable.slug, updatedAt: spacesTable.updatedAt }).from(spacesTable),
       db.select({ id: listingsTable.id, slug: listingsTable.slug, updatedAt: listingsTable.updatedAt }).from(listingsTable).where(eq(listingsTable.status, "active")),
       db.select({ slug: wikiArticlesTable.slug, updatedAt: wikiArticlesTable.updatedAt }).from(wikiArticlesTable),
+      db.select({ slug: glossaryTermsTable.slug, updatedAt: glossaryTermsTable.updatedAt }).from(glossaryTermsTable),
     ]);
 
     const urls: Array<{ loc: string; lastmod: string; priority: string; changefreq: string }> = [];
@@ -41,6 +42,10 @@ router.get("/sitemap.xml", async (req, res) => {
 
     for (const article of articles) {
       urls.push({ loc: `${baseUrl}/wiki/${escapeXml(article.slug)}`, lastmod: article.updatedAt.toISOString().split("T")[0], priority: "0.7", changefreq: "weekly" });
+    }
+
+    for (const term of glossary) {
+      urls.push({ loc: `${baseUrl}/glossary/${escapeXml(term.slug)}`, lastmod: term.updatedAt.toISOString().split("T")[0], priority: "0.5", changefreq: "monthly" });
     }
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { glossaryTermsTable } from "@workspace/db";
-import { eq, ilike, or, desc } from "drizzle-orm";
+import { glossaryTermsTable, entityLinksTable } from "@workspace/db";
+import { eq, ilike, or, and } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -24,20 +24,13 @@ router.get("/glossary", async (req, res) => {
       conditions.push(eq(glossaryTermsTable.spaceSlug, space));
     }
 
-    const terms = conditions.length > 0
-      ? await db.select().from(glossaryTermsTable).where(conditions.length === 1 ? conditions[0] : undefined).orderBy(glossaryTermsTable.term)
-      : await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
-
-    if (conditions.length > 1) {
-      const filtered = await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
-      const searchTerm = typeof search === "string" ? search.toLowerCase() : "";
-      const spaceTerm = typeof space === "string" ? space : "";
-      const result = filtered.filter((t) => {
-        const matchSearch = !searchTerm || t.term.toLowerCase().includes(searchTerm) || t.definition.toLowerCase().includes(searchTerm);
-        const matchSpace = !spaceTerm || t.spaceSlug === spaceTerm;
-        return matchSearch && matchSpace;
-      });
-      return void res.json(result);
+    let terms;
+    if (conditions.length === 0) {
+      terms = await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
+    } else if (conditions.length === 1) {
+      terms = await db.select().from(glossaryTermsTable).where(conditions[0]).orderBy(glossaryTermsTable.term);
+    } else {
+      terms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(glossaryTermsTable.term);
     }
 
     return void res.json(terms);
@@ -61,7 +54,23 @@ router.get("/glossary/:slug", async (req, res) => {
       return res.status(404).json({ error: "Term not found" });
     }
 
-    return void res.json(term);
+    const links = await db
+      .select()
+      .from(entityLinksTable)
+      .where(
+        or(
+          and(eq(entityLinksTable.sourceType, "glossary"), eq(entityLinksTable.sourceSlug, slug)),
+          and(eq(entityLinksTable.targetType, "glossary"), eq(entityLinksTable.targetSlug, slug))
+        )
+      );
+
+    const relatedEntities = links.map((l) => ({
+      type: l.sourceSlug === slug ? l.targetType : l.sourceType,
+      slug: l.sourceSlug === slug ? l.targetSlug : l.sourceSlug,
+      relationship: l.relationship,
+    }));
+
+    return void res.json({ ...term, relatedEntities });
   } catch (err) {
     req.log.error({ err }, "Error fetching glossary term");
     return void res.status(500).json({ error: "Internal server error" });

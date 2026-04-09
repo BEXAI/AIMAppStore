@@ -496,20 +496,22 @@ async function seed() {
   const listingMap = new Map(allListings.map((l) => [l.slug, l.id]));
   const wikiMap = new Map(allWiki.map((w) => [w.slug, w.id]));
 
-  const entityLinks: Array<{ sourceType: string; sourceId: number; targetType: string; targetId: number; relationship: string }> = [];
+  const glossaryMap = new Map(allGlossary.map((g) => [g.slug, g.id]));
+
+  const entityLinks: Array<{ sourceType: string; sourceId: number; sourceSlug: string; targetType: string; targetId: number; targetSlug: string; relationship: string }> = [];
 
   for (const article of allWiki) {
     for (const relSlug of article.relatedSlugs) {
       const targetId = wikiMap.get(relSlug);
       if (targetId) {
-        entityLinks.push({ sourceType: "wiki", sourceId: article.id, targetType: "wiki", targetId, relationship: "related" });
+        entityLinks.push({ sourceType: "wiki", sourceId: article.id, sourceSlug: article.slug, targetType: "wiki", targetId, targetSlug: relSlug, relationship: "related" });
       }
     }
 
     if (article.relatedCategorySlug) {
       const relatedListings = allListings.filter((l) => l.categorySlug === article.relatedCategorySlug);
       for (const listing of relatedListings.slice(0, 3)) {
-        entityLinks.push({ sourceType: "wiki", sourceId: article.id, targetType: "listing", targetId: listing.id, relationship: "explains" });
+        entityLinks.push({ sourceType: "wiki", sourceId: article.id, sourceSlug: article.slug, targetType: "listing", targetId: listing.id, targetSlug: listing.slug, relationship: "explains" });
       }
     }
   }
@@ -518,7 +520,7 @@ async function seed() {
     for (const wikiSlug of term.relatedWikiSlugs) {
       const targetId = wikiMap.get(wikiSlug);
       if (targetId) {
-        entityLinks.push({ sourceType: "glossary", sourceId: term.id, targetType: "wiki", targetId, relationship: "explains" });
+        entityLinks.push({ sourceType: "glossary", sourceId: term.id, sourceSlug: term.slug, targetType: "wiki", targetId, targetSlug: wikiSlug, relationship: "explains" });
       }
     }
   }

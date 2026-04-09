@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { wikiArticlesTable, listingsTable, categoriesTable, spacesTable } from "@workspace/db";
+import { wikiArticlesTable, listingsTable, categoriesTable, spacesTable, entityLinksTable } from "@workspace/db";
 import { eq, ilike, or, and, sql, desc, inArray } from "drizzle-orm";
 
 const router: IRouter = Router();
@@ -216,6 +216,22 @@ router.get("/wiki/:slug", async (req, res) => {
       if (s) space = { slug: s.slug, name: s.name };
     }
 
+    const entityLinks = await db
+      .select()
+      .from(entityLinksTable)
+      .where(
+        or(
+          and(eq(entityLinksTable.sourceType, "wiki"), eq(entityLinksTable.sourceSlug, slug)),
+          and(eq(entityLinksTable.targetType, "wiki"), eq(entityLinksTable.targetSlug, slug))
+        )
+      );
+
+    const crossReferences = entityLinks.map((l) => ({
+      type: l.sourceSlug === slug ? l.targetType : l.sourceType,
+      slug: l.sourceSlug === slug ? l.targetSlug : l.sourceSlug,
+      relationship: l.relationship,
+    }));
+
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "Article",
@@ -257,6 +273,7 @@ router.get("/wiki/:slug", async (req, res) => {
       viewCount: article.viewCount + 1,
       relatedArticles,
       relatedListings,
+      crossReferences,
       jsonLd,
     });
   } catch (err) {
