@@ -65,10 +65,9 @@ router.get("/listings", async (req, res) => {
       );
     }
 
-    if (space) {
-      conditions.push(eq(listingsTable.spaceSlug, space));
-    } else if (category) {
-      conditions.push(eq(listingsTable.categorySlug, category));
+    const spaceFilter = space ?? category;
+    if (spaceFilter) {
+      conditions.push(eq(listingsTable.spaceSlug, spaceFilter));
     }
 
     if (tags) {
@@ -347,48 +346,49 @@ router.post("/listings", async (req, res) => {
       .limit(1);
     const sellerName = seller?.displayName ?? "Unknown";
 
-    const tempSlug = makeSlug(title);
+    const listing = await db.transaction(async (tx) => {
+      const [inserted] = await tx
+        .insert(listingsTable)
+        .values({
+          title,
+          slug: makeSlug(title),
+          description,
+          longDescription: longDescription ?? null,
+          categorySlug,
+          spaceSlug: resolvedSpaceSlug,
+          tags: tags ?? [],
+          price: price != null ? String(price) : null,
+          isFree: isFree ?? true,
+          demoUrl: demoUrl ?? null,
+          repoUrl: repoUrl ?? null,
+          imageUrl: imageUrl ?? null,
+          sellerClerkId: userId,
+          sellerName,
+          screenshots: [],
+          status: "active",
+          metadata: metadata ?? null,
+        })
+        .returning();
 
-    const [listing] = await db
-      .insert(listingsTable)
-      .values({
-        title,
-        slug: tempSlug,
-        description,
-        longDescription: longDescription ?? null,
-        categorySlug,
-        spaceSlug: resolvedSpaceSlug,
-        tags: tags ?? [],
-        price: price != null ? String(price) : null,
-        isFree: isFree ?? true,
-        demoUrl: demoUrl ?? null,
-        repoUrl: repoUrl ?? null,
-        imageUrl: imageUrl ?? null,
-        sellerClerkId: userId,
-        sellerName,
-        screenshots: [],
-        status: "active",
-        metadata: metadata ?? null,
-      })
-      .returning();
+      const [updated] = await tx
+        .update(listingsTable)
+        .set({ slug: makeSlug(title, inserted.id) })
+        .where(eq(listingsTable.id, inserted.id))
+        .returning();
 
-    const finalSlug = makeSlug(title, listing.id);
-    const [updated] = await db
-      .update(listingsTable)
-      .set({ slug: finalSlug })
-      .where(eq(listingsTable.id, listing.id))
-      .returning();
+      return updated;
+    });
 
-    const [category] = await db
+    const [cat] = await db
       .select()
       .from(categoriesTable)
-      .where(eq(categoriesTable.slug, updated.categorySlug))
+      .where(eq(categoriesTable.slug, listing.categorySlug))
       .limit(1);
 
     return void res.status(201).json({
-      ...updated,
-      price: updated.price ? parseFloat(updated.price) : null,
-      category: category?.name ?? updated.categorySlug,
+      ...listing,
+      price: listing.price ? parseFloat(listing.price) : null,
+      category: cat?.name ?? listing.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error creating listing");
