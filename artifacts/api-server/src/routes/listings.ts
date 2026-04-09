@@ -19,6 +19,7 @@ import {
 } from "@workspace/api-zod";
 import { eq, ilike, or, and, sql, asc, desc, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
+import { randomUUID } from "crypto";
 import slugify from "slugify";
 
 const router: IRouter = Router();
@@ -60,7 +61,8 @@ router.get("/listings", async (req, res) => {
       conditions.push(
         or(
           ilike(listingsTable.title, `%${search}%`),
-          ilike(listingsTable.description, `%${search}%`)
+          ilike(listingsTable.description, `%${search}%`),
+          ilike(listingsTable.slug, `%${search}%`)
         )!
       );
     }
@@ -346,14 +348,15 @@ router.post("/listings", async (req, res) => {
     const sellerName = seller?.displayName ?? "Unknown";
 
     const baseSlug = slugify(title, { lower: true, strict: true });
+    const uniqueSlug = `${baseSlug}-${randomUUID().slice(0, 8)}`;
     const tagsArr = tags ?? [];
     const priceStr = price != null ? String(price) : null;
 
-    const [inserted] = await db
+    const [listing] = await db
       .insert(listingsTable)
       .values({
         title,
-        slug: baseSlug,
+        slug: uniqueSlug,
         description,
         longDescription: longDescription ?? null,
         categorySlug,
@@ -370,12 +373,6 @@ router.post("/listings", async (req, res) => {
         status: "active",
         metadata: metadata ?? null,
       })
-      .returning();
-
-    const [listing] = await db
-      .update(listingsTable)
-      .set({ slug: `${baseSlug}-${inserted.id}` })
-      .where(eq(listingsTable.id, inserted.id))
       .returning();
 
     const [cat] = await db
