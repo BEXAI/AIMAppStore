@@ -350,38 +350,29 @@ router.post("/listings", async (req, res) => {
     const tagsArr = tags ?? [];
     const priceStr = price != null ? String(price) : null;
 
-    const listing = await db.transaction(async (tx) => {
-      const [inserted] = await tx
-        .insert(listingsTable)
-        .values({
-          title,
-          slug: baseSlug,
-          description,
-          longDescription: longDescription ?? null,
-          categorySlug,
-          spaceSlug: resolvedSpaceSlug,
-          tags: tagsArr,
-          price: priceStr,
-          isFree: isFree ?? true,
-          demoUrl: demoUrl ?? null,
-          repoUrl: repoUrl ?? null,
-          imageUrl: imageUrl ?? null,
-          sellerClerkId: userId,
-          sellerName,
-          screenshots: [],
-          status: "active",
-          metadata: metadata ?? null,
-        })
-        .returning();
-
-      const [updated] = await tx
-        .update(listingsTable)
-        .set({ slug: `${baseSlug}-${inserted.id}` })
-        .where(eq(listingsTable.id, inserted.id))
-        .returning();
-
-      return updated;
-    });
+    const [listing] = await db
+      .insert(listingsTable)
+      .values({
+        id: sql`nextval('listings_id_seq')`,
+        title,
+        slug: sql`${baseSlug} || '-' || currval('listings_id_seq')::text`,
+        description,
+        longDescription: longDescription ?? null,
+        categorySlug,
+        spaceSlug: resolvedSpaceSlug,
+        tags: tagsArr,
+        price: priceStr,
+        isFree: isFree ?? true,
+        demoUrl: demoUrl ?? null,
+        repoUrl: repoUrl ?? null,
+        imageUrl: imageUrl ?? null,
+        sellerClerkId: userId,
+        sellerName,
+        screenshots: [],
+        status: "active",
+        metadata: metadata ?? null,
+      })
+      .returning();
 
     const [cat] = await db
       .select()
