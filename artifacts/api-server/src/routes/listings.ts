@@ -19,7 +19,6 @@ import {
 } from "@workspace/api-zod";
 import { eq, ilike, or, and, sql, asc, desc, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
-import { randomUUID } from "crypto";
 import slugify from "slugify";
 
 const router: IRouter = Router();
@@ -348,32 +347,38 @@ router.post("/listings", async (req, res) => {
     const sellerName = seller?.displayName ?? "Unknown";
 
     const baseSlug = slugify(title, { lower: true, strict: true });
-    const uniqueSlug = `${baseSlug}-${randomUUID().slice(0, 8)}`;
     const tagsArr = tags ?? [];
     const priceStr = price != null ? String(price) : null;
+    const metaJson = metadata ? JSON.stringify(metadata) : null;
 
-    const [listing] = await db
-      .insert(listingsTable)
-      .values({
-        title,
-        slug: uniqueSlug,
-        description,
-        longDescription: longDescription ?? null,
-        categorySlug,
-        spaceSlug: resolvedSpaceSlug,
-        tags: tagsArr,
-        price: priceStr,
-        isFree: isFree ?? true,
-        demoUrl: demoUrl ?? null,
-        repoUrl: repoUrl ?? null,
-        imageUrl: imageUrl ?? null,
-        sellerClerkId: userId,
-        sellerName,
-        screenshots: [],
-        status: "active",
-        metadata: metadata ?? null,
-      })
-      .returning();
+    const rows = await db.execute<typeof listingsTable.$inferSelect>(sql`
+      INSERT INTO listings (
+        id, title, slug, description, long_description, category_slug, space_slug,
+        tags, price, is_free, demo_url, repo_url, image_url,
+        seller_clerk_id, seller_name, screenshots, status, metadata
+      ) VALUES (
+        nextval('listings_id_seq'),
+        ${title},
+        ${baseSlug} || '-' || currval('listings_id_seq')::text,
+        ${description},
+        ${longDescription ?? null},
+        ${categorySlug},
+        ${resolvedSpaceSlug},
+        ${sql`${tagsArr}::text[]`},
+        ${priceStr},
+        ${isFree ?? true},
+        ${demoUrl ?? null},
+        ${repoUrl ?? null},
+        ${imageUrl ?? null},
+        ${userId},
+        ${sellerName},
+        ${sql`'{}'::text[]`},
+        'active',
+        ${metaJson ? sql`${metaJson}::jsonb` : sql`NULL::jsonb`}
+      )
+      RETURNING *
+    `);
+    const listing = rows.rows[0];
 
     const [cat] = await db
       .select()
