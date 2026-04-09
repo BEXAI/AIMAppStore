@@ -145,9 +145,9 @@ export function Footer() {
           <div>
             <h3 className="font-bold text-lg mb-4 font-display uppercase tracking-widest text-black">Legal</h3>
             <ul className="space-y-2 font-mono text-sm">
-              <li><Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link></li>
-              <li><Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/legal" className="text-muted-foreground hover:text-primary transition-colors">DMCA & Takedown</Link></li>
+              <li><Link href="/legal?tab=terms" className="text-muted-foreground hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link href="/legal?tab=privacy" className="text-muted-foreground hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/legal?tab=dmca" className="text-muted-foreground hover:text-primary transition-colors">DMCA & Takedown</Link></li>
             </ul>
           </div>
         </div>

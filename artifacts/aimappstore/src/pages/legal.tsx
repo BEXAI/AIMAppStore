@@ -6,7 +6,9 @@ const sections = ["terms", "privacy", "dmca"] as const;
 type Section = (typeof sections)[number];
 
 export default function Legal() {
-  const [active, setActive] = useState<Section>("terms");
+  const tabParam = new URLSearchParams(window.location.search).get("tab");
+  const initialTab = sections.includes(tabParam as Section) ? (tabParam as Section) : "terms";
+  const [active, setActive] = useState<Section>(initialTab);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

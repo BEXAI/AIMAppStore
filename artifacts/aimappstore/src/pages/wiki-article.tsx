@@ -60,7 +60,10 @@ export default function WikiArticle() {
     );
   }
 
-  const crossRefs = article.crossReferences ?? [];
+  const relatedArticleSlugs = new Set((article.relatedArticles ?? []).map(a => a.slug));
+  const crossRefs = (article.crossReferences ?? []).filter(
+    r => !(r.type === "wiki" && relatedArticleSlugs.has(r.slug))
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -183,7 +186,7 @@ export default function WikiArticle() {
                 </h3>
                 <div className="space-y-2">
                   {crossRefs.filter(r => r.type === "wiki").map((ref) => (
-                    <Link key={ref.slug} href={`/wiki/${ref.slug}`}>
+                    <Link key={`wiki-${ref.slug}`} href={`/wiki/${ref.slug}`}>
                       <div className="flex items-center gap-2 p-2 hover:bg-accent transition-colors cursor-pointer font-mono text-sm">
                         <BookOpen className="w-3 h-3 text-primary shrink-0" />
                         <span className="hover:underline">{ref.slug}</span>
@@ -191,7 +194,7 @@ export default function WikiArticle() {
                     </Link>
                   ))}
                   {crossRefs.filter(r => r.type === "glossary").map((ref) => (
-                    <Link key={ref.slug} href={`/glossary/${ref.slug}`}>
+                    <Link key={`glossary-${ref.slug}`} href={`/glossary/${ref.slug}`}>
                       <div className="flex items-center gap-2 p-2 hover:bg-accent transition-colors cursor-pointer font-mono text-sm">
                         <BookA className="w-3 h-3 text-primary shrink-0" />
                         <span className="hover:underline">{ref.slug}</span>

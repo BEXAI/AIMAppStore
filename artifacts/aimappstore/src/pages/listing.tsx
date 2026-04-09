@@ -233,7 +233,7 @@ export default function Listing() {
                   <h3 className="text-2xl font-display font-bold mb-6 border-b-2 border-black pb-2">Related</h3>
                   <div className="space-y-2">
                     {crossRefs.filter(r => r.type === "wiki").map((ref) => (
-                      <Link key={ref.slug} href={`/wiki/${ref.slug}`}>
+                      <Link key={`wiki-${ref.slug}`} href={`/wiki/${ref.slug}`}>
                         <div className="flex items-center gap-2 p-3 border-2 border-black bg-card hover:bg-accent transition-colors cursor-pointer font-mono text-sm">
                           <BookOpen className="w-4 h-4 text-primary shrink-0" />
                           <span className="font-bold">{ref.slug}</span>
@@ -242,7 +242,7 @@ export default function Listing() {
                       </Link>
                     ))}
                     {crossRefs.filter(r => r.type === "glossary").map((ref) => (
-                      <Link key={ref.slug} href={`/glossary/${ref.slug}`}>
+                      <Link key={`glossary-${ref.slug}`} href={`/glossary/${ref.slug}`}>
                         <div className="flex items-center gap-2 p-3 border-2 border-black bg-card hover:bg-accent transition-colors cursor-pointer font-mono text-sm">
                           <BookA className="w-4 h-4 text-primary shrink-0" />
                           <span className="font-bold">{ref.slug}</span>
