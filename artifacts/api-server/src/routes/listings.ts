@@ -65,9 +65,8 @@ router.get("/listings", async (req, res) => {
       );
     }
 
-    const spaceFilter = space ?? category;
-    if (spaceFilter) {
-      conditions.push(eq(listingsTable.spaceSlug, spaceFilter));
+    if (space) {
+      conditions.push(eq(listingsTable.spaceSlug, space));
     }
 
     if (tags) {
@@ -346,38 +345,32 @@ router.post("/listings", async (req, res) => {
       .limit(1);
     const sellerName = seller?.displayName ?? "Unknown";
 
-    const listing = await db.transaction(async (tx) => {
-      const [inserted] = await tx
-        .insert(listingsTable)
-        .values({
-          title,
-          slug: makeSlug(title),
-          description,
-          longDescription: longDescription ?? null,
-          categorySlug,
-          spaceSlug: resolvedSpaceSlug,
-          tags: tags ?? [],
-          price: price != null ? String(price) : null,
-          isFree: isFree ?? true,
-          demoUrl: demoUrl ?? null,
-          repoUrl: repoUrl ?? null,
-          imageUrl: imageUrl ?? null,
-          sellerClerkId: userId,
-          sellerName,
-          screenshots: [],
-          status: "active",
-          metadata: metadata ?? null,
-        })
-        .returning();
+    const baseSlug = slugify(title, { lower: true, strict: true });
+    const tagsArr = tags ?? [];
+    const priceStr = price != null ? String(price) : null;
+    const metaJson = metadata ? JSON.stringify(metadata) : null;
 
-      const [updated] = await tx
-        .update(listingsTable)
-        .set({ slug: makeSlug(title, inserted.id) })
-        .where(eq(listingsTable.id, inserted.id))
-        .returning();
-
-      return updated;
-    });
+    const result = await db.execute(sql`
+      WITH ins AS (
+        INSERT INTO listings (
+          title, slug, description, long_description, category_slug, space_slug,
+          tags, price, is_free, demo_url, repo_url, image_url,
+          seller_clerk_id, seller_name, screenshots, status, metadata
+        ) VALUES (
+          ${title}, ${baseSlug}, ${description}, ${longDescription ?? null},
+          ${categorySlug}, ${resolvedSpaceSlug},
+          ${sql`${tagsArr}::text[]`}, ${priceStr}, ${isFree ?? true},
+          ${demoUrl ?? null}, ${repoUrl ?? null}, ${imageUrl ?? null},
+          ${userId}, ${sellerName}, ${sql`'{}'::text[]`}, 'active',
+          ${metaJson ? sql`${metaJson}::jsonb` : sql`NULL::jsonb`}
+        )
+        RETURNING *
+      )
+      UPDATE listings SET slug = ${baseSlug} || '-' || ins.id::text
+      FROM ins WHERE listings.id = ins.id
+      RETURNING listings.*
+    `);
+    const listing = (result as any).rows[0];
 
     const [cat] = await db
       .select()
