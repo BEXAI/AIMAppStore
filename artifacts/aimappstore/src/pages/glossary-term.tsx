@@ -3,30 +3,14 @@ import { Navbar, Footer } from "@/components/layout";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Hash, BookOpen, Package, AlertCircle } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-
-interface GlossaryTermDetail {
-  id: number;
-  term: string;
-  slug: string;
-  definition: string;
-  spaceSlug: string | null;
-  relatedWikiSlugs: string[];
-  relatedEntities?: Array<{ type: string; slug: string; relationship: string }>;
-}
+import { useGetGlossaryTerm } from "@workspace/api-client-react";
 
 export default function GlossaryTermPage() {
   const [, params] = useRoute("/glossary/:slug");
   const slug = params?.slug || "";
 
-  const { data: term, isLoading, error } = useQuery<GlossaryTermDetail>({
-    queryKey: ["/api/glossary", slug],
-    queryFn: async () => {
-      const res = await fetch(`/api/glossary/${slug}`);
-      if (!res.ok) throw new Error("Not found");
-      return res.json();
-    },
-    enabled: !!slug,
+  const { data: term, isLoading, error } = useGetGlossaryTerm(slug, {
+    query: { enabled: !!slug, queryKey: ["getGlossaryTerm", slug] },
   });
 
   if (isLoading) {
@@ -138,9 +122,11 @@ export default function GlossaryTermPage() {
                   </h3>
                   <div className="space-y-1">
                     {listingLinks.map((l) => (
-                      <div key={l.slug} className="font-mono text-sm py-1">
-                        {l.slug} <span className="text-xs text-muted-foreground">({l.relationship})</span>
-                      </div>
+                      <Link key={l.slug} href={`/listing/${l.id}`}>
+                        <div className="font-mono text-primary hover:underline cursor-pointer py-1">
+                          → {l.slug} <span className="text-xs text-muted-foreground">({l.relationship})</span>
+                        </div>
+                      </Link>
                     ))}
                   </div>
                 </div>

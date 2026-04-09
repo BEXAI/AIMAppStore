@@ -25,7 +25,7 @@ export default function Browse() {
     const sp = new URLSearchParams(window.location.search);
     return {
       search: sp.get("search") || "",
-      category: sp.get("category") || "all",
+      category: sp.get("space") || sp.get("category") || "all",
       sort: sp.get("sort") || "newest",
       tags: parseTags(sp.get("tags")),
       minPrice: sp.get("minPrice") || "",
@@ -65,8 +65,9 @@ export default function Browse() {
     if (debouncedSearch) url.searchParams.set("search", debouncedSearch);
     else url.searchParams.delete("search");
 
-    if (category !== "all") url.searchParams.set("category", category);
-    else url.searchParams.delete("category");
+    if (category !== "all") url.searchParams.set("space", category);
+    else url.searchParams.delete("space");
+    url.searchParams.delete("category");
 
     if (sort !== "newest") url.searchParams.set("sort", sort);
     else url.searchParams.delete("sort");
@@ -106,7 +107,7 @@ export default function Browse() {
 
   const { data: listingsResponse, isLoading } = useGetListings({
     search: debouncedSearch || undefined,
-    category: category !== "all" ? category : undefined,
+    space: category !== "all" ? category : undefined,
     tags: activeTags.length > 0 ? activeTags.join(",") : undefined,
     minPrice: minPrice ? Number(minPrice) : undefined,
     maxPrice: maxPrice ? Number(maxPrice) : undefined,

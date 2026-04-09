@@ -5,6 +5,7 @@
  * AIMAPPSTORE API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CreateListingBodyMetadata } from "./createListingBodyMetadata";
 
 export interface CreateListingBody {
   title: string;
@@ -12,6 +13,7 @@ export interface CreateListingBody {
   /** @nullable */
   longDescription?: string | null;
   categorySlug: string;
+  spaceSlug?: string;
   tags?: string[];
   /** @nullable */
   price?: number | null;
@@ -22,4 +24,6 @@ export interface CreateListingBody {
   repoUrl?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  /** @nullable */
+  metadata?: CreateListingBodyMetadata;
 }

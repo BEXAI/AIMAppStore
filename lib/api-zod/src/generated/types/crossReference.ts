@@ -9,5 +9,6 @@
 export interface CrossReference {
   type: string;
   slug: string;
+  id?: number;
   relationship: string;
 }

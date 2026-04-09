@@ -82,6 +82,7 @@ export const GetListingsResponse = zod.object({
           zod.object({
             type: zod.string(),
             slug: zod.string(),
+            id: zod.number().optional(),
             relationship: zod.string(),
           }),
         )
@@ -102,12 +103,14 @@ export const CreateListingBody = zod.object({
   description: zod.string(),
   longDescription: zod.string().nullish(),
   categorySlug: zod.string(),
+  spaceSlug: zod.string().optional(),
   tags: zod.array(zod.string()).optional(),
   price: zod.number().nullish(),
   isFree: zod.boolean(),
   demoUrl: zod.string().nullish(),
   repoUrl: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
 });
 
 /**
@@ -150,6 +153,7 @@ export const GetFeaturedListingsResponseItem = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -203,6 +207,7 @@ export const GetTrendingListingsResponseItem = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -255,6 +260,7 @@ export const GetListingResponse = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -273,12 +279,14 @@ export const UpdateListingBody = zod.object({
   description: zod.string().optional(),
   longDescription: zod.string().nullish(),
   categorySlug: zod.string().optional(),
+  spaceSlug: zod.string().optional(),
   tags: zod.array(zod.string()).optional(),
   price: zod.number().nullish(),
   isFree: zod.boolean().optional(),
   demoUrl: zod.string().nullish(),
   repoUrl: zod.string().nullish(),
   imageUrl: zod.string().nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
 });
 
 export const UpdateListingResponse = zod.object({
@@ -317,6 +325,7 @@ export const UpdateListingResponse = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -427,6 +436,7 @@ export const GetProfileResponse = zod.object({
           zod.object({
             type: zod.string(),
             slug: zod.string(),
+            id: zod.number().optional(),
             relationship: zod.string(),
           }),
         )
@@ -496,6 +506,7 @@ export const UpdateProfileResponse = zod.object({
           zod.object({
             type: zod.string(),
             slug: zod.string(),
+            id: zod.number().optional(),
             relationship: zod.string(),
           }),
         )
@@ -546,6 +557,7 @@ export const GetMyStarredListingsResponseItem = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -659,6 +671,7 @@ export const GetWikiArticleResponse = zod.object({
           zod.object({
             type: zod.string(),
             slug: zod.string(),
+            id: zod.number().optional(),
             relationship: zod.string(),
           }),
         )
@@ -671,6 +684,7 @@ export const GetWikiArticleResponse = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -780,6 +794,7 @@ export const GetGlossaryResponseItem = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )
@@ -808,6 +823,7 @@ export const GetGlossaryTermResponse = zod.object({
       zod.object({
         type: zod.string(),
         slug: zod.string(),
+        id: zod.number().optional(),
         relationship: zod.string(),
       }),
     )

@@ -110,29 +110,30 @@ router.get("/wiki/jsonld", async (req, res) => {
 
 router.get("/wiki/categories", async (req, res) => {
   try {
-    const spaces = await db.select().from(spacesTable);
-    const articles = await db.select().from(wikiArticlesTable);
+    const rows = await db
+      .select({
+        slug: sql<string>`COALESCE(${wikiArticlesTable.spaceSlug}, ${wikiArticlesTable.category})`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+      .from(wikiArticlesTable)
+      .groupBy(sql`COALESCE(${wikiArticlesTable.spaceSlug}, ${wikiArticlesTable.category})`);
 
-    const spaceCountMap = new Map<string, number>();
-    for (const article of articles) {
-      const key = article.spaceSlug ?? article.category;
-      spaceCountMap.set(key, (spaceCountMap.get(key) ?? 0) + 1);
-    }
+    const slugs = rows.map((r) => r.slug);
+    const spaces = slugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, slugs))
+      : [];
 
-    const result = spaces
-      .filter((s) => spaceCountMap.has(s.slug))
-      .map((s) => ({
-        slug: s.slug,
-        name: s.name,
-        description: s.description,
-        count: spaceCountMap.get(s.slug) ?? 0,
-      }));
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s]));
 
-    for (const [key, count] of spaceCountMap) {
-      if (!spaces.find((s) => s.slug === key)) {
-        result.push({ slug: key, name: key, description: "", count });
-      }
-    }
+    const result = rows.map((r) => {
+      const space = spaceMap.get(r.slug);
+      return {
+        slug: r.slug,
+        name: space?.name ?? r.slug,
+        description: space?.description ?? "",
+        count: r.count,
+      };
+    });
 
     return void res.json(result);
   } catch (err) {

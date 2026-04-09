@@ -8,6 +8,7 @@
 
 export * from "./category";
 export * from "./createListingBody";
+export * from "./createListingBodyMetadata";
 export * from "./createSpaceBody";
 export * from "./crossReference";
 export * from "./error";
@@ -30,6 +31,7 @@ export * from "./space";
 export * from "./starStatus";
 export * from "./tagInfo";
 export * from "./updateListingBody";
+export * from "./updateListingBodyMetadata";
 export * from "./updateProfileBody";
 export * from "./wikiArticle";
 export * from "./wikiArticleDetail";

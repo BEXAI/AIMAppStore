@@ -6,6 +6,7 @@ import {
   spacesTable,
   entityLinksTable,
   tagsTable,
+  sellersTable,
   insertListingSchema,
 } from "@workspace/db";
 import {
@@ -51,7 +52,7 @@ router.get("/listings", async (req, res) => {
       limit = 20,
     } = query.data;
 
-    const space = req.query.space as string | undefined;
+    const space = query.data.space;
 
     const conditions = [eq(listingsTable.status, "active")];
 
@@ -335,21 +336,28 @@ router.post("/listings", async (req, res) => {
       return res.status(400).json({ error: "Validation failed", details: body.error.issues });
     }
 
-    const { title, description, longDescription, categorySlug, tags, price, isFree, demoUrl, repoUrl, imageUrl } = body.data;
+    const { title, description, longDescription, categorySlug, tags, price, isFree, demoUrl, repoUrl, imageUrl, spaceSlug, metadata } = body.data;
 
-    const spaceSlug = (req.body.spaceSlug as string) ?? categorySlug;
+    const resolvedSpaceSlug = spaceSlug ?? categorySlug;
 
-    const slug = makeSlug(title);
+    const [seller] = await db
+      .select({ displayName: sellersTable.displayName })
+      .from(sellersTable)
+      .where(eq(sellersTable.clerkUserId, userId))
+      .limit(1);
+    const sellerName = seller?.displayName ?? "Unknown";
+
+    const tempSlug = makeSlug(title);
 
     const [listing] = await db
       .insert(listingsTable)
       .values({
         title,
-        slug,
+        slug: tempSlug,
         description,
         longDescription: longDescription ?? null,
         categorySlug,
-        spaceSlug,
+        spaceSlug: resolvedSpaceSlug,
         tags: tags ?? [],
         price: price != null ? String(price) : null,
         isFree: isFree ?? true,
@@ -357,10 +365,10 @@ router.post("/listings", async (req, res) => {
         repoUrl: repoUrl ?? null,
         imageUrl: imageUrl ?? null,
         sellerClerkId: userId,
-        sellerName: "Unknown",
+        sellerName,
         screenshots: [],
         status: "active",
-        metadata: req.body.metadata ?? null,
+        metadata: metadata ?? null,
       })
       .returning();
 
@@ -433,8 +441,8 @@ router.patch("/listings/:id", async (req, res) => {
     if (d.repoUrl !== undefined) update.repoUrl = d.repoUrl;
     if (d.imageUrl !== undefined) update.imageUrl = d.imageUrl;
 
-    if (req.body.spaceSlug !== undefined) update.spaceSlug = req.body.spaceSlug;
-    if (req.body.metadata !== undefined) update.metadata = req.body.metadata;
+    if (d.spaceSlug !== undefined) update.spaceSlug = d.spaceSlug;
+    if (d.metadata !== undefined) update.metadata = d.metadata;
 
     const [updated] = await db
       .update(listingsTable)

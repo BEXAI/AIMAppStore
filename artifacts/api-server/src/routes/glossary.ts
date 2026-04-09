@@ -67,6 +67,7 @@ router.get("/glossary/:slug", async (req, res) => {
     const relatedEntities = links.map((l) => ({
       type: l.sourceSlug === slug ? l.targetType : l.sourceType,
       slug: l.sourceSlug === slug ? l.targetSlug : l.sourceSlug,
+      id: l.sourceSlug === slug ? l.targetId : l.sourceId,
       relationship: l.relationship,
     }));
 

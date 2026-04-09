@@ -40,6 +40,7 @@ export type ListingJsonLd = { [key: string]: unknown };
 export interface CrossReference {
   type: string;
   slug: string;
+  id?: number;
   relationship: string;
 }
 
@@ -88,12 +89,18 @@ export interface ListingsResponse {
   totalPages: number;
 }
 
+/**
+ * @nullable
+ */
+export type CreateListingBodyMetadata = { [key: string]: unknown } | null;
+
 export interface CreateListingBody {
   title: string;
   description: string;
   /** @nullable */
   longDescription?: string | null;
   categorySlug: string;
+  spaceSlug?: string;
   tags?: string[];
   /** @nullable */
   price?: number | null;
@@ -104,7 +111,14 @@ export interface CreateListingBody {
   repoUrl?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  /** @nullable */
+  metadata?: CreateListingBodyMetadata;
 }
+
+/**
+ * @nullable
+ */
+export type UpdateListingBodyMetadata = { [key: string]: unknown } | null;
 
 export interface UpdateListingBody {
   title?: string;
@@ -112,6 +126,7 @@ export interface UpdateListingBody {
   /** @nullable */
   longDescription?: string | null;
   categorySlug?: string;
+  spaceSlug?: string;
   tags?: string[];
   /** @nullable */
   price?: number | null;
@@ -122,6 +137,8 @@ export interface UpdateListingBody {
   repoUrl?: string | null;
   /** @nullable */
   imageUrl?: string | null;
+  /** @nullable */
+  metadata?: UpdateListingBodyMetadata;
 }
 
 export interface StarStatus {

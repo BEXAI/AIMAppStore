@@ -802,6 +802,8 @@ components:
           type: ["string", "null"]
         categorySlug:
           type: string
+        spaceSlug:
+          type: string
         tags:
           type: array
           items:
@@ -816,6 +818,9 @@ components:
           type: ["string", "null"]
         imageUrl:
           type: ["string", "null"]
+        metadata:
+          type: ["object", "null"]
+          additionalProperties: true
       required:
         - title
         - description
@@ -833,6 +838,8 @@ components:
           type: ["string", "null"]
         categorySlug:
           type: string
+        spaceSlug:
+          type: string
         tags:
           type: array
           items:
@@ -847,6 +854,9 @@ components:
           type: ["string", "null"]
         imageUrl:
           type: ["string", "null"]
+        metadata:
+          type: ["object", "null"]
+          additionalProperties: true
 
     StarStatus:
       type: object
@@ -1170,6 +1180,8 @@ components:
           type: string
         slug:
           type: string
+        id:
+          type: integer
         relationship:
           type: string
       required:

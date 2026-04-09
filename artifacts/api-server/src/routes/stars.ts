@@ -21,55 +21,53 @@ router.post("/listings/:id/star", async (req, res) => {
   const { id } = params.data;
 
   try {
-    const [listingExists] = await db
-      .select({ id: listingsTable.id })
-      .from(listingsTable)
-      .where(eq(listingsTable.id, id))
-      .limit(1);
+    const result = await db.transaction(async (tx) => {
+      const [listingExists] = await tx
+        .select({ id: listingsTable.id })
+        .from(listingsTable)
+        .where(eq(listingsTable.id, id))
+        .limit(1);
 
-    if (!listingExists) {
+      if (!listingExists) {
+        return { notFound: true } as const;
+      }
+
+      const [existing] = await tx
+        .select()
+        .from(starsTable)
+        .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)))
+        .limit(1);
+
+      if (existing) {
+        await tx
+          .delete(starsTable)
+          .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)));
+
+        const [listing] = await tx
+          .update(listingsTable)
+          .set({ starCount: sql`GREATEST(${listingsTable.starCount} - 1, 0)` })
+          .where(eq(listingsTable.id, id))
+          .returning({ starCount: listingsTable.starCount });
+
+        return { starred: false, starCount: listing?.starCount ?? 0 };
+      } else {
+        await tx.insert(starsTable).values({ userClerkId: userId, listingId: id });
+
+        const [listing] = await tx
+          .update(listingsTable)
+          .set({ starCount: sql`${listingsTable.starCount} + 1` })
+          .where(eq(listingsTable.id, id))
+          .returning({ starCount: listingsTable.starCount });
+
+        return { starred: true, starCount: listing?.starCount ?? 0 };
+      }
+    });
+
+    if ("notFound" in result) {
       return void res.status(404).json({ error: "Listing not found" });
     }
 
-    const [existing] = await db
-      .select()
-      .from(starsTable)
-      .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)))
-      .limit(1);
-
-    if (existing) {
-      await db
-        .delete(starsTable)
-        .where(and(eq(starsTable.userClerkId, userId), eq(starsTable.listingId, id)));
-
-      await db
-        .update(listingsTable)
-        .set({ starCount: sql`${listingsTable.starCount} - 1` })
-        .where(eq(listingsTable.id, id));
-
-      const [listing] = await db
-        .select({ starCount: listingsTable.starCount })
-        .from(listingsTable)
-        .where(eq(listingsTable.id, id))
-        .limit(1);
-
-      return void res.json({ starred: false, starCount: listing?.starCount ?? 0 });
-    } else {
-      await db.insert(starsTable).values({ userClerkId: userId, listingId: id });
-
-      await db
-        .update(listingsTable)
-        .set({ starCount: sql`${listingsTable.starCount} + 1` })
-        .where(eq(listingsTable.id, id));
-
-      const [listing] = await db
-        .select({ starCount: listingsTable.starCount })
-        .from(listingsTable)
-        .where(eq(listingsTable.id, id))
-        .limit(1);
-
-      return void res.json({ starred: true, starCount: listing?.starCount ?? 0 });
-    }
+    return void res.json(result);
   } catch (err) {
     req.log.error({ err }, "Error toggling star");
     return void res.status(500).json({ error: "Internal server error" });
