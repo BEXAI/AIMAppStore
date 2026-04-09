@@ -100,7 +100,7 @@ export default function Listing() {
     );
   }
 
-  const crossRefs = ((listing as unknown as { crossReferences?: Array<{ type: string; slug: string; relationship: string }> }).crossReferences) ?? [];
+  const crossRefs = listing.crossReferences ?? [];
 
   const rawMeta = listing.metadata as Record<string, unknown> | null;
   const meta = rawMeta

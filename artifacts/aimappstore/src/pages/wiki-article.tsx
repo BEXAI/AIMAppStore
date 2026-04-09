@@ -60,7 +60,7 @@ export default function WikiArticle() {
     );
   }
 
-  const crossRefs = ((article as unknown as { crossReferences?: Array<{ type: string; slug: string; relationship: string }> }).crossReferences) ?? [];
+  const crossRefs = article.crossReferences ?? [];
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

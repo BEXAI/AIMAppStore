@@ -748,6 +748,10 @@ components:
         jsonLd:
           type: object
           additionalProperties: true
+        crossReferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossReference'
       required:
         - id
         - title
@@ -1007,6 +1011,10 @@ components:
             $ref: "#/components/schemas/Listing"
         jsonLd:
           type: object
+        crossReferences:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossReference'
       required:
         - id
         - slug
@@ -1138,6 +1146,10 @@ components:
           type: array
           items:
             type: string
+        relatedEntities:
+          type: array
+          items:
+            $ref: '#/components/schemas/CrossReference'
         createdAt:
           type: string
         updatedAt:
@@ -1150,3 +1162,17 @@ components:
         - relatedWikiSlugs
         - createdAt
         - updatedAt
+
+    CrossReference:
+      type: object
+      properties:
+        type:
+          type: string
+        slug:
+          type: string
+        relationship:
+          type: string
+      required:
+        - type
+        - slug
+        - relationship

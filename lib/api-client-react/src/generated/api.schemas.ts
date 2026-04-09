@@ -37,6 +37,12 @@ export type ListingMetadata = { [key: string]: unknown } | null;
 
 export type ListingJsonLd = { [key: string]: unknown };
 
+export interface CrossReference {
+  type: string;
+  slug: string;
+  relationship: string;
+}
+
 export interface Listing {
   id: number;
   title: string;
@@ -71,6 +77,7 @@ export interface Listing {
   /** @nullable */
   metadata?: ListingMetadata;
   jsonLd?: ListingJsonLd;
+  crossReferences?: CrossReference[];
 }
 
 export interface ListingsResponse {
@@ -195,6 +202,7 @@ export interface WikiArticleDetail {
   relatedArticles: WikiArticleDetailRelatedArticlesItem[];
   relatedListings: Listing[];
   jsonLd: WikiArticleDetailJsonLd;
+  crossReferences?: CrossReference[];
 }
 
 /**
@@ -257,6 +265,7 @@ export interface GlossaryTerm {
   /** @nullable */
   spaceSlug?: string | null;
   relatedWikiSlugs: string[];
+  relatedEntities?: CrossReference[];
   createdAt: string;
   updatedAt: string;
 }

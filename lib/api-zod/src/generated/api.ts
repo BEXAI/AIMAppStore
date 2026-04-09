@@ -77,6 +77,15 @@ export const GetListingsResponse = zod.object({
         .nullish(),
       metadata: zod.record(zod.string(), zod.unknown()).nullish(),
       jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+      crossReferences: zod
+        .array(
+          zod.object({
+            type: zod.string(),
+            slug: zod.string(),
+            relationship: zod.string(),
+          }),
+        )
+        .optional(),
     }),
   ),
   total: zod.number(),
@@ -136,6 +145,15 @@ export const GetFeaturedListingsResponseItem = zod.object({
     .nullish(),
   metadata: zod.record(zod.string(), zod.unknown()).nullish(),
   jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
 });
 export const GetFeaturedListingsResponse = zod.array(
   GetFeaturedListingsResponseItem,
@@ -180,6 +198,15 @@ export const GetTrendingListingsResponseItem = zod.object({
     .nullish(),
   metadata: zod.record(zod.string(), zod.unknown()).nullish(),
   jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
 });
 export const GetTrendingListingsResponse = zod.array(
   GetTrendingListingsResponseItem,
@@ -223,6 +250,15 @@ export const GetListingResponse = zod.object({
     .nullish(),
   metadata: zod.record(zod.string(), zod.unknown()).nullish(),
   jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
 });
 
 /**
@@ -276,6 +312,15 @@ export const UpdateListingResponse = zod.object({
     .nullish(),
   metadata: zod.record(zod.string(), zod.unknown()).nullish(),
   jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
 });
 
 /**
@@ -377,6 +422,15 @@ export const GetProfileResponse = zod.object({
         .nullish(),
       metadata: zod.record(zod.string(), zod.unknown()).nullish(),
       jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+      crossReferences: zod
+        .array(
+          zod.object({
+            type: zod.string(),
+            slug: zod.string(),
+            relationship: zod.string(),
+          }),
+        )
+        .optional(),
     }),
   ),
   totalStars: zod.number(),
@@ -437,6 +491,15 @@ export const UpdateProfileResponse = zod.object({
         .nullish(),
       metadata: zod.record(zod.string(), zod.unknown()).nullish(),
       jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+      crossReferences: zod
+        .array(
+          zod.object({
+            type: zod.string(),
+            slug: zod.string(),
+            relationship: zod.string(),
+          }),
+        )
+        .optional(),
     }),
   ),
   totalStars: zod.number(),
@@ -478,6 +541,15 @@ export const GetMyStarredListingsResponseItem = zod.object({
     .nullish(),
   metadata: zod.record(zod.string(), zod.unknown()).nullish(),
   jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
 });
 export const GetMyStarredListingsResponse = zod.array(
   GetMyStarredListingsResponseItem,
@@ -582,9 +654,27 @@ export const GetWikiArticleResponse = zod.object({
         .nullish(),
       metadata: zod.record(zod.string(), zod.unknown()).nullish(),
       jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+      crossReferences: zod
+        .array(
+          zod.object({
+            type: zod.string(),
+            slug: zod.string(),
+            relationship: zod.string(),
+          }),
+        )
+        .optional(),
     }),
   ),
   jsonLd: zod.object({}).passthrough(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
 });
 
 /**
@@ -685,6 +775,15 @@ export const GetGlossaryResponseItem = zod.object({
   definition: zod.string(),
   spaceSlug: zod.string().nullish(),
   relatedWikiSlugs: zod.array(zod.string()),
+  relatedEntities: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -704,6 +803,15 @@ export const GetGlossaryTermResponse = zod.object({
   definition: zod.string(),
   spaceSlug: zod.string().nullish(),
   relatedWikiSlugs: zod.array(zod.string()),
+  relatedEntities: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

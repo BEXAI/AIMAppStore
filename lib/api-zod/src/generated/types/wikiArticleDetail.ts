@@ -5,6 +5,7 @@
  * AIMAPPSTORE API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CrossReference } from "./crossReference";
 import type { Listing } from "./listing";
 import type { WikiArticleDetailJsonLd } from "./wikiArticleDetailJsonLd";
 import type { WikiArticleDetailRelatedArticlesItem } from "./wikiArticleDetailRelatedArticlesItem";
@@ -23,4 +24,5 @@ export interface WikiArticleDetail {
   relatedArticles: WikiArticleDetailRelatedArticlesItem[];
   relatedListings: Listing[];
   jsonLd: WikiArticleDetailJsonLd;
+  crossReferences?: CrossReference[];
 }

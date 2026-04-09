@@ -5,6 +5,7 @@
  * AIMAPPSTORE API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CrossReference } from "./crossReference";
 
 export interface GlossaryTerm {
   id: number;
@@ -14,6 +15,7 @@ export interface GlossaryTerm {
   /** @nullable */
   spaceSlug?: string | null;
   relatedWikiSlugs: string[];
+  relatedEntities?: CrossReference[];
   createdAt: string;
   updatedAt: string;
 }

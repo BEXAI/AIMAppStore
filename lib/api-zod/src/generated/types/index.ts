@@ -9,6 +9,7 @@
 export * from "./category";
 export * from "./createListingBody";
 export * from "./createSpaceBody";
+export * from "./crossReference";
 export * from "./error";
 export * from "./getGlossaryParams";
 export * from "./getListingsParams";
