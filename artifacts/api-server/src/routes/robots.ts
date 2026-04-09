@@ -7,7 +7,7 @@ router.get("/robots.txt", (_req, res) => {
     "User-agent: *",
     "Allow: /",
     "",
-    "Sitemap: https://aimappstore.com/sitemap.xml",
+    "Sitemap: https://aimappstore.replit.app/api/sitemap.xml",
     "",
     "User-agent: GPTBot",
     "Allow: /",
