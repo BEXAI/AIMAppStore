@@ -111,7 +111,7 @@ export default function SpacePage() {
               <section className="mb-16">
                 <div className="flex items-center justify-between mb-6 border-b-4 border-black pb-3">
                   <h2 className="text-3xl font-display font-black uppercase">Listings</h2>
-                  <Link href={`/browse?category=${space.slug}`} className="font-mono font-bold text-sm hover:text-primary transition-colors">
+                  <Link href={`/browse?space=${space.slug}`} className="font-mono font-bold text-sm hover:text-primary transition-colors">
                     View all →
                   </Link>
                 </div>
@@ -127,7 +127,7 @@ export default function SpacePage() {
               <section>
                 <div className="flex items-center justify-between mb-6 border-b-4 border-black pb-3">
                   <h2 className="text-3xl font-display font-black uppercase">Wiki Articles</h2>
-                  <Link href={`/wiki?category=${space.slug}`} className="font-mono font-bold text-sm hover:text-primary transition-colors">
+                  <Link href={`/wiki?space=${space.slug}`} className="font-mono font-bold text-sm hover:text-primary transition-colors">
                     View all →
                   </Link>
                 </div>
