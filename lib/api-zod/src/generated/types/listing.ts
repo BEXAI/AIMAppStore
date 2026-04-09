@@ -5,6 +5,9 @@
  * AIMAPPSTORE API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ListingJsonLd } from "./listingJsonLd";
+import type { ListingMetadata } from "./listingMetadata";
+import type { ListingSpace } from "./listingSpace";
 
 export interface Listing {
   id: number;
@@ -35,4 +38,9 @@ export interface Listing {
   status: string;
   createdAt: string;
   updatedAt: string;
+  /** @nullable */
+  space?: ListingSpace;
+  /** @nullable */
+  metadata?: ListingMetadata;
+  jsonLd?: ListingJsonLd;
 }

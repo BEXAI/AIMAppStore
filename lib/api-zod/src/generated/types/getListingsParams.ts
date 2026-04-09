@@ -9,7 +9,14 @@ import type { GetListingsSort } from "./getListingsSort";
 
 export type GetListingsParams = {
   search?: string;
+  /**
+   * Filter by space slug (alias for backward compatibility)
+   */
   category?: string;
+  /**
+   * Filter by space slug
+   */
+  space?: string;
   tags?: string;
   minPrice?: number;
   /**

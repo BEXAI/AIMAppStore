@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star } from "lucide-react";
+import { Star, Hash } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
 
 export function ListingCard({ listing }: { listing: Listing }) {
@@ -49,7 +49,14 @@ export function ListingCard({ listing }: { listing: Listing }) {
         </CardContent>
         <CardFooter className="p-4 pt-0 border-t-2 border-black/10 mt-auto flex items-center justify-between text-xs font-mono text-muted-foreground">
           <span className="truncate pr-2 text-black font-bold">by {listing.sellerName}</span>
-          <span className="shrink-0">{listing.category}</span>
+          {listing.space ? (
+            <span className="shrink-0 flex items-center gap-1">
+              <Hash className="w-3 h-3" />
+              {listing.space.slug}
+            </span>
+          ) : (
+            <span className="shrink-0">{listing.category}</span>
+          )}
         </CardFooter>
       </Card>
     </Link>

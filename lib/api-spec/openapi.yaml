@@ -59,6 +59,12 @@ paths:
           in: query
           schema:
             type: string
+          description: Filter by space slug (alias for backward compatibility)
+        - name: space
+          in: query
+          schema:
+            type: string
+          description: Filter by space slug
         - name: tags
           in: query
           schema:
@@ -430,6 +436,12 @@ paths:
           in: query
           schema:
             type: string
+          description: Filter by space slug (alias)
+        - name: space
+          in: query
+          schema:
+            type: string
+          description: Filter by space slug
         - name: tag
           in: query
           schema:
@@ -723,6 +735,19 @@ components:
           type: string
         updatedAt:
           type: string
+        space:
+          type: ["object", "null"]
+          properties:
+            slug:
+              type: string
+            name:
+              type: string
+        metadata:
+          type: ["object", "null"]
+          additionalProperties: true
+        jsonLd:
+          type: object
+          additionalProperties: true
       required:
         - id
         - title

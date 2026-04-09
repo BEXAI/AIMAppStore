@@ -21,7 +21,11 @@ export const HealthCheckResponse = zod.object({
  */
 export const GetListingsQueryParams = zod.object({
   search: zod.coerce.string().optional(),
-  category: zod.coerce.string().optional(),
+  category: zod.coerce
+    .string()
+    .optional()
+    .describe("Filter by space slug (alias for backward compatibility)"),
+  space: zod.coerce.string().optional().describe("Filter by space slug"),
   tags: zod.coerce.string().optional(),
   minPrice: zod.coerce.number().optional(),
   maxPrice: zod.coerce.number().nullish(),
@@ -65,6 +69,14 @@ export const GetListingsResponse = zod.object({
       status: zod.string(),
       createdAt: zod.string(),
       updatedAt: zod.string(),
+      space: zod
+        .object({
+          slug: zod.string().optional(),
+          name: zod.string().optional(),
+        })
+        .nullish(),
+      metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+      jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
     }),
   ),
   total: zod.number(),
@@ -116,6 +128,14 @@ export const GetFeaturedListingsResponseItem = zod.object({
   status: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
+  space: zod
+    .object({
+      slug: zod.string().optional(),
+      name: zod.string().optional(),
+    })
+    .nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
 });
 export const GetFeaturedListingsResponse = zod.array(
   GetFeaturedListingsResponseItem,
@@ -152,6 +172,14 @@ export const GetTrendingListingsResponseItem = zod.object({
   status: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
+  space: zod
+    .object({
+      slug: zod.string().optional(),
+      name: zod.string().optional(),
+    })
+    .nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
 });
 export const GetTrendingListingsResponse = zod.array(
   GetTrendingListingsResponseItem,
@@ -187,6 +215,14 @@ export const GetListingResponse = zod.object({
   status: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
+  space: zod
+    .object({
+      slug: zod.string().optional(),
+      name: zod.string().optional(),
+    })
+    .nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
 });
 
 /**
@@ -232,6 +268,14 @@ export const UpdateListingResponse = zod.object({
   status: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
+  space: zod
+    .object({
+      slug: zod.string().optional(),
+      name: zod.string().optional(),
+    })
+    .nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
 });
 
 /**
@@ -325,6 +369,14 @@ export const GetProfileResponse = zod.object({
       status: zod.string(),
       createdAt: zod.string(),
       updatedAt: zod.string(),
+      space: zod
+        .object({
+          slug: zod.string().optional(),
+          name: zod.string().optional(),
+        })
+        .nullish(),
+      metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+      jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
     }),
   ),
   totalStars: zod.number(),
@@ -377,6 +429,14 @@ export const UpdateProfileResponse = zod.object({
       status: zod.string(),
       createdAt: zod.string(),
       updatedAt: zod.string(),
+      space: zod
+        .object({
+          slug: zod.string().optional(),
+          name: zod.string().optional(),
+        })
+        .nullish(),
+      metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+      jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
     }),
   ),
   totalStars: zod.number(),
@@ -410,6 +470,14 @@ export const GetMyStarredListingsResponseItem = zod.object({
   status: zod.string(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
+  space: zod
+    .object({
+      slug: zod.string().optional(),
+      name: zod.string().optional(),
+    })
+    .nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
 });
 export const GetMyStarredListingsResponse = zod.array(
   GetMyStarredListingsResponseItem,
@@ -437,7 +505,11 @@ export const GetPlatformStatsResponse = zod.object({
  */
 export const GetWikiArticlesQueryParams = zod.object({
   search: zod.coerce.string().optional(),
-  category: zod.coerce.string().optional(),
+  category: zod.coerce
+    .string()
+    .optional()
+    .describe("Filter by space slug (alias)"),
+  space: zod.coerce.string().optional().describe("Filter by space slug"),
   tag: zod.coerce.string().optional(),
 });
 
@@ -502,6 +574,14 @@ export const GetWikiArticleResponse = zod.object({
       status: zod.string(),
       createdAt: zod.string(),
       updatedAt: zod.string(),
+      space: zod
+        .object({
+          slug: zod.string().optional(),
+          name: zod.string().optional(),
+        })
+        .nullish(),
+      metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+      jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
     }),
   ),
   jsonLd: zod.object({}).passthrough(),

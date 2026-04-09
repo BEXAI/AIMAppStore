@@ -1,4 +1,4 @@
-import { useGetSpace, useGetListings, useGetWikiArticles, getGetSpaceQueryKey } from "@workspace/api-client-react";
+import { useGetSpace, useGetListings, useGetWikiArticles, getGetSpaceQueryKey, getGetListingsQueryKey, getGetWikiArticlesQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Button } from "@/components/ui/button";
@@ -16,14 +16,16 @@ export default function SpacePage() {
     query: { enabled: !!slug, queryKey: getGetSpaceQueryKey(slug) }
   });
 
+  const listingsParams = { space: slug, limit: 8, sort: "popular" as const };
   const { data: listingsData } = useGetListings(
-    { category: slug, limit: 8, sort: "popular" },
-    { query: { enabled: !!slug } }
+    listingsParams,
+    { query: { enabled: !!slug, queryKey: getGetListingsQueryKey(listingsParams) } }
   );
 
+  const wikiParams = { space: slug };
   const { data: articles } = useGetWikiArticles(
-    { category: slug },
-    { query: { enabled: !!slug } }
+    wikiParams,
+    { query: { enabled: !!slug, queryKey: getGetWikiArticlesQueryKey(wikiParams) } }
   );
 
   if (isLoading) {

@@ -8,6 +8,13 @@
 
 export type GetWikiArticlesParams = {
   search?: string;
+  /**
+   * Filter by space slug (alias)
+   */
   category?: string;
+  /**
+   * Filter by space slug
+   */
+  space?: string;
   tag?: string;
 };

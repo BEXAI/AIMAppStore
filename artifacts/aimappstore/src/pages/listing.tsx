@@ -9,11 +9,12 @@ import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute, Link } from "wouter";
-import { ExternalLink, Github, Star, AlertCircle, Share2, Tag } from "lucide-react";
+import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
+import { useEffect } from "react";
 
 export default function Listing() {
   const [, params] = useRoute("/listing/:id");
@@ -31,12 +32,29 @@ export default function Listing() {
 
   const toggleStar = useToggleListingStar();
 
+  useEffect(() => {
+    if (listing?.jsonLd) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.id = "listing-jsonld";
+      script.textContent = JSON.stringify(listing.jsonLd);
+      const existing = document.getElementById("listing-jsonld");
+      if (existing) existing.remove();
+      document.head.appendChild(script);
+      return () => {
+        const el = document.getElementById("listing-jsonld");
+        if (el) el.remove();
+      };
+    }
+    return undefined;
+  }, [listing?.jsonLd]);
+
   const handleStar = () => {
     if (!id) return;
     toggleStar.mutate({ id }, {
       onSuccess: (newStatus) => {
         queryClient.setQueryData(getGetListingStarStatusQueryKey(id), newStatus);
-        queryClient.invalidateQueries({ queryKey: ["/api/listings"] }); // Refresh counts in lists
+        queryClient.invalidateQueries({ queryKey: ["/api/listings"] });
       }
     });
   };
@@ -82,11 +100,19 @@ export default function Listing() {
     );
   }
 
+  const rawMeta = listing.metadata as Record<string, unknown> | null;
+  const meta = rawMeta
+    ? Object.fromEntries(
+        Object.entries(rawMeta)
+          .filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean")
+          .map(([k, v]) => [k, String(v)])
+      )
+    : null;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
       
-      {/* Top Banner / Image */}
       <div className="w-full bg-muted border-b-4 border-black relative">
         {listing.imageUrl ? (
           <div className="h-[300px] md:h-[400px] w-full overflow-hidden">
@@ -102,13 +128,20 @@ export default function Listing() {
       <main className="flex-1 container mx-auto px-4 py-8 -mt-16 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
-          {/* Main Content */}
           <div className="lg:col-span-2">
             <div className="bg-card border-4 border-black p-6 md:p-8 mb-8 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge className="rounded-none border-black font-mono font-bold">{listing.category}</Badge>
+                    {listing.space ? (
+                      <Link href={`/s/${listing.space.slug}`}>
+                        <Badge className="rounded-none border-black font-mono font-bold hover:bg-primary/80 cursor-pointer flex items-center gap-1">
+                          <Hash className="w-3 h-3" /> {listing.space.name}
+                        </Badge>
+                      </Link>
+                    ) : (
+                      <Badge className="rounded-none border-black font-mono font-bold">{listing.category}</Badge>
+                    )}
                     {listing.isFeatured && (
                       <Badge variant="secondary" className="rounded-none border-black font-mono font-bold bg-primary text-white">FEATURED</Badge>
                     )}
@@ -195,7 +228,6 @@ export default function Listing() {
             </div>
           </div>
 
-          {/* Sidebar */}
           <div className="space-y-6">
             <div className="bg-card border-4 border-black p-6 shadow-sm">
               <h3 className="font-display font-bold text-xl mb-4 border-b-2 border-black pb-2">Maker</h3>
@@ -218,13 +250,31 @@ export default function Listing() {
               </div>
             </div>
 
+            {meta && Object.keys(meta).length > 0 && (
+              <div className="bg-card border-4 border-black p-6 shadow-sm font-mono text-sm">
+                <h3 className="font-display font-bold text-xl mb-4 border-b-2 border-black pb-2">Specs</h3>
+                <ul className="space-y-3">
+                  {Object.entries(meta).map(([key, value]) => (
+                    <li key={key} className="flex justify-between border-b border-black/10 pb-2">
+                      <span className="text-muted-foreground capitalize">{key.replace(/_/g, " ")}</span>
+                      <span className="font-bold text-right max-w-[60%]">{value}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="bg-card border-4 border-black p-6 shadow-sm font-mono text-sm">
               <h3 className="font-display font-bold text-xl mb-4 border-b-2 border-black pb-2">Details</h3>
               <ul className="space-y-3">
-                <li className="flex justify-between border-b border-black/10 pb-2">
-                  <span className="text-muted-foreground">Category</span>
-                  <span className="font-bold">{listing.category}</span>
-                </li>
+                {listing.space && (
+                  <li className="flex justify-between border-b border-black/10 pb-2">
+                    <span className="text-muted-foreground">Space</span>
+                    <Link href={`/s/${listing.space.slug}`} className="font-bold hover:text-primary transition-colors flex items-center gap-1">
+                      <Hash className="w-3 h-3" /> {listing.space.name}
+                    </Link>
+                  </li>
+                )}
                 <li className="flex justify-between border-b border-black/10 pb-2">
                   <span className="text-muted-foreground">Added</span>
                   <span className="font-bold">{new Date(listing.createdAt).toLocaleDateString()}</span>

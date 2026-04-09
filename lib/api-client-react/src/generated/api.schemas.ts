@@ -22,6 +22,21 @@ export interface Category {
   count: number;
 }
 
+/**
+ * @nullable
+ */
+export type ListingSpace = {
+  slug?: string;
+  name?: string;
+} | null;
+
+/**
+ * @nullable
+ */
+export type ListingMetadata = { [key: string]: unknown } | null;
+
+export type ListingJsonLd = { [key: string]: unknown };
+
 export interface Listing {
   id: number;
   title: string;
@@ -51,6 +66,11 @@ export interface Listing {
   status: string;
   createdAt: string;
   updatedAt: string;
+  /** @nullable */
+  space?: ListingSpace;
+  /** @nullable */
+  metadata?: ListingMetadata;
+  jsonLd?: ListingJsonLd;
 }
 
 export interface ListingsResponse {
@@ -243,7 +263,14 @@ export interface GlossaryTerm {
 
 export type GetListingsParams = {
   search?: string;
+  /**
+   * Filter by space slug (alias for backward compatibility)
+   */
   category?: string;
+  /**
+   * Filter by space slug
+   */
+  space?: string;
   tags?: string;
   minPrice?: number;
   /**
@@ -274,7 +301,14 @@ export type GetTrendingListingsParams = {
 
 export type GetWikiArticlesParams = {
   search?: string;
+  /**
+   * Filter by space slug (alias)
+   */
   category?: string;
+  /**
+   * Filter by space slug
+   */
+  space?: string;
   tag?: string;
 };
 

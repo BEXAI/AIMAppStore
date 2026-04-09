@@ -2,7 +2,7 @@
 
 ## Overview
 
-A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI Assistants. Combines the discoverability of the App Store with GitHub's open-source feel. Includes a JSON-LD-optimized wiki/knowledge base for AI tools.
+A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI Assistants. Structured like Reddit's subreddit model with dynamically creatable "Spaces" (e.g., `/s/ai-agents`, `/s/website-builders`) replacing fixed categories, enabling organic taxonomy growth. Includes JSON-LD, glossary, entity cross-links, and XML sitemap optimized for LLM retrieval. Combines the discoverability of the App Store with GitHub's open-source feel.
 
 ## Stack
 
@@ -25,18 +25,23 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 
 ## Database Tables
 
-- `categories` — AI Agents, Kalshi Bots, Vibe-Coded Apps, AI Assistants
+- `spaces` — Reddit-style dynamic spaces (subreddits) with slug, name, description, color, sidebar content, subscriber count
+- `categories` — Legacy categories (AI Agents, Kalshi Bots, etc.)
 - `sellers` — Marketplace seller profiles
-- `listings` — Marketplace tool/agent listings with pricing, tags, descriptions
+- `listings` — Marketplace tool/agent listings with pricing, tags, descriptions, `spaceSlug`, `metadata` (JSONB structured specs)
 - `stars` — User star/favorite tracking
 - `tags` — Normalized tag table with name, slug, usage counts
-- `wiki_articles` — Knowledge base articles with JSON-LD structured data
+- `wiki_articles` — Knowledge base articles with JSON-LD, `spaceSlug`
+- `glossary_terms` — AI terminology glossary with definitions, related wiki slugs, space association
+- `entity_links` — Cross-links between entities (listings, wiki articles, glossary terms)
 
 ## Frontend Pages
 
-- `/` — Homepage with hero, featured listings, trending, new, categories, stats
-- `/browse` — Full browse/search with category, sort, tag input, price range filters
-- `/listing/:id` — Listing detail page with Get/Buy CTA
+- `/` — Homepage with hero, featured listings, trending, new, **Spaces grid**, stats
+- `/browse` — Full browse/search with **space filter**, sort, tag input, price range filters
+- `/s/:slug` — **Space landing page** with listings, wiki articles, sidebar content, stats
+- `/glossary` — **AI Glossary** with A-Z navigation, search, space filtering, related wiki links
+- `/listing/:id` — Listing detail page with **space badge**, **Specs infobox** from metadata, **JSON-LD injection**
 - `/profile/:clerkUserId` — Seller profile
 - `/submit` — Submit new listing (auth required)
 - `/starred` — User's starred listings (auth required)
@@ -48,17 +53,22 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 ## API Endpoints
 
 - `GET /api/healthz` — Health check with DB connectivity validation
-- `GET /api/listings` — Paginated listings with search, category, tags, price range, sort
+- `GET /api/listings` — Paginated listings with search, category/space, tags, price range, sort
 - `POST /api/listings` — Create listing (auth required)
 - `GET /api/listings/featured` — Featured listings
 - `GET /api/listings/trending` — Trending by stars
-- `GET /api/listings/:id` — Single listing
+- `GET /api/listings/:id` — Single listing with space, metadata, JSON-LD
 - `PUT /api/listings/:id` — Update listing (auth + ownership required)
 - `DELETE /api/listings/:id` — Delete listing (auth + ownership required)
 - `GET /api/tags` — All tags with usage counts
-- `POST /api/listings/:id/star` — Toggle star (auth required, validates listing exists)
+- `POST /api/listings/:id/star` — Toggle star (auth required)
 - `GET /api/listings/:id/starred` — Check star status
 - `GET /api/categories` — All categories
+- `GET /api/spaces` — All spaces with listing/wiki counts
+- `POST /api/spaces` — Create a new space
+- `GET /api/spaces/:slug` — Single space detail
+- `GET /api/glossary` — Glossary terms with search, space filter
+- `GET /api/sitemap.xml` — XML sitemap for search engines and LLM crawlers
 - `GET /api/profiles/:clerkUserId` — Seller profile
 - `PUT /api/profiles` — Update own profile (auth required)
 - `GET /api/stars/my` — Current user's starred listings (auth required)
@@ -76,6 +86,8 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - Request body size limit (1MB) on API server
 - SPA routing with catch-all rewrite for static deployment
 - Clerk FAPI proxy for production auth on custom domains
+- JSON-LD SoftwareApplication schema on listing detail pages
+- XML sitemap for SEO/LLM discoverability
 
 ## Key Commands
 
@@ -88,8 +100,9 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 
 ## Seed Data
 
-- 4 categories, 10 marketplace listings, 49 tags, 8 wiki knowledge base articles
-- Featured listings across all categories
+- 12 spaces, 10 marketplace listings with structured metadata, 33 tags, 8 wiki articles, 25 glossary terms, 51 entity links
+- Featured listings across multiple spaces
+- Listings include JSONB metadata (model, framework, language, license, etc.)
 
 ## Important Notes
 
