@@ -30,6 +30,25 @@ export default function SpacePage() {
     { query: { enabled: !!slug, queryKey: getGetWikiArticlesQueryKey(wikiParams) } }
   );
 
+  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Browse", url: "/browse" },
+    { name: `s/${slug}`, url: `/s/${slug}` },
+  ]), [slug]);
+
+  const spaceLd = useMemo(() => {
+    if (!space) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "@id": `https://aimappstore.com/s/${space.slug}`,
+      name: space.name ?? `s/${space.slug}`,
+      description: space.description,
+      url: `https://aimappstore.com/s/${space.slug}`,
+      isPartOf: { "@id": "https://aimappstore.com/#website" },
+    };
+  }, [space]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-background">
@@ -66,29 +85,13 @@ export default function SpacePage() {
     );
   }
 
-  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
-    { name: "Home", url: "/" },
-    { name: "Browse", url: "/browse" },
-    { name: `s/${space.slug}`, url: `/s/${space.slug}` },
-  ]), [space.slug]);
-
-  const spaceLd = useMemo(() => ({
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": `https://aimappstore.com/s/${space.slug}`,
-    name: space.name ?? `s/${space.slug}`,
-    description: space.description,
-    url: `https://aimappstore.com/s/${space.slug}`,
-    isPartOf: { "@id": "https://aimappstore.com/#website" },
-  }), [space.slug, space.name, space.description]);
-
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <SeoHead
         title={`s/${space.slug}`}
         description={space.description}
         path={`/s/${space.slug}`}
-        jsonLd={[breadcrumbsLd, spaceLd]}
+        jsonLd={[breadcrumbsLd, ...(spaceLd ? [spaceLd] : [])]}
       />
       <Navbar />
 

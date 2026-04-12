@@ -118,7 +118,11 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 
 ## Seed Data
 
-- 12 spaces, 10 marketplace listings with structured metadata, 33 tags, 8 wiki articles, 25 glossary terms, 51 entity links
+- 14 spaces, 25 marketplace listings with structured metadata, 33 tags, 34 wiki articles, 56 glossary terms, 51 entity links
+- Every space has at least 2 listings and 1+ wiki articles — no empty spaces
+- Content expansion script: `pnpm --filter @workspace/scripts run seed:content`
+- All new content is cross-referenced: wiki articles have `relatedSlugs`, glossary terms have `relatedWikiSlugs`
+- 8 spaces have enriched sidebar content with links to key wiki articles
 - Featured listings across multiple spaces
 - Listings include JSONB metadata (model, framework, language, license, etc.)
 
