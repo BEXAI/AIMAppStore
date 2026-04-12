@@ -192,6 +192,7 @@ export interface WikiArticle {
   title: string;
   summary: string;
   category: string;
+  spaceSlug?: string;
   tags: string[];
   icon: string;
   lastUpdated: string;
@@ -212,6 +213,7 @@ export interface WikiArticleDetail {
   summary: string;
   content: string;
   category: string;
+  spaceSlug?: string;
   tags: string[];
   icon: string;
   lastUpdated: string;

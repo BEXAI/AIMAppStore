@@ -1003,6 +1003,8 @@ components:
           type: string
         category:
           type: string
+        spaceSlug:
+          type: string
         tags:
           type: array
           items:
@@ -1038,6 +1040,8 @@ components:
         content:
           type: string
         category:
+          type: string
+        spaceSlug:
           type: string
         tags:
           type: array

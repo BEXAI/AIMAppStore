@@ -12,6 +12,7 @@ export interface WikiArticle {
   title: string;
   summary: string;
   category: string;
+  spaceSlug?: string;
   tags: string[];
   icon: string;
   lastUpdated: string;

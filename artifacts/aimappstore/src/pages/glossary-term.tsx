@@ -108,7 +108,7 @@ export default function GlossaryTermPage() {
         title={`${term.term} — AI Glossary`}
         description={term.definition}
         path={`/glossary/${term.slug}`}
-        jsonLd={[breadcrumbsLd, definedTermLd]}
+        jsonLd={[breadcrumbsLd, definedTermLd].filter(Boolean) as Record<string, unknown>[]}
       />
       <Navbar />
 
