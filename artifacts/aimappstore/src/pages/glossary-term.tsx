@@ -46,6 +46,7 @@ export default function GlossaryTermPage() {
     if (!term) return null;
     return buildBreadcrumbs([
       { name: "Home", url: "/" },
+      { name: "Knowledge Hub", url: "/knowledge" },
       { name: "Glossary", url: "/glossary" },
       { name: term.term, url: `/glossary/${term.slug}` },
     ]);

@@ -60,7 +60,7 @@ export default function Listing() {
 
   const breadcrumbs = useMemo(() => {
     if (!listing) return null;
-    const items = [{ name: "Home", url: "/" }, { name: "Browse", url: "/browse" }];
+    const items = [{ name: "Home", url: "/" }, { name: "Knowledge Hub", url: "/knowledge" }, { name: "Browse", url: "/browse" }];
     if (listing.space) items.push({ name: `s/${listing.space.slug}`, url: `/s/${listing.space.slug}` });
     items.push({ name: listing.title, url: `/listing/${listing.id}` });
     return buildBreadcrumbs(items);

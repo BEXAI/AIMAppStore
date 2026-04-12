@@ -96,6 +96,7 @@ export default function WikiArticle() {
     if (!article) return null;
     return buildBreadcrumbs([
       { name: "Home", url: "/" },
+      { name: "Knowledge Hub", url: "/knowledge" },
       { name: "Wiki", url: "/wiki" },
       { name: article.title, url: `/wiki/${article.slug}` },
     ]);

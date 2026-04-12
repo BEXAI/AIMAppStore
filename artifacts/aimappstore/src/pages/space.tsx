@@ -38,6 +38,7 @@ export default function SpacePage() {
 
   const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
     { name: "Home", url: "/" },
+    { name: "Knowledge Hub", url: "/knowledge" },
     { name: "Browse", url: "/browse" },
     { name: `s/${slug}`, url: `/s/${slug}` },
   ]), [slug]);
