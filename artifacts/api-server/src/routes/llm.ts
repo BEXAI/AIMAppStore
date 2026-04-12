@@ -98,8 +98,11 @@ router.get("/llm/knowledge", async (req, res) => {
         name: s.name,
         description: s.description,
         url: `${BASE_URL}/s/${s.slug}`,
-        listing_count: s.listingCount,
-        wiki_count: s.wikiCount,
+        source: "AIMAPPSTORE Spaces",
+        lastUpdated: s.updatedAt.toISOString(),
+        confidence: 1.0,
+        listingCount: s.listingCount,
+        wikiCount: s.wikiCount,
       })),
       articles: articles.map((a) => ({
         slug: a.slug,
@@ -109,9 +112,11 @@ router.get("/llm/knowledge", async (req, res) => {
         space: a.spaceSlug,
         tags: a.tags,
         url: `${BASE_URL}/wiki/${a.slug}`,
-        last_updated: a.updatedAt.toISOString(),
-        view_count: a.viewCount,
-        related_articles: a.relatedSlugs,
+        source: "AIMAPPSTORE Wiki",
+        lastUpdated: a.updatedAt.toISOString(),
+        confidence: 1.0,
+        viewCount: a.viewCount,
+        relatedArticles: a.relatedSlugs,
       })),
       glossary: terms.map((t) => ({
         slug: t.slug,
@@ -119,26 +124,30 @@ router.get("/llm/knowledge", async (req, res) => {
         definition: t.definition,
         space: t.spaceSlug,
         url: `${BASE_URL}/glossary/${t.slug}`,
-        last_updated: t.updatedAt.toISOString(),
-        related_wiki_slugs: t.relatedWikiSlugs,
+        source: "AIMAPPSTORE Glossary",
+        lastUpdated: t.updatedAt.toISOString(),
+        confidence: 1.0,
+        relatedWikiSlugs: t.relatedWikiSlugs,
       })),
       listings: listings.map((l) => ({
         id: l.id,
         title: l.title,
         slug: l.slug,
         description: l.description,
-        long_description: l.longDescription,
+        longDescription: l.longDescription,
         category: catMap.get(l.categorySlug) ?? l.categorySlug,
         space: l.spaceSlug,
         tags: l.tags,
         price: l.price ? parseFloat(l.price) : null,
-        is_free: l.isFree,
-        demo_url: l.demoUrl,
-        repo_url: l.repoUrl,
-        star_count: l.starCount,
+        isFree: l.isFree,
+        demoUrl: l.demoUrl,
+        repoUrl: l.repoUrl,
+        starCount: l.starCount,
         seller: l.sellerName,
         url: `${BASE_URL}/listing/${l.id}`,
-        last_updated: l.updatedAt.toISOString(),
+        source: "AIMAPPSTORE Marketplace",
+        lastUpdated: l.updatedAt.toISOString(),
+        confidence: 1.0,
       })),
     };
 
@@ -250,33 +259,39 @@ router.get("/llm/context/:topic", async (req, res) => {
         content: a.content,
         tags: a.tags,
         url: `${BASE_URL}/wiki/${a.slug}`,
-        last_updated: a.updatedAt.toISOString(),
-        view_count: a.viewCount,
-        related_articles: a.relatedSlugs,
+        source: "AIMAPPSTORE Wiki",
+        lastUpdated: a.updatedAt.toISOString(),
+        confidence: 1.0,
+        viewCount: a.viewCount,
+        relatedArticles: a.relatedSlugs,
       })),
       glossary: terms.map((t) => ({
         slug: t.slug,
         term: t.term,
         definition: t.definition,
         url: `${BASE_URL}/glossary/${t.slug}`,
-        last_updated: t.updatedAt.toISOString(),
-        related_wiki_slugs: t.relatedWikiSlugs,
+        source: "AIMAPPSTORE Glossary",
+        lastUpdated: t.updatedAt.toISOString(),
+        confidence: 1.0,
+        relatedWikiSlugs: t.relatedWikiSlugs,
       })),
       listings: listings.map((l) => ({
         id: l.id,
         title: l.title,
         slug: l.slug,
         description: l.description,
-        long_description: l.longDescription,
+        longDescription: l.longDescription,
         tags: l.tags,
         price: l.price ? parseFloat(l.price) : null,
-        is_free: l.isFree,
-        demo_url: l.demoUrl,
-        repo_url: l.repoUrl,
-        star_count: l.starCount,
+        isFree: l.isFree,
+        demoUrl: l.demoUrl,
+        repoUrl: l.repoUrl,
+        starCount: l.starCount,
         seller: l.sellerName,
         url: `${BASE_URL}/listing/${l.id}`,
-        last_updated: l.updatedAt.toISOString(),
+        source: "AIMAPPSTORE Marketplace",
+        lastUpdated: l.updatedAt.toISOString(),
+        confidence: 1.0,
       })),
     };
 
@@ -295,8 +310,8 @@ interface AnswerChunk {
   content: string;
   url: string;
   source: string;
-  last_updated: string;
-  relevance: number;
+  lastUpdated: string;
+  confidence: number;
   space: string | null;
   tags: string[];
 }
@@ -376,8 +391,8 @@ router.get("/llm/answer", async (req, res) => {
           content: a.content,
           url: `${BASE_URL}/wiki/${a.slug}`,
           source: "AIMAPPSTORE Wiki",
-          last_updated: a.updatedAt.toISOString(),
-          relevance: 1,
+          lastUpdated: a.updatedAt.toISOString(),
+          confidence: 1,
           space: a.spaceSlug,
           tags: a.tags,
         });
@@ -389,8 +404,8 @@ router.get("/llm/answer", async (req, res) => {
           content: t.definition,
           url: `${BASE_URL}/glossary/${t.slug}`,
           source: "AIMAPPSTORE Glossary",
-          last_updated: t.updatedAt.toISOString(),
-          relevance: 1,
+          lastUpdated: t.updatedAt.toISOString(),
+          confidence: 1,
           space: t.spaceSlug,
           tags: [],
         });
@@ -402,8 +417,8 @@ router.get("/llm/answer", async (req, res) => {
           content: l.description,
           url: `${BASE_URL}/listing/${l.id}`,
           source: "AIMAPPSTORE Marketplace",
-          last_updated: l.updatedAt.toISOString(),
-          relevance: 1,
+          lastUpdated: l.updatedAt.toISOString(),
+          confidence: 1,
           space: l.spaceSlug,
           tags: l.tags,
         });
@@ -469,8 +484,8 @@ router.get("/llm/answer", async (req, res) => {
           content: a.content,
           url: `${BASE_URL}/wiki/${a.slug}`,
           source: "AIMAPPSTORE Wiki",
-          last_updated: a.updatedAt.toISOString(),
-          relevance: Math.round(a.rank * 1000) / 1000,
+          lastUpdated: a.updatedAt.toISOString(),
+          confidence: Math.round(a.rank * 1000) / 1000,
           space: a.spaceSlug,
           tags: a.tags,
         });
@@ -482,8 +497,8 @@ router.get("/llm/answer", async (req, res) => {
           content: t.definition,
           url: `${BASE_URL}/glossary/${t.slug}`,
           source: "AIMAPPSTORE Glossary",
-          last_updated: t.updatedAt.toISOString(),
-          relevance: Math.round(t.rank * 1000) / 1000,
+          lastUpdated: t.updatedAt.toISOString(),
+          confidence: Math.round(t.rank * 1000) / 1000,
           space: t.spaceSlug,
           tags: [],
         });
@@ -495,15 +510,15 @@ router.get("/llm/answer", async (req, res) => {
           content: l.longDescription ?? l.description,
           url: `${BASE_URL}/listing/${l.id}`,
           source: "AIMAPPSTORE Marketplace",
-          last_updated: l.updatedAt.toISOString(),
-          relevance: Math.round(l.rank * 1000) / 1000,
+          lastUpdated: l.updatedAt.toISOString(),
+          confidence: Math.round(l.rank * 1000) / 1000,
           space: l.spaceSlug,
           tags: l.tags,
         });
       }
     }
 
-    chunks.sort((a, b) => b.relevance - a.relevance);
+    chunks.sort((a, b) => b.confidence - a.confidence);
 
     const result = {
       schema_version: SCHEMA_VERSION,
