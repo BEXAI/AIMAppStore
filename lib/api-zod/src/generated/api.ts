@@ -831,3 +831,66 @@ export const GetGlossaryTermResponse = zod.object({
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
+
+/**
+ * Returns the authenticated user's account and profile data
+ * @summary Get current user account
+ */
+export const GetMyAccountResponse = zod.object({
+  id: zod.string().uuid(),
+  clerkId: zod.string(),
+  email: zod.string().nullish(),
+  firstName: zod.string().nullish(),
+  lastName: zod.string().nullish(),
+  avatarUrl: zod.string().nullish(),
+  authProvider: zod.enum(["email", "google", "github", "apple"]),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  profile: zod
+    .union([
+      zod.object({
+        displayName: zod.string(),
+        bio: zod.string().nullish(),
+        avatarUrl: zod.string().nullish(),
+        githubUrl: zod.string().nullish(),
+        websiteUrl: zod.string().nullish(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+});
+
+/**
+ * Update display name, bio, and links for the authenticated user
+ * @summary Update current user account profile
+ */
+export const UpdateMyAccountBody = zod.object({
+  displayName: zod.string().optional(),
+  bio: zod.string().nullish(),
+  githubUrl: zod.string().nullish(),
+  websiteUrl: zod.string().nullish(),
+});
+
+export const UpdateMyAccountResponse = zod.object({
+  id: zod.string().uuid(),
+  clerkId: zod.string(),
+  email: zod.string().nullish(),
+  firstName: zod.string().nullish(),
+  lastName: zod.string().nullish(),
+  avatarUrl: zod.string().nullish(),
+  authProvider: zod.enum(["email", "google", "github", "apple"]),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  profile: zod
+    .union([
+      zod.object({
+        displayName: zod.string(),
+        bio: zod.string().nullish(),
+        avatarUrl: zod.string().nullish(),
+        githubUrl: zod.string().nullish(),
+        websiteUrl: zod.string().nullish(),
+      }),
+      zod.null(),
+    ])
+    .optional(),
+});

@@ -28,6 +28,8 @@ tags:
     description: AI terminology glossary
   - name: sitemap
     description: XML sitemap for crawlers
+  - name: account
+    description: User account management
 
 paths:
   /healthz:
@@ -643,6 +645,50 @@ paths:
               schema:
                 type: string
 
+  /account/me:
+    get:
+      operationId: getMyAccount
+      tags: [account]
+      summary: Get current user account
+      description: Returns the authenticated user's account and profile data
+      responses:
+        "200":
+          description: Account data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateMyAccount
+      tags: [account]
+      summary: Update current user account profile
+      description: Update display name, bio, and links for the authenticated user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAccountBody"
+      responses:
+        "200":
+          description: Updated account data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
   schemas:
     HealthStatus:
@@ -1188,3 +1234,65 @@ components:
         - type
         - slug
         - relationship
+
+    AccountProfile:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+      required:
+        - displayName
+
+    AccountResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        clerkId:
+          type: string
+        email:
+          type: ["string", "null"]
+        firstName:
+          type: ["string", "null"]
+        lastName:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        authProvider:
+          type: string
+          enum: [email, google, github, apple]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        profile:
+          oneOf:
+            - $ref: "#/components/schemas/AccountProfile"
+            - type: "null"
+      required:
+        - id
+        - clerkId
+        - authProvider
+        - createdAt
+        - updatedAt
+
+    UpdateAccountBody:
+      type: object
+      properties:
+        displayName:
+          type: string
+        bio:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]

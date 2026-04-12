@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./accountProfile";
+export * from "./accountResponse";
+export * from "./accountResponseAuthProvider";
 export * from "./category";
 export * from "./createListingBody";
 export * from "./createListingBodyMetadata";
@@ -30,6 +33,7 @@ export * from "./sellerProfile";
 export * from "./space";
 export * from "./starStatus";
 export * from "./tagInfo";
+export * from "./updateAccountBody";
 export * from "./updateListingBody";
 export * from "./updateListingBodyMetadata";
 export * from "./updateProfileBody";

@@ -96,9 +96,9 @@ export function Navbar() {
               <Button variant="secondary" size="sm" asChild className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none transition-all hidden sm:flex">
                 <Link href="/submit"><PlusCircle className="w-4 h-4 mr-2" />Submit</Link>
               </Button>
-              <div className="ml-2 border-2 border-black rounded-full overflow-hidden w-8 h-8 flex items-center justify-center bg-white">
+              <Link href="/account" className="ml-2 border-2 border-black rounded-full overflow-hidden w-8 h-8 flex items-center justify-center bg-white hover:bg-accent transition-colors">
                 <User className="w-4 h-4 text-black" />
-              </div>
+              </Link>
             </>
           ) : (
             <>

@@ -287,6 +287,55 @@ export interface GlossaryTerm {
   updatedAt: string;
 }
 
+export interface AccountProfile {
+  displayName: string;
+  /** @nullable */
+  bio?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** @nullable */
+  githubUrl?: string | null;
+  /** @nullable */
+  websiteUrl?: string | null;
+}
+
+export type AccountResponseAuthProvider =
+  (typeof AccountResponseAuthProvider)[keyof typeof AccountResponseAuthProvider];
+
+export const AccountResponseAuthProvider = {
+  email: "email",
+  google: "google",
+  github: "github",
+  apple: "apple",
+} as const;
+
+export interface AccountResponse {
+  id: string;
+  clerkId: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  firstName?: string | null;
+  /** @nullable */
+  lastName?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  authProvider: AccountResponseAuthProvider;
+  createdAt: string;
+  updatedAt: string;
+  profile?: AccountProfile | null;
+}
+
+export interface UpdateAccountBody {
+  displayName?: string;
+  /** @nullable */
+  bio?: string | null;
+  /** @nullable */
+  githubUrl?: string | null;
+  /** @nullable */
+  websiteUrl?: string | null;
+}
+
 export type GetListingsParams = {
   search?: string;
   /**

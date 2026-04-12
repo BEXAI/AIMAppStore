@@ -51,7 +51,7 @@ router.post("/listings/:id/star", async (req, res) => {
 
         return { starred: false, starCount: listing?.starCount ?? 0 };
       } else {
-        await tx.insert(starsTable).values({ userClerkId: userId, listingId: id });
+        await tx.insert(starsTable).values({ userClerkId: userId, userId: req.dbUserId ?? null, listingId: id });
 
         const [listing] = await tx
           .update(listingsTable)

@@ -25,11 +25,12 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 
 ## Database Tables
 
+- `users` — User accounts with UUID PK, `clerk_id` (unique), email, first/last name, avatar, `auth_provider` enum (email/google/github), timestamps. Auto-created on first authenticated request via user sync middleware.
 - `spaces` — Reddit-style dynamic spaces (subreddits) with slug, name, description, color, sidebar content, subscriber count
 - `categories` — Legacy categories (AI Agents, Kalshi Bots, etc.)
-- `sellers` — Marketplace seller profiles
+- `sellers` — Marketplace seller profiles, optional `user_id` UUID FK → `users.id`
 - `listings` — Marketplace tool/agent listings with pricing, tags, descriptions, `spaceSlug`, `metadata` (JSONB structured specs)
-- `stars` — User star/favorite tracking
+- `stars` — User star/favorite tracking, optional `user_id` UUID FK → `users.id`
 - `tags` — Normalized tag table with name, slug, usage counts
 - `wiki_articles` — Knowledge base articles with JSON-LD, `spaceSlug`
 - `glossary_terms` — AI terminology glossary with definitions, related wiki slugs, space association
@@ -45,6 +46,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `/profile/:clerkUserId` — Seller profile
 - `/submit` — Submit new listing (auth required)
 - `/starred` — User's starred listings (auth required)
+- `/account` — Account settings page with profile form (display name, bio, GitHub/website URLs), account info (UUID, email, auth provider, join date), sign-out button
 - `/wiki` — AI Knowledge Base index with search, category filter, JSON-LD badge
 - `/wiki/:slug` — Individual wiki article with markdown, JSON-LD, related content
 - `/sources` — Data provenance page listing every ingested data source with license, scale, status
@@ -74,6 +76,8 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `GET /api/sitemap.xml` — XML sitemap for search engines and LLM crawlers
 - `GET /api/profiles/:clerkUserId` — Seller profile
 - `PUT /api/profiles` — Update own profile (auth required)
+- `GET /api/account/me` — Current user's account info + profile (auth required)
+- `PATCH /api/account/me` — Update account profile with Zod validation (auth required)
 - `GET /api/stars/my` — Current user's starred listings (auth required)
 - `GET /api/stats/platform` — Platform-wide stats
 - `GET /api/wiki` — Wiki articles list with search/category/tag filters
@@ -119,5 +123,8 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - After codegen, always rebuild: `cd lib/api-zod && npx tsc --build --force && cd ../../lib/api-client-react && npx tsc --build --force`
 - Clerk auth: use `useAuth()` hook; import hooks from `@workspace/api-client-react`
 - useQuery options pattern: `{ query: { enabled: !!id, queryKey: getGetThingQueryKey(id) } }`
+- User sync middleware (`userSyncMiddleware`) runs after `clerkMiddleware()` — auto-creates a `users` record on first authenticated request, attaches `req.dbUserId` (UUID) for downstream routes
+- Account/profile PATCH routes use atomic upsert (`onConflictDoUpdate`) to prevent race conditions
+- Account PATCH validates input with Zod (URL scheme allowlist, length constraints)
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

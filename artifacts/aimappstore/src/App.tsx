@@ -13,6 +13,7 @@ import Listing from "@/pages/listing";
 import Profile from "@/pages/profile";
 import Submit from "@/pages/submit";
 import Starred from "@/pages/starred";
+import Account from "@/pages/account";
 import WikiIndex from "@/pages/wiki-index";
 import WikiArticle from "@/pages/wiki-article";
 import SpacePage from "@/pages/space";
@@ -93,6 +94,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/profile/:clerkUserId" component={Profile} />
           <Route path="/submit" component={Submit} />
           <Route path="/starred" component={Starred} />
+          <Route path="/account" component={Account} />
           <Route path="/wiki" component={WikiIndex} />
           <Route path="/wiki/:slug" component={WikiArticle} />
           <Route path="/s/:slug" component={SpacePage} />

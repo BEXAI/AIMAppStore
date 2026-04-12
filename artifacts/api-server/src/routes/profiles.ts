@@ -34,6 +34,7 @@ router.get("/profiles/:clerkUserId", async (req, res) => {
       const firstName = listings[0].sellerName ?? "Unknown";
       seller = {
         clerkUserId,
+        userId: null,
         displayName: firstName,
         bio: null,
         avatarUrl: listings[0].sellerAvatarUrl ?? null,
@@ -102,37 +103,27 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
 
     const { displayName, bio, githubUrl, websiteUrl } = body.data;
 
-    const existing = await db
-      .select()
-      .from(sellersTable)
-      .where(eq(sellersTable.clerkUserId, clerkUserId))
-      .limit(1);
-
-    let seller;
-    if (existing.length === 0) {
-      [seller] = await db
-        .insert(sellersTable)
-        .values({
-          clerkUserId,
-          displayName: displayName ?? "Unknown",
-          bio: bio ?? null,
-          githubUrl: githubUrl ?? null,
-          websiteUrl: websiteUrl ?? null,
-        })
-        .returning();
-    } else {
-      const update: Record<string, unknown> = {};
-      if (displayName !== undefined) update.displayName = displayName;
-      if (bio !== undefined) update.bio = bio;
-      if (githubUrl !== undefined) update.githubUrl = githubUrl;
-      if (websiteUrl !== undefined) update.websiteUrl = websiteUrl;
-
-      [seller] = await db
-        .update(sellersTable)
-        .set(update)
-        .where(eq(sellersTable.clerkUserId, clerkUserId))
-        .returning();
-    }
+    const [seller] = await db
+      .insert(sellersTable)
+      .values({
+        clerkUserId,
+        userId: req.dbUserId ?? null,
+        displayName: displayName ?? "Unknown",
+        bio: bio ?? null,
+        githubUrl: githubUrl ?? null,
+        websiteUrl: websiteUrl ?? null,
+      })
+      .onConflictDoUpdate({
+        target: sellersTable.clerkUserId,
+        set: {
+          ...(displayName !== undefined ? { displayName } : {}),
+          ...(bio !== undefined ? { bio } : {}),
+          ...(githubUrl !== undefined ? { githubUrl } : {}),
+          ...(websiteUrl !== undefined ? { websiteUrl } : {}),
+          ...(req.dbUserId ? { userId: req.dbUserId } : {}),
+        },
+      })
+      .returning();
 
     const listings = await db
       .select()

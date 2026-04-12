@@ -17,6 +17,7 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AccountResponse,
   Category,
   CreateListingBody,
   CreateSpaceBody,
@@ -34,6 +35,7 @@ import type {
   Space,
   StarStatus,
   TagInfo,
+  UpdateAccountBody,
   UpdateListingBody,
   UpdateProfileBody,
   WikiArticle,
@@ -2203,3 +2205,166 @@ export function useGetSitemap<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * Returns the authenticated user's account and profile data
+ * @summary Get current user account
+ */
+export const getGetMyAccountUrl = () => {
+  return `/api/account/me`;
+};
+
+export const getMyAccount = async (
+  options?: RequestInit,
+): Promise<AccountResponse> => {
+  return customFetch<AccountResponse>(getGetMyAccountUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyAccountQueryKey = () => {
+  return [`/api/account/me`] as const;
+};
+
+export const getGetMyAccountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAccount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyAccountQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyAccount>>> = ({
+    signal,
+  }) => getMyAccount({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAccount>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyAccountQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyAccount>>
+>;
+export type GetMyAccountQueryError = ErrorType<Error>;
+
+/**
+ * @summary Get current user account
+ */
+
+export function useGetMyAccount<
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAccount>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyAccountQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Update display name, bio, and links for the authenticated user
+ * @summary Update current user account profile
+ */
+export const getUpdateMyAccountUrl = () => {
+  return `/api/account/me`;
+};
+
+export const updateMyAccount = async (
+  updateAccountBody: UpdateAccountBody,
+  options?: RequestInit,
+): Promise<AccountResponse> => {
+  return customFetch<AccountResponse>(getUpdateMyAccountUrl(), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateAccountBody),
+  });
+};
+
+export const getUpdateMyAccountMutationOptions = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMyAccount>>,
+    TError,
+    { data: BodyType<UpdateAccountBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateMyAccount>>,
+  TError,
+  { data: BodyType<UpdateAccountBody> },
+  TContext
+> => {
+  const mutationKey = ["updateMyAccount"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateMyAccount>>,
+    { data: BodyType<UpdateAccountBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateMyAccount(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateMyAccountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateMyAccount>>
+>;
+export type UpdateMyAccountMutationBody = BodyType<UpdateAccountBody>;
+export type UpdateMyAccountMutationError = ErrorType<Error>;
+
+/**
+ * @summary Update current user account profile
+ */
+export const useUpdateMyAccount = <
+  TError = ErrorType<Error>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateMyAccount>>,
+    TError,
+    { data: BodyType<UpdateAccountBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateMyAccount>>,
+  TError,
+  { data: BodyType<UpdateAccountBody> },
+  TContext
+> => {
+  return useMutation(getUpdateMyAccountMutationOptions(options));
+};
