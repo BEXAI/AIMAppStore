@@ -1591,6 +1591,299 @@ Related terms: [RAG](/glossary/rag), [embeddings](/glossary/embeddings), [vector
       icon: "Database",
       relatedSlugs: ["what-are-ai-agents", "multi-agent-orchestration"],
     },
+    {
+      slug: "vibe-coding-best-practices",
+      title: "Vibe Coding Best Practices: Getting the Most from AI Code Generation",
+      summary: "Practical tips for effective vibe coding — how to write better prompts for AI coding agents, iterate on generated code, and ship production-quality applications.",
+      content: `## What Makes Vibe Coding Effective?
+
+Vibe coding works best when you treat the AI as a collaborator, not a magic wand. The quality of your output depends heavily on how clearly you describe what you want.
+
+## Best Practices
+
+### Start with a Clear Description
+- Describe the end result, not the implementation
+- Include the target audience and use case
+- Specify design preferences (minimalist, bold, playful)
+- Mention specific technologies if you have preferences
+
+### Iterate Incrementally
+- Start with the core feature, then add complexity
+- Ask for one change at a time when refining
+- Save working versions before requesting big changes
+- Use screenshots or mockups as reference when possible
+
+### Review Generated Code
+- Check for security issues (exposed API keys, SQL injection)
+- Verify error handling exists
+- Test edge cases the AI might not have considered
+- Ensure responsive design works across devices
+
+### Common Pitfalls
+- **Vague prompts** — "make it better" gives worse results than specific feedback
+- **Too many changes at once** — overwhelms the AI and produces inconsistent results
+- **Ignoring the stack** — understand what the AI chose and why before modifying
+- **No testing** — always test generated code before deploying
+
+## When Vibe Coding Shines
+- MVPs and prototypes
+- Internal tools and admin dashboards
+- Landing pages and marketing sites
+- Side projects and personal tools
+
+## When to Write Code Manually
+- Complex business logic with many edge cases
+- Performance-critical systems
+- Security-sensitive applications
+- Large existing codebases with strict conventions
+
+## See Also
+
+Related terms: [vibe coding](/glossary/vibe-coding), [LLM](/glossary/llm)`,
+      category: "tutorial",
+      spaceSlug: "vibe-coded-apps",
+      tags: ["best-practices", "prompts", "iteration", "productivity"],
+      icon: "Sparkles",
+      relatedSlugs: ["vibe-coding-explained", "ai-fullstack-generators"],
+    },
+    {
+      slug: "vibe-coded-app-showcase",
+      title: "Vibe-Coded App Showcase: Real Applications Built with AI",
+      summary: "A curated collection of real applications built primarily through vibe coding — from e-commerce stores to SaaS dashboards — demonstrating what's possible with AI code generation.",
+      content: `## Real Vibe-Coded Applications
+
+These applications were built primarily through natural language descriptions with AI coding agents. They demonstrate the breadth and quality achievable with modern vibe coding tools.
+
+## E-Commerce
+
+### AI-Generated Storefronts
+Several entrepreneurs have launched functioning online stores built entirely through vibe coding:
+- Product catalogs with search and filtering
+- Stripe payment integration
+- Inventory management dashboards
+- Customer email notifications
+- Mobile-responsive designs
+
+### Key Insight
+E-commerce is a sweet spot for vibe coding because the patterns are well-established and AI models have extensive training data on shopping cart implementations.
+
+## SaaS Dashboards
+
+### Analytics Platforms
+Data visualization dashboards built through vibe coding:
+- Real-time chart rendering with D3.js or Recharts
+- Database connections and query builders
+- User authentication and role management
+- Export to CSV/PDF functionality
+
+### CRM Tools
+Customer relationship management tools:
+- Contact management with search
+- Deal pipeline tracking
+- Email integration
+- Activity logging
+
+## Internal Tools
+
+### Admin Panels
+Back-office tools for managing business operations:
+- CRUD interfaces for database tables
+- User management and permissions
+- Audit logs and activity tracking
+- Bulk operations and data import
+
+## Lessons from the Showcase
+
+1. **Well-defined domains work best** — e-commerce, CRUD apps, and dashboards are ideal
+2. **Iteration is key** — most apps required 10-20 rounds of refinement
+3. **Design quality has improved** — modern AI coding tools produce professional-looking UIs
+4. **Backend complexity is the bottleneck** — frontend generation is more reliable than backend logic
+
+## See Also
+
+Related terms: [vibe coding](/glossary/vibe-coding), [vibe-coded app](/glossary/vibe-coded-app)`,
+      category: "guide",
+      spaceSlug: "vibe-coded-apps",
+      tags: ["showcase", "examples", "real-world", "saas", "ecommerce"],
+      icon: "Star",
+      relatedSlugs: ["vibe-coding-explained", "vibe-coding-best-practices"],
+    },
+    {
+      slug: "ai-writing-assistants-guide",
+      title: "AI Writing Assistants: From Grammar to Ghost-Writing",
+      summary: "A guide to AI writing assistants — from grammar checkers like Grammarly to full ghost-writing tools, covering how they work, their capabilities, and limitations.",
+      content: `## The Spectrum of AI Writing Assistance
+
+AI writing assistants range from simple grammar checkers to sophisticated ghost-writing tools that produce entire articles. Understanding where each tool falls on this spectrum helps you choose the right one.
+
+## Categories
+
+### Grammar and Style Checkers
+Tools that correct and improve existing text:
+- **Grammarly** — grammar, spelling, tone, and clarity
+- **ProWritingAid** — detailed writing style analysis
+- **LanguageTool** — open-source multilingual checker
+- **Hemingway Editor** — readability and simplicity
+
+### AI Copilots
+Tools that suggest completions and alternatives as you write:
+- **Notion AI** — writing assistance within Notion documents
+- **Google Docs AI** — smart compose and suggestions
+- **Microsoft Copilot** — AI assistance in Word and Outlook
+
+### Full Generation Tools
+Tools that produce complete content from prompts:
+- **Jasper** — marketing-focused content generation
+- **Copy.ai** — sales and marketing copy
+- **Writer** — enterprise content with brand governance
+- **ChatGPT** — general-purpose writing assistant
+
+## Use Cases by Role
+
+### Marketers
+- Blog post drafts and outlines
+- Social media content calendars
+- Email campaign copy
+- Ad creative variations
+
+### Developers
+- Documentation and README files
+- Commit messages and PR descriptions
+- Technical blog posts
+- API documentation
+
+### Business Professionals
+- Meeting summaries and follow-ups
+- Report generation
+- Presentation outlines
+- Email drafting
+
+## See Also
+
+Related terms: [LLM](/glossary/llm), [system prompt](/glossary/system-prompt)`,
+      category: "guide",
+      spaceSlug: "ai-assistants",
+      tags: ["writing", "grammar", "productivity", "copilot"],
+      icon: "PenTool",
+      relatedSlugs: ["ai-assistants-overview", "ai-personal-productivity"],
+    },
+    {
+      slug: "ai-personal-productivity",
+      title: "AI Personal Productivity Tools: Automate Your Workflow",
+      summary: "How AI productivity tools help individuals manage tasks, emails, calendars, and information — from meeting transcription to automated scheduling and smart note-taking.",
+      content: `## The AI Productivity Stack
+
+Modern knowledge workers spend hours on repetitive tasks that AI can automate: sorting emails, scheduling meetings, taking notes, and organizing information. AI productivity tools handle these tasks so you can focus on high-value work.
+
+## Key Categories
+
+### Meeting Intelligence
+AI tools that attend, transcribe, and summarize meetings:
+- **Otter.ai** — real-time transcription with speaker identification
+- **Fireflies.ai** — meeting recording, transcription, and action item extraction
+- **Granola** — AI meeting notepad that enhances your notes
+- **tl;dv** — meeting recorder with AI highlights
+
+### Email Management
+AI tools that help manage email overload:
+- **SaneBox** — AI email filtering and prioritization
+- **Superhuman** — fast email client with AI triage
+- **Shortwave** — AI-powered email with smart bundling
+
+### Note-Taking and Knowledge Management
+AI-enhanced tools for organizing information:
+- **Notion AI** — AI writing and organization within Notion
+- **Mem** — AI-powered note-taking with automatic organization
+- **Reflect** — networked note-taking with AI assistance
+
+### Task and Calendar Management
+AI tools for scheduling and task prioritization:
+- **Reclaim.ai** — AI calendar optimization
+- **Motion** — AI-powered task and calendar management
+- **Clockwise** — intelligent calendar management
+
+## Building Your AI Stack
+
+1. **Start with one tool** — don't overwhelm yourself with multiple new tools
+2. **Choose based on your biggest pain point** — meetings, email, or task management
+3. **Give it two weeks** — AI tools need time to learn your preferences
+4. **Review and adjust** — check if the tool is actually saving you time
+
+## See Also
+
+Related terms: [AI agent](/glossary/ai-agent), [tool use](/glossary/tool-use)`,
+      category: "guide",
+      spaceSlug: "ai-assistants",
+      tags: ["productivity", "meetings", "email", "calendar", "notes"],
+      icon: "Clock",
+      relatedSlugs: ["ai-assistants-overview", "ai-writing-assistants-guide"],
+    },
+    {
+      slug: "kalshi-api-integration-guide",
+      title: "Kalshi API Integration Guide: Building Market Data Pipelines",
+      summary: "A technical guide to integrating with the Kalshi API — authentication, market data retrieval, order management, WebSocket feeds, and building automated data pipelines.",
+      content: `## Kalshi API Overview
+
+Kalshi provides a comprehensive REST API and WebSocket feed for programmatic access to its prediction market platform. This guide covers the essential integration patterns for building bots and data pipelines.
+
+## Authentication
+
+Kalshi uses API key-based authentication:
+1. Generate an API key from your Kalshi account settings
+2. Include the key in request headers
+3. Rate limits apply per API key (check current docs for limits)
+
+## Market Data
+
+### REST Endpoints
+- **List markets** — get all active markets with filtering
+- **Market details** — orderbook, pricing, and settlement info
+- **Historical data** — past prices and volumes
+- **Portfolio** — current positions and balances
+
+### WebSocket Feed
+Real-time data via WebSocket connection:
+- Orderbook updates (Level 2 data)
+- Trade executions
+- Market status changes
+- Position updates
+
+## Building a Data Pipeline
+
+1. **Market Discovery**: Periodically poll the markets endpoint to find new markets
+2. **Price Monitoring**: Subscribe to WebSocket feeds for real-time price updates
+3. **Data Storage**: Store historical prices in a time-series database
+4. **Signal Generation**: Run your models against the collected data
+5. **Execution**: Place orders via the REST API when signals trigger
+
+## Order Management
+
+### Order Types
+- **Limit orders** — specify price and quantity
+- **Market orders** — execute immediately at best available price
+
+### Best Practices
+- Always use limit orders for better price control
+- Implement position tracking to avoid over-exposure
+- Set maximum loss limits per market and overall
+- Log all orders for post-trade analysis
+
+## Common Pitfalls
+
+- **Rate limiting** — respect API rate limits or risk being throttled
+- **Market settlement** — understand settlement rules for each market type
+- **Liquidity** — check orderbook depth before placing large orders
+- **Fee structure** — account for fees in your profitability calculations
+
+## See Also
+
+Related terms: [prediction market](/glossary/prediction-market), [Kelly criterion](/glossary/kelly-criterion)`,
+      category: "tutorial",
+      spaceSlug: "kalshi-bots",
+      tags: ["kalshi", "api", "integration", "data-pipeline", "websocket"],
+      icon: "Code",
+      relatedSlugs: ["building-kalshi-bots", "kalshi-prediction-markets-guide"],
+    },
   ];
 
   const newGlossaryTerms = [
@@ -1876,6 +2169,74 @@ Related terms: [RAG](/glossary/rag), [embeddings](/glossary/embeddings), [vector
   ];
 
   const sidebarUpdates: Record<string, string> = {
+    "ai-agents": `Welcome to **s/ai-agents** — the hub for autonomous AI systems.
+
+**Key topics:**
+- [What Are AI Agents?](/wiki/what-are-ai-agents) — fundamentals of autonomous AI
+- [AI Agent Frameworks](/wiki/ai-agent-frameworks) — LangChain, AutoGen, CrewAI
+- [Multi-Agent Orchestration](/wiki/multi-agent-orchestration) — coordinating teams of agents
+- [RAG Pipeline Architecture](/wiki/rag-pipeline-architecture) — building retrieval systems
+- [Building Your First Agent](/wiki/building-your-first-agent) — step-by-step tutorial
+
+**Popular tags:** react-pattern, tool-use, multi-agent, browser-automation, research`,
+
+    "kalshi-bots": `Welcome to **s/kalshi-bots** — prediction market automation.
+
+**Key topics:**
+- [Kalshi Prediction Markets Guide](/wiki/kalshi-prediction-markets-guide) — how Kalshi works
+- [Building Kalshi Bots](/wiki/building-kalshi-bots) — getting started with automation
+- [Kalshi API Integration Guide](/wiki/kalshi-api-integration-guide) — building data pipelines
+
+**Popular tags:** kalshi, prediction-markets, trading, probability, bankroll
+
+**Getting started?** Read our prediction markets guide, then learn to build your first bot.`,
+
+    "vibe-coded-apps": `Welcome to **s/vibe-coded-apps** — apps built by describing, not coding.
+
+**Key topics:**
+- [Vibe Coding Explained](/wiki/vibe-coding-explained) — what is vibe coding?
+- [Vibe Coding Best Practices](/wiki/vibe-coding-best-practices) — tips for effective AI coding
+- [Vibe-Coded App Showcase](/wiki/vibe-coded-app-showcase) — real apps built with AI
+
+**Popular tags:** cursor, replit-agent, prompt-to-app, no-code, bolt
+
+**Getting started?** Read our explainer, then check out the showcase for inspiration.`,
+
+    "ai-assistants": `Welcome to **s/ai-assistants** — your AI copilot hub.
+
+**Key topics:**
+- [AI Assistants Overview](/wiki/ai-assistants-overview) — landscape of AI assistants
+- [AI Writing Assistants Guide](/wiki/ai-writing-assistants-guide) — grammar to ghost-writing
+- [AI Personal Productivity](/wiki/ai-personal-productivity) — automate your workflow
+
+**Popular tags:** code-completion, meeting-notes, writing-assistants, productivity
+
+**Getting started?** Explore our overview to find the right AI assistant for your workflow.`,
+
+    "llm-retrieval": `Welcome to **s/llm-retrieval** — the hub for LLM grounding infrastructure.
+
+**Key topics:**
+- Embedding models and vector databases
+- Hybrid search combining dense and sparse retrieval
+- Rerankers and cross-encoders
+- RAG pipeline architecture and evaluation
+
+**Popular tags:** embeddings, vector-search, reranking, hybrid-search, attribution
+
+**Strategy:** Build a retrieval layer that LLMs query before answering, grounding responses in real code, docs, and knowledge base content.`,
+
+    "data-pipelines": `Welcome to **s/data-pipelines** — build AI-ready datasets at scale.
+
+**Key topics:**
+- Bulk data ingestion and license filtering
+- Chunking strategies and normalization
+- SPDX compliance and attribution pipelines
+- Batch processing on cheap compute
+
+**Popular tags:** ingestion, chunking, normalization, licensing, batch-processing
+
+**Key insight:** Before there are users, every source must be free or near-free at ingest time, and the heavy lifting must happen in batch on cheap compute.`,
+
     "coding-tools": `Welcome to **s/coding-tools** — AI-powered developer tools and workflows.
 
 **Key topics:**
@@ -1969,8 +2330,9 @@ Related terms: [RAG](/glossary/rag), [embeddings](/glossary/embeddings), [vector
   for (const article of newWikiArticles) {
     try {
       await db.insert(wikiArticlesTable).values(article).onConflictDoNothing();
-    } catch (e: any) {
-      console.log(`  Wiki article '${article.slug}' skipped: ${e.message?.slice(0, 80)}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message.slice(0, 80) : String(e);
+      console.log(`  Wiki article '${article.slug}' skipped: ${msg}`);
     }
   }
   console.log(`  Inserted up to ${newWikiArticles.length} wiki articles`);
@@ -1979,8 +2341,9 @@ Related terms: [RAG](/glossary/rag), [embeddings](/glossary/embeddings), [vector
   for (const term of newGlossaryTerms) {
     try {
       await db.insert(glossaryTermsTable).values(term).onConflictDoNothing();
-    } catch (e: any) {
-      console.log(`  Glossary term '${term.slug}' skipped: ${e.message?.slice(0, 80)}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message.slice(0, 80) : String(e);
+      console.log(`  Glossary term '${term.slug}' skipped: ${msg}`);
     }
   }
   console.log(`  Inserted up to ${newGlossaryTerms.length} glossary terms`);
@@ -1989,8 +2352,9 @@ Related terms: [RAG](/glossary/rag), [embeddings](/glossary/embeddings), [vector
   for (const listing of newListings) {
     try {
       await db.insert(listingsTable).values(listing).onConflictDoNothing();
-    } catch (e: any) {
-      console.log(`  Listing '${listing.slug}' skipped: ${e.message?.slice(0, 80)}`);
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message.slice(0, 80) : String(e);
+      console.log(`  Listing '${listing.slug}' skipped: ${msg}`);
     }
   }
   console.log(`  Inserted up to ${newListings.length} listings`);
@@ -2018,6 +2382,30 @@ Related terms: [RAG](/glossary/rag), [embeddings](/glossary/embeddings), [vector
   console.log(`Wiki articles: ${wikiCount.rows[0].count}`);
   console.log(`Glossary terms: ${glossaryCount.rows[0].count}`);
   console.log(`Active listings: ${listingCount.rows[0].count}`);
+
+  console.log("\n--- Per-Space Validation ---");
+  const spaceCounts = await db.execute(sql`
+    SELECT s.slug,
+      (SELECT COUNT(*) FROM wiki_articles WHERE wiki_articles.space_slug = s.slug) as wiki_count,
+      (SELECT COUNT(*) FROM listings WHERE listings.space_slug = s.slug AND listings.status = 'active') as listing_count,
+      CASE WHEN s.sidebar_content IS NOT NULL AND LENGTH(s.sidebar_content) > 50 THEN true ELSE false END as has_sidebar
+    FROM spaces s
+    ORDER BY s.slug
+  `);
+  let failures = 0;
+  for (const row of spaceCounts.rows) {
+    const wc = Number(row.wiki_count);
+    const lc = Number(row.listing_count);
+    const ok = wc >= 3 ? "OK" : "FAIL";
+    if (ok === "FAIL") failures++;
+    console.log(`  ${row.slug}: wiki=${wc} (${ok}) listings=${lc} sidebar=${row.has_sidebar}`);
+  }
+  if (failures > 0) {
+    console.error(`\nVALIDATION FAILED: ${failures} space(s) have fewer than 3 wiki articles`);
+    process.exitCode = 1;
+  } else {
+    console.log("\nAll spaces have >= 3 wiki articles. Validation passed.");
+  }
 
   await pool.end();
   console.log("\nContent expansion seed complete!");
