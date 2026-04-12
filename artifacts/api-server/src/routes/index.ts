@@ -10,6 +10,7 @@ import wikiRouter from "./wiki";
 import spacesRouter from "./spaces";
 import glossaryRouter from "./glossary";
 import sitemapRouter from "./sitemap";
+import llmRouter from "./llm";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(wikiRouter);
 router.use(spacesRouter);
 router.use(glossaryRouter);
 router.use(sitemapRouter);
+router.use(llmRouter);
 
 export default router;
