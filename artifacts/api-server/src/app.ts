@@ -65,10 +65,6 @@ const writeLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
   message: { error: "Too many write requests, please try again later" },
-  keyGenerator: (req) => {
-    const auth = getAuth(req);
-    return auth?.userId ?? req.ip ?? "unknown";
-  },
 });
 
 const searchLimiter = rateLimit({
@@ -96,12 +92,10 @@ app.use(globalLimiter);
 app.use(userSyncMiddleware);
 
 app.use("/api/listings", (req, _res, next) => {
-  if (req.method === "POST") {
-    authWriteLimiter(req, _res, next);
-    return;
-  }
-  if (req.method === "PATCH" || req.method === "DELETE") {
-    writeLimiter(req, _res, next);
+  if (req.method === "POST" || req.method === "PATCH" || req.method === "DELETE") {
+    writeLimiter(req, _res, () => {
+      authWriteLimiter(req, _res, next);
+    });
     return;
   }
   if (req.query.search) {
@@ -113,7 +107,9 @@ app.use("/api/listings", (req, _res, next) => {
 
 app.use("/api/stars", (req, _res, next) => {
   if (req.method === "POST") {
-    authWriteLimiter(req, _res, next);
+    writeLimiter(req, _res, () => {
+      authWriteLimiter(req, _res, next);
+    });
     return;
   }
   next();
@@ -137,7 +133,9 @@ app.use("/api/glossary", (req, _res, next) => {
 
 app.use("/api/account", (req, _res, next) => {
   if (req.method === "PATCH") {
-    authWriteLimiter(req, _res, next);
+    writeLimiter(req, _res, () => {
+      authWriteLimiter(req, _res, next);
+    });
     return;
   }
   next();
@@ -145,7 +143,9 @@ app.use("/api/account", (req, _res, next) => {
 
 app.use("/api/profiles", (req, _res, next) => {
   if (req.method === "PATCH") {
-    authWriteLimiter(req, _res, next);
+    writeLimiter(req, _res, () => {
+      authWriteLimiter(req, _res, next);
+    });
     return;
   }
   next();
