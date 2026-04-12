@@ -595,6 +595,70 @@ router.get("/llm/schemas", async (_req, res) => {
       "prompt-engineering",
       "website-builders",
     ],
+    structured_data_types: [
+      {
+        "@type": "WebSite",
+        description: "Site-level metadata with SearchAction for sitelinks search box",
+        url: `${BASE_URL}/`,
+      },
+      {
+        "@type": "Organization",
+        description: "Publisher/organization identity",
+        url: `${BASE_URL}/`,
+      },
+      {
+        "@type": "CollectionPage",
+        description: "Section index pages (browse, wiki, glossary, spaces)",
+        urls: [
+          `${BASE_URL}/browse`,
+          `${BASE_URL}/wiki`,
+          `${BASE_URL}/glossary`,
+        ],
+      },
+      {
+        "@type": "ItemList",
+        description: "Browsable listing results with position-indexed items",
+        url: `${BASE_URL}/browse`,
+      },
+      {
+        "@type": "BreadcrumbList",
+        description: "Navigation breadcrumbs on all detail and section pages",
+        urls: [
+          `${BASE_URL}/browse`,
+          `${BASE_URL}/wiki`,
+          `${BASE_URL}/glossary`,
+          `${BASE_URL}/listing/{id}`,
+          `${BASE_URL}/wiki/{slug}`,
+          `${BASE_URL}/glossary/{slug}`,
+          `${BASE_URL}/s/{slug}`,
+        ],
+      },
+      {
+        "@type": "SoftwareApplication",
+        description: "Individual marketplace listing detail (tools, agents, bots)",
+        url: `${BASE_URL}/listing/{id}`,
+      },
+      {
+        "@type": "Article",
+        description: "Individual wiki article with full content",
+        url: `${BASE_URL}/wiki/{slug}`,
+      },
+      {
+        "@type": "DefinedTermSet",
+        description: "Complete glossary term set on the glossary index page",
+        url: `${BASE_URL}/glossary`,
+      },
+      {
+        "@type": "DefinedTerm",
+        description: "Individual glossary term definition",
+        url: `${BASE_URL}/glossary/{slug}`,
+      },
+      {
+        "@type": "FAQPage",
+        description: "Auto-detected from wiki articles with question headings (headings ending with ?)",
+        url: `${BASE_URL}/wiki/{slug}`,
+      },
+    ],
   });
 });
 

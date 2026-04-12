@@ -60,7 +60,7 @@ export default function GlossaryPage() {
       name: "AI Glossary",
       description: "The definitive dictionary of AI terminology.",
       url: "https://aimappstore.com/glossary",
-      hasDefinedTerm: terms.slice(0, 50).map((t) => ({
+      hasDefinedTerm: terms.map((t) => ({
         "@type": "DefinedTerm",
         name: t.term,
         description: t.definition,

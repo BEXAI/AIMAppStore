@@ -121,15 +121,34 @@ export default function Browse() {
     { name: "Browse", url: "/browse" },
   ]), []);
 
-  const collectionLd = useMemo(() => ({
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": "https://aimappstore.com/browse",
-    name: "Browse AI Tools",
-    description: "Browse all AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants on AIMAPPSTORE.",
-    url: "https://aimappstore.com/browse",
-    isPartOf: { "@id": "https://aimappstore.com/#website" },
-  }), []);
+  const browseLd = useMemo(() => {
+    const items: Record<string, unknown>[] = [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": "https://aimappstore.com/browse",
+        name: "Browse AI Tools",
+        description: "Browse all AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants on AIMAPPSTORE.",
+        url: "https://aimappstore.com/browse",
+        isPartOf: { "@id": "https://aimappstore.com/#website" },
+      },
+    ];
+    if (listingsResponse?.listings && listingsResponse.listings.length > 0) {
+      items.push({
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: "AI Tools",
+        numberOfItems: listingsResponse.total ?? listingsResponse.listings.length,
+        itemListElement: listingsResponse.listings.map((l, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: l.title,
+          url: `https://aimappstore.com/listing/${l.id}`,
+        })),
+      });
+    }
+    return items;
+  }, [listingsResponse]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -137,7 +156,7 @@ export default function Browse() {
         title="Browse AI Tools"
         description="Browse all AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants on AIMAPPSTORE."
         path="/browse"
-        jsonLd={[breadcrumbs, collectionLd]}
+        jsonLd={[breadcrumbs, ...browseLd]}
       />
       <Navbar />
 
