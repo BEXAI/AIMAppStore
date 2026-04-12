@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { glossaryTermsTable, entityLinksTable } from "@workspace/db";
-import { eq, ilike, or, and, sql } from "drizzle-orm";
+import { eq, ilike, or, and, sql, desc } from "drizzle-orm";
 import { apiCache } from "../utils/cache";
 
 const router: IRouter = Router();
@@ -11,6 +11,7 @@ router.get("/glossary", async (req, res) => {
     const { search, space } = req.query;
 
     const conditions: ReturnType<typeof eq>[] = [];
+    let searchRank: ReturnType<typeof sql> | null = null;
 
     if (search && typeof search === "string") {
       if (search.length <= 2) {
@@ -21,12 +22,10 @@ router.get("/glossary", async (req, res) => {
           )!
         );
       } else {
-        conditions.push(
-          sql`(
-            to_tsvector('english', coalesce(${glossaryTermsTable.term}, '') || ' ' || coalesce(${glossaryTermsTable.definition}, ''))
-            @@ plainto_tsquery('english', ${search})
-          )`
-        );
+        const tsv = sql`(setweight(to_tsvector('english', coalesce(${glossaryTermsTable.term}, '')), 'A') || setweight(to_tsvector('english', coalesce(${glossaryTermsTable.definition}, '')), 'B'))`;
+        const tsq = sql`plainto_tsquery('english', ${search})`;
+        conditions.push(sql`${tsv} @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(${tsv}, ${tsq})`;
       }
     }
 
@@ -42,14 +41,15 @@ router.get("/glossary", async (req, res) => {
       }
     }
 
+    const orderExpr = searchRank ? desc(searchRank) : glossaryTermsTable.term;
     let terms;
     if (conditions.length === 0) {
       terms = await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
       apiCache.set("glossary:all", terms, 600);
     } else if (conditions.length === 1) {
-      terms = await db.select().from(glossaryTermsTable).where(conditions[0]).orderBy(glossaryTermsTable.term);
+      terms = await db.select().from(glossaryTermsTable).where(conditions[0]).orderBy(orderExpr);
     } else {
-      terms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(glossaryTermsTable.term);
+      terms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(orderExpr);
     }
 
     if (conditions.length === 0) {

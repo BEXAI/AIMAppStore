@@ -57,6 +57,7 @@ router.get("/listings", async (req, res) => {
 
     const conditions = [eq(listingsTable.status, "active")];
 
+    let searchRank: ReturnType<typeof sql> | null = null;
     if (search) {
       if (search.length <= 2) {
         conditions.push(
@@ -67,12 +68,10 @@ router.get("/listings", async (req, res) => {
           )!
         );
       } else {
-        conditions.push(
-          sql`(
-            to_tsvector('english', coalesce(${listingsTable.title}, '') || ' ' || coalesce(${listingsTable.description}, ''))
-            @@ plainto_tsquery('english', ${search})
-          )`
-        );
+        const tsv = sql`(setweight(to_tsvector('english', coalesce(${listingsTable.title}, '')), 'A') || setweight(to_tsvector('english', coalesce(${listingsTable.description}, '')), 'B'))`;
+        const tsq = sql`plainto_tsquery('english', ${search})`;
+        conditions.push(sql`${tsv} @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(${tsv}, ${tsq})`;
       }
     }
 
@@ -100,6 +99,9 @@ router.get("/listings", async (req, res) => {
     }
 
     const orderBy = (() => {
+      if (searchRank && sort === "newest") {
+        return desc(searchRank);
+      }
       switch (sort) {
         case "oldest":
           return asc(listingsTable.createdAt);

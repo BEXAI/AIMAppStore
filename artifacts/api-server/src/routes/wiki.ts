@@ -11,6 +11,7 @@ router.get("/wiki", async (req, res) => {
     const { search, category, tag, space } = req.query;
 
     const conditions: ReturnType<typeof eq>[] = [];
+    let searchRank: ReturnType<typeof sql> | null = null;
 
     if (search && typeof search === "string") {
       if (search.length <= 2) {
@@ -22,12 +23,10 @@ router.get("/wiki", async (req, res) => {
           )!
         );
       } else {
-        conditions.push(
-          sql`(
-            to_tsvector('english', coalesce(${wikiArticlesTable.title}, '') || ' ' || coalesce(${wikiArticlesTable.summary}, '') || ' ' || coalesce(${wikiArticlesTable.content}, ''))
-            @@ plainto_tsquery('english', ${search})
-          )`
-        );
+        const tsv = sql`(setweight(to_tsvector('english', coalesce(${wikiArticlesTable.title}, '')), 'A') || setweight(to_tsvector('english', coalesce(${wikiArticlesTable.summary}, '')), 'B') || setweight(to_tsvector('english', coalesce(${wikiArticlesTable.content}, '')), 'C'))`;
+        const tsq = sql`plainto_tsquery('english', ${search})`;
+        conditions.push(sql`${tsv} @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(${tsv}, ${tsq})`;
       }
     }
 
@@ -37,8 +36,9 @@ router.get("/wiki", async (req, res) => {
       conditions.push(eq(wikiArticlesTable.category, category));
     }
 
+    const orderExpr = searchRank ? desc(searchRank) : desc(wikiArticlesTable.viewCount);
     const articles = conditions.length > 0
-      ? await db.select().from(wikiArticlesTable).where(and(...conditions)).orderBy(desc(wikiArticlesTable.viewCount))
+      ? await db.select().from(wikiArticlesTable).where(and(...conditions)).orderBy(orderExpr)
       : await db.select().from(wikiArticlesTable).orderBy(desc(wikiArticlesTable.viewCount));
 
     let result = articles.map((a) => ({
