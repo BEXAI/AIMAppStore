@@ -147,7 +147,7 @@ router.get("/listings", async (req, res) => {
       : [];
     const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
-    const result = listings.map((l) => ({
+    const result = listings.map(({ searchTsv: _, ...l }) => ({
       ...l,
       price: l.price ? parseFloat(l.price) : null,
       category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
@@ -208,7 +208,7 @@ router.get("/listings/featured", async (req, res) => {
       : [];
     const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
-    const featuredResult = listings.map((l) => ({
+    const featuredResult = listings.map(({ searchTsv: _, ...l }) => ({
       ...l,
       price: l.price ? parseFloat(l.price) : null,
       category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
@@ -253,7 +253,7 @@ router.get("/listings/trending", async (req, res) => {
       : [];
     const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
-    const trendingResult = listings.map((l) => ({
+    const trendingResult = listings.map(({ searchTsv: _, ...l }) => ({
       ...l,
       price: l.price ? parseFloat(l.price) : null,
       category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
@@ -343,10 +343,11 @@ router.get("/listings/:id", async (req, res) => {
       ...(listing.repoUrl ? { codeRepository: listing.repoUrl } : {}),
     };
 
+    const { searchTsv: _tsv2, ...cleanListing } = listing;
     return void res.json({
-      ...listing,
-      price: listing.price ? parseFloat(listing.price) : null,
-      category: category?.name ?? listing.categorySlug,
+      ...cleanListing,
+      price: cleanListing.price ? parseFloat(cleanListing.price) : null,
+      category: category?.name ?? cleanListing.categorySlug,
       space,
       crossReferences,
       jsonLd,
@@ -432,10 +433,11 @@ router.post("/listings", async (req, res) => {
     apiCache.invalidate("stats:platform");
     apiCache.invalidate("categories");
 
+    const { searchTsv: _tsv3, ...cleanCreated } = listing;
     return void res.status(201).json({
-      ...listing,
-      price: listing.price ? parseFloat(listing.price) : null,
-      category: cat?.name ?? listing.categorySlug,
+      ...cleanCreated,
+      price: cleanCreated.price ? parseFloat(cleanCreated.price) : null,
+      category: cat?.name ?? cleanCreated.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error creating listing");
@@ -513,10 +515,11 @@ router.patch("/listings/:id", async (req, res) => {
     apiCache.invalidate("stats:platform");
     apiCache.invalidate("categories");
 
+    const { searchTsv: _tsv, ...cleanUpdated } = updated;
     return void res.json({
-      ...updated,
-      price: updated.price ? parseFloat(updated.price) : null,
-      category: category?.name ?? updated.categorySlug,
+      ...cleanUpdated,
+      price: cleanUpdated.price ? parseFloat(cleanUpdated.price) : null,
+      category: category?.name ?? cleanUpdated.categorySlug,
     });
   } catch (err) {
     req.log.error({ err }, "Error updating listing");

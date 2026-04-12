@@ -42,17 +42,18 @@ router.get("/glossary", async (req, res) => {
     }
 
     const orderExpr = searchRank ? desc(searchRank) : glossaryTermsTable.term;
-    let terms;
+    let rawTerms;
     if (conditions.length === 0) {
-      terms = await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
-      apiCache.set("glossary:all", terms, 600);
+      rawTerms = await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
     } else if (conditions.length === 1) {
-      terms = await db.select().from(glossaryTermsTable).where(conditions[0]).orderBy(orderExpr);
+      rawTerms = await db.select().from(glossaryTermsTable).where(conditions[0]).orderBy(orderExpr);
     } else {
-      terms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(orderExpr);
+      rawTerms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(orderExpr);
     }
 
+    const terms = rawTerms.map(({ searchTsv: _s, ...t }) => t);
     if (conditions.length === 0) {
+      apiCache.set("glossary:all", terms, 600);
       res.set("Cache-Control", "public, max-age=600");
     }
     return void res.json(terms);
@@ -93,7 +94,8 @@ router.get("/glossary/:slug", async (req, res) => {
       relationship: l.relationship,
     }));
 
-    return void res.json({ ...term, relatedEntities });
+    const { searchTsv: _tsv, ...cleanTerm } = term;
+    return void res.json({ ...cleanTerm, relatedEntities });
   } catch (err) {
     req.log.error({ err }, "Error fetching glossary term");
     return void res.status(500).json({ error: "Internal server error" });
