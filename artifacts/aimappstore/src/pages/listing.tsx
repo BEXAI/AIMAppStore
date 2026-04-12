@@ -2,8 +2,12 @@ import {
   useGetListing, 
   useGetListingStarStatus, 
   useToggleListingStar,
+  useGetWikiArticles,
+  useGetGlossary,
   getGetListingQueryKey,
-  getGetListingStarStatusQueryKey
+  getGetListingStarStatusQueryKey,
+  getGetWikiArticlesQueryKey,
+  getGetGlossaryQueryKey
 } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -33,6 +37,26 @@ export default function Listing() {
 
   const toggleStar = useToggleListingStar();
 
+  const spaceSlug = listing?.space?.slug ?? "";
+  const wikiParams = { space: spaceSlug };
+  const { data: spaceArticles } = useGetWikiArticles(
+    wikiParams,
+    { query: { enabled: !!spaceSlug, queryKey: getGetWikiArticlesQueryKey(wikiParams) } }
+  );
+
+  const glossaryParams = { space: spaceSlug };
+  const { data: spaceGlossary } = useGetGlossary(
+    glossaryParams,
+    { query: { enabled: !!spaceSlug, queryKey: getGetGlossaryQueryKey(glossaryParams) } }
+  );
+
+  const learnMoreArticles = useMemo(() => {
+    return (spaceArticles ?? []).slice(0, 4);
+  }, [spaceArticles]);
+
+  const learnMoreTerms = useMemo(() => {
+    return (spaceGlossary ?? []).slice(0, 6);
+  }, [spaceGlossary]);
 
   const breadcrumbs = useMemo(() => {
     if (!listing) return null;
@@ -41,6 +65,27 @@ export default function Listing() {
     items.push({ name: listing.title, url: `/listing/${listing.id}` });
     return buildBreadcrumbs(items);
   }, [listing]);
+
+  const crossRefs = useMemo(() => listing?.crossReferences ?? [], [listing]);
+
+  const meta = useMemo(() => {
+    const rawMeta = listing?.metadata as Record<string, unknown> | null;
+    return rawMeta
+      ? Object.fromEntries(
+          Object.entries(rawMeta)
+            .filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean")
+            .map(([k, v]) => [k, String(v)])
+        )
+      : null;
+  }, [listing]);
+
+  const seoJsonLd = useMemo(() => {
+    if (!listing) return undefined;
+    const items: Record<string, unknown>[] = [];
+    if (listing.jsonLd) items.push(listing.jsonLd as Record<string, unknown>);
+    if (breadcrumbs) items.push(breadcrumbs);
+    return items.length > 0 ? items : undefined;
+  }, [listing, breadcrumbs]);
 
   const handleStar = () => {
     if (!id) return;
@@ -92,25 +137,6 @@ export default function Listing() {
       </div>
     );
   }
-
-  const crossRefs = listing.crossReferences ?? [];
-
-  const rawMeta = listing.metadata as Record<string, unknown> | null;
-  const meta = rawMeta
-    ? Object.fromEntries(
-        Object.entries(rawMeta)
-          .filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean")
-          .map(([k, v]) => [k, String(v)])
-      )
-    : null;
-
-  const seoJsonLd = useMemo(() => {
-    if (!listing) return undefined;
-    const items: Record<string, unknown>[] = [];
-    if (listing.jsonLd) items.push(listing.jsonLd as Record<string, unknown>);
-    if (breadcrumbs) items.push(breadcrumbs);
-    return items.length > 0 ? items : undefined;
-  }, [listing, breadcrumbs]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -362,6 +388,54 @@ export default function Listing() {
             </a>
           </div>
         </div>
+
+        {(learnMoreArticles.length > 0 || learnMoreTerms.length > 0) && listing.space && (
+          <div className="mt-12 pt-8 border-t-4 border-black">
+            <h2 className="text-3xl font-display font-black uppercase mb-8 flex items-center gap-3">
+              <BookOpen className="w-8 h-8" /> Learn More about {listing.space.name}
+            </h2>
+
+            {learnMoreArticles.length > 0 && (
+              <div className="mb-8">
+                <h3 className="font-display font-bold text-xl mb-4 flex items-center gap-2">
+                  <BookOpen className="w-5 h-5 text-primary" /> Wiki Articles
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {learnMoreArticles.map((article) => (
+                    <Link key={article.id} href={`/wiki/${article.slug}`}>
+                      <div className="group border-2 border-black p-5 bg-card hover-elevate transition-all cursor-pointer shadow-sm">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Badge variant="outline" className="rounded-none border-black font-mono text-xs">{article.category}</Badge>
+                          <span className="font-mono text-xs text-muted-foreground">{article.viewCount} views</span>
+                        </div>
+                        <h4 className="text-lg font-display font-bold mb-1 group-hover:text-primary transition-colors">{article.title}</h4>
+                        <p className="font-sans text-muted-foreground text-sm line-clamp-2">{article.summary}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {learnMoreTerms.length > 0 && (
+              <div>
+                <h3 className="font-display font-bold text-xl mb-4 flex items-center gap-2">
+                  <BookA className="w-5 h-5 text-primary" /> Glossary Terms
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {learnMoreTerms.map((term) => (
+                    <Link key={term.id} href={`/glossary/${term.slug}`}>
+                      <div className="group border-2 border-black p-3 bg-card hover-elevate transition-all cursor-pointer">
+                        <h4 className="font-display font-bold text-sm group-hover:text-primary transition-colors">{term.term}</h4>
+                        <p className="font-sans text-muted-foreground text-xs line-clamp-2">{term.definition}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </main>
 
       <Footer />

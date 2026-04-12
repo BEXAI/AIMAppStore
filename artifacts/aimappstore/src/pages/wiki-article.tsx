@@ -1,4 +1,4 @@
-import { useGetWikiArticle, getGetWikiArticleQueryKey } from "@workspace/api-client-react";
+import { useGetWikiArticle, useGetGlossary, getGetWikiArticleQueryKey, getGetGlossaryQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Badge } from "@/components/ui/badge";
@@ -7,8 +7,9 @@ import { useRoute, Link } from "wouter";
 import { AlertCircle, Calendar, Eye, Hash, ArrowLeft, Database, BookOpen, BookA, Link2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { useMemo } from "react";
+import { useMemo, useCallback, type ReactNode } from "react";
 import { SeoHead, buildBreadcrumbs, detectFaqFromContent } from "@/components/seo-head";
+import type { GlossaryTerm } from "@workspace/api-client-react";
 
 export default function WikiArticle() {
   const [, params] = useRoute("/wiki/:slug");
@@ -17,6 +18,124 @@ export default function WikiArticle() {
   const { data: article, isLoading, error } = useGetWikiArticle(slug, {
     query: { enabled: !!slug, queryKey: getGetWikiArticleQueryKey(slug) }
   });
+
+  const spaceSlug = article?.spaceSlug ?? "";
+  const glossaryParams = { space: spaceSlug };
+  const { data: glossaryTerms } = useGetGlossary(
+    glossaryParams,
+    { query: { enabled: !!spaceSlug, queryKey: getGetGlossaryQueryKey(glossaryParams) } }
+  );
+
+  const glossaryMap = useMemo(() => {
+    if (!glossaryTerms || glossaryTerms.length === 0) return new Map<string, GlossaryTerm>();
+    const map = new Map<string, GlossaryTerm>();
+    for (const t of glossaryTerms) {
+      map.set(t.term.toLowerCase(), t);
+    }
+    return map;
+  }, [glossaryTerms]);
+
+  const glossaryRegex = useMemo(() => {
+    if (glossaryMap.size === 0) return null;
+    const terms = Array.from(glossaryMap.keys())
+      .sort((a, b) => b.length - a.length)
+      .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return new RegExp(`\\b(${terms.join('|')})\\b`, 'gi');
+  }, [glossaryMap]);
+
+  const renderTextWithTooltips = useCallback((text: string): ReactNode[] => {
+    if (!glossaryRegex || glossaryMap.size === 0) return [text];
+    const parts: ReactNode[] = [];
+    let lastIndex = 0;
+    const matched = new Set<string>();
+    let match: RegExpExecArray | null;
+    glossaryRegex.lastIndex = 0;
+    while ((match = glossaryRegex.exec(text)) !== null) {
+      const termKey = match[1].toLowerCase();
+      if (matched.has(termKey)) continue;
+      matched.add(termKey);
+      const term = glossaryMap.get(termKey);
+      if (!term) continue;
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+      parts.push(
+        <Tooltip key={`tooltip-${term.slug}-${match.index}`}>
+          <TooltipTrigger asChild>
+            <Link href={`/glossary/${term.slug}`}>
+              <span className="border-b-2 border-dotted border-primary/40 cursor-help hover:border-primary hover:text-primary transition-colors">
+                {match[1]}
+              </span>
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent className="max-w-xs font-sans text-sm p-3">
+            <p className="font-bold mb-1">{term.term}</p>
+            <p className="text-muted-foreground text-xs">{term.definition}</p>
+          </TooltipContent>
+        </Tooltip>
+      );
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+    return parts.length > 0 ? parts : [text];
+  }, [glossaryRegex, glossaryMap]);
+
+  const relatedArticleSlugs = useMemo(() => {
+    return new Set((article?.relatedArticles ?? []).map(a => a.slug));
+  }, [article]);
+
+  const crossRefs = useMemo(() => {
+    return (article?.crossReferences ?? []).filter(
+      r => !(r.type === "wiki" && relatedArticleSlugs.has(r.slug))
+    );
+  }, [article, relatedArticleSlugs]);
+
+  const breadcrumbsLd = useMemo(() => {
+    if (!article) return null;
+    return buildBreadcrumbs([
+      { name: "Home", url: "/" },
+      { name: "Wiki", url: "/wiki" },
+      { name: article.title, url: `/wiki/${article.slug}` },
+    ]);
+  }, [article]);
+
+  const seoJsonLd = useMemo(() => {
+    if (!article || !breadcrumbsLd) return [];
+    const items: Record<string, unknown>[] = [];
+    if (article.jsonLd) items.push(article.jsonLd as Record<string, unknown>);
+    items.push(breadcrumbsLd);
+    const faqs = detectFaqFromContent(article.content);
+    if (faqs) {
+      items.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      });
+    }
+    return items;
+  }, [article, breadcrumbsLd]);
+
+  const processChildren = useCallback((children: ReactNode): ReactNode => {
+    if (!glossaryRegex) return children;
+    if (typeof children === "string") {
+      return <>{renderTextWithTooltips(children)}</>;
+    }
+    if (Array.isArray(children)) {
+      return children.map((child, i) => {
+        if (typeof child === "string") {
+          return <span key={i}>{renderTextWithTooltips(child)}</span>;
+        }
+        return child;
+      });
+    }
+    return children;
+  }, [glossaryRegex, renderTextWithTooltips]);
 
   if (isLoading) {
     return (
@@ -61,36 +180,6 @@ export default function WikiArticle() {
       </div>
     );
   }
-
-  const relatedArticleSlugs = new Set((article.relatedArticles ?? []).map(a => a.slug));
-  const crossRefs = (article.crossReferences ?? []).filter(
-    r => !(r.type === "wiki" && relatedArticleSlugs.has(r.slug))
-  );
-
-  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
-    { name: "Home", url: "/" },
-    { name: "Wiki", url: "/wiki" },
-    { name: article.title, url: `/wiki/${article.slug}` },
-  ]), [article.title, article.slug]);
-
-  const seoJsonLd = useMemo(() => {
-    const items: Record<string, unknown>[] = [];
-    if (article.jsonLd) items.push(article.jsonLd as Record<string, unknown>);
-    items.push(breadcrumbsLd);
-    const faqs = detectFaqFromContent(article.content);
-    if (faqs) {
-      items.push({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.question,
-          acceptedAnswer: { "@type": "Answer", text: f.answer },
-        })),
-      });
-    }
-    return items;
-  }, [article.jsonLd, article.content, breadcrumbsLd]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -156,7 +245,18 @@ export default function WikiArticle() {
               prose-pre:bg-card prose-pre:border-4 prose-pre:border-black prose-pre:rounded-none prose-pre:text-foreground
               prose-blockquote:border-l-4 prose-blockquote:border-primary prose-blockquote:bg-muted prose-blockquote:py-1 prose-blockquote:pr-4 prose-blockquote:not-italic
               prose-img:border-4 prose-img:border-black prose-img:rounded-none">
-              <ReactMarkdown>{article.content}</ReactMarkdown>
+              <ReactMarkdown
+                components={{
+                  p: ({ children }) => {
+                    const processed = processChildren(children);
+                    return <p>{processed}</p>;
+                  },
+                  li: ({ children }) => {
+                    const processed = processChildren(children);
+                    return <li>{processed}</li>;
+                  },
+                }}
+              >{article.content}</ReactMarkdown>
             </article>
 
             <div className="mt-12 pt-8 border-t-4 border-black">

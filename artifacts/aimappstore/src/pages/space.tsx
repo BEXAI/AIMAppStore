@@ -1,11 +1,11 @@
-import { useGetSpace, useGetListings, useGetWikiArticles, getGetSpaceQueryKey, getGetListingsQueryKey, getGetWikiArticlesQueryKey } from "@workspace/api-client-react";
+import { useGetSpace, useGetListings, useGetWikiArticles, useGetGlossary, getGetSpaceQueryKey, getGetListingsQueryKey, getGetWikiArticlesQueryKey, getGetGlossaryQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
 import { ListingCard } from "@/components/listing-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useRoute, Link } from "wouter";
-import { AlertCircle, ArrowLeft, Users, Package, BookOpen, Hash } from "lucide-react";
+import { AlertCircle, ArrowLeft, Users, Package, BookOpen, BookA, Hash } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useMemo } from "react";
 import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
@@ -28,6 +28,12 @@ export default function SpacePage() {
   const { data: articles } = useGetWikiArticles(
     wikiParams,
     { query: { enabled: !!slug, queryKey: getGetWikiArticlesQueryKey(wikiParams) } }
+  );
+
+  const glossaryParams = { space: slug };
+  const { data: glossaryTerms } = useGetGlossary(
+    glossaryParams,
+    { query: { enabled: !!slug, queryKey: getGetGlossaryQueryKey(glossaryParams) } }
   );
 
   const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
@@ -175,7 +181,31 @@ export default function SpacePage() {
               </section>
             )}
 
-            {(!listingsData?.listings || listingsData.listings.length === 0) && (!articles || articles.length === 0) && (
+            {glossaryTerms && glossaryTerms.length > 0 && (
+              <section className="mb-16">
+                <div className="flex items-center justify-between mb-6 border-b-4 border-black pb-3">
+                  <h2 className="text-3xl font-display font-black uppercase">Glossary Terms</h2>
+                  <Link href={`/glossary?space=${space.slug}`} className="font-mono font-bold text-sm hover:text-primary transition-colors">
+                    View all →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {glossaryTerms.map((term) => (
+                    <Link key={term.id} href={`/glossary/${term.slug}`}>
+                      <div className="group border-2 border-black p-4 bg-card hover-elevate transition-all cursor-pointer shadow-sm">
+                        <div className="flex items-center gap-2 mb-1">
+                          <BookA className="w-4 h-4 text-primary shrink-0" />
+                          <h3 className="font-display font-bold group-hover:text-primary transition-colors">{term.term}</h3>
+                        </div>
+                        <p className="font-sans text-muted-foreground text-sm line-clamp-2">{term.definition}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {(!listingsData?.listings || listingsData.listings.length === 0) && (!articles || articles.length === 0) && (!glossaryTerms || glossaryTerms.length === 0) && (
               <div className="py-24 text-center border-4 border-dashed border-black/20 bg-muted">
                 <Hash className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
                 <h3 className="text-2xl font-display font-bold mb-2">This space is empty</h3>

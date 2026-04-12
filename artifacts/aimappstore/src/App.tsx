@@ -22,6 +22,7 @@ const GlossaryTermPage = lazy(() => import("@/pages/glossary-term"));
 const Sources = lazy(() => import("@/pages/sources"));
 const Legal = lazy(() => import("@/pages/legal"));
 const Roadmap = lazy(() => import("@/pages/roadmap"));
+const KnowledgeHub = lazy(() => import("@/pages/knowledge"));
 
 const queryClient = new QueryClient();
 
@@ -103,6 +104,7 @@ function ClerkProviderWithRoutes() {
             <Route path="/glossary/:slug" component={GlossaryTermPage} />
             <Route path="/sources" component={Sources} />
             <Route path="/legal" component={Legal} />
+            <Route path="/knowledge" component={KnowledgeHub} />
             <Route path="/roadmap" component={Roadmap} />
             <Route path="/sign-in/*?" component={SignInPage} />
             <Route path="/sign-up/*?" component={SignUpPage} />
