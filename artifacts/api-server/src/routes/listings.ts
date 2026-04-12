@@ -340,11 +340,18 @@ router.post("/listings", async (req, res) => {
     const resolvedSpaceSlug = spaceSlug ?? categorySlug;
 
     const [seller] = await db
-      .select({ displayName: sellersTable.displayName })
+      .select({ displayName: sellersTable.displayName, userId: sellersTable.userId })
       .from(sellersTable)
       .where(eq(sellersTable.clerkUserId, userId))
       .limit(1);
     const sellerName = seller?.displayName ?? "Unknown";
+
+    if (seller && !seller.userId && req.dbUserId) {
+      await db
+        .update(sellersTable)
+        .set({ userId: req.dbUserId })
+        .where(eq(sellersTable.clerkUserId, userId));
+    }
 
     const baseSlug = slugify(title, { lower: true, strict: true });
     const tagsArr = tags ?? [];
