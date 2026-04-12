@@ -68,10 +68,9 @@ router.get("/listings", async (req, res) => {
           )!
         );
       } else {
-        const tsv = sql`(setweight(to_tsvector('english', coalesce(${listingsTable.title}, '')), 'A') || setweight(to_tsvector('english', coalesce(${listingsTable.description}, '')), 'B'))`;
-        const tsq = sql`plainto_tsquery('english', ${search})`;
-        conditions.push(sql`${tsv} @@ ${tsq}`);
-        searchRank = sql<number>`ts_rank(${tsv}, ${tsq})`;
+        const tsq = sql`(plainto_tsquery('english', immutable_unaccent(${search})) || to_tsquery('simple', immutable_unaccent(${search}) || ':*'))`;
+        conditions.push(sql`${listingsTable.searchTsv} @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(${listingsTable.searchTsv}, ${tsq})`;
       }
     }
 
@@ -99,7 +98,7 @@ router.get("/listings", async (req, res) => {
     }
 
     const orderBy = (() => {
-      if (searchRank && sort === "newest") {
+      if (searchRank) {
         return desc(searchRank);
       }
       switch (sort) {

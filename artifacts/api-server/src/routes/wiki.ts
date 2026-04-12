@@ -23,10 +23,9 @@ router.get("/wiki", async (req, res) => {
           )!
         );
       } else {
-        const tsv = sql`(setweight(to_tsvector('english', coalesce(${wikiArticlesTable.title}, '')), 'A') || setweight(to_tsvector('english', coalesce(${wikiArticlesTable.summary}, '')), 'B') || setweight(to_tsvector('english', coalesce(${wikiArticlesTable.content}, '')), 'C'))`;
-        const tsq = sql`plainto_tsquery('english', ${search})`;
-        conditions.push(sql`${tsv} @@ ${tsq}`);
-        searchRank = sql<number>`ts_rank(${tsv}, ${tsq})`;
+        const tsq = sql`(plainto_tsquery('english', immutable_unaccent(${search})) || to_tsquery('simple', immutable_unaccent(${search}) || ':*'))`;
+        conditions.push(sql`${wikiArticlesTable.searchTsv} @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(${wikiArticlesTable.searchTsv}, ${tsq})`;
       }
     }
 
