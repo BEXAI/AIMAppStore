@@ -167,33 +167,80 @@ router.get("/wiki/:slug", async (req, res) => {
       return void res.status(400).json({ error: "Reserved slug" });
     }
 
-    const [article] = await db
-      .select()
+    const [row] = await db
+      .select({
+        id: wikiArticlesTable.id,
+        slug: wikiArticlesTable.slug,
+        title: wikiArticlesTable.title,
+        summary: wikiArticlesTable.summary,
+        content: wikiArticlesTable.content,
+        category: wikiArticlesTable.category,
+        spaceSlug: wikiArticlesTable.spaceSlug,
+        tags: wikiArticlesTable.tags,
+        icon: wikiArticlesTable.icon,
+        relatedSlugs: wikiArticlesTable.relatedSlugs,
+        relatedCategorySlug: wikiArticlesTable.relatedCategorySlug,
+        viewCount: wikiArticlesTable.viewCount,
+        createdAt: wikiArticlesTable.createdAt,
+        updatedAt: wikiArticlesTable.updatedAt,
+        spaceName: spacesTable.name,
+      })
       .from(wikiArticlesTable)
+      .leftJoin(spacesTable, eq(wikiArticlesTable.spaceSlug, spacesTable.slug))
       .where(eq(wikiArticlesTable.slug, slug))
       .limit(1);
 
-    if (!article) {
+    if (!row) {
       return res.status(404).json({ error: "Article not found" });
     }
 
-    await db
-      .update(wikiArticlesTable)
-      .set({ viewCount: sql`${wikiArticlesTable.viewCount} + 1` })
-      .where(eq(wikiArticlesTable.id, article.id));
+    const article = row;
+    const space = article.spaceSlug && article.spaceName
+      ? { slug: article.spaceSlug, name: article.spaceName }
+      : null;
 
-    const relatedArticles = article.relatedSlugs.length > 0
-      ? await db
-          .select({ slug: wikiArticlesTable.slug, title: wikiArticlesTable.title })
-          .from(wikiArticlesTable)
-          .where(inArray(wikiArticlesTable.slug, article.relatedSlugs))
-      : [];
+    const [, relatedArticles, entityLinks] = await Promise.all([
+      db
+        .update(wikiArticlesTable)
+        .set({ viewCount: sql`${wikiArticlesTable.viewCount} + 1` })
+        .where(eq(wikiArticlesTable.id, article.id)),
+      article.relatedSlugs.length > 0
+        ? db
+            .select({ slug: wikiArticlesTable.slug, title: wikiArticlesTable.title })
+            .from(wikiArticlesTable)
+            .where(inArray(wikiArticlesTable.slug, article.relatedSlugs))
+        : Promise.resolve([]),
+      db
+        .select()
+        .from(entityLinksTable)
+        .where(
+          or(
+            and(eq(entityLinksTable.sourceType, "wiki"), eq(entityLinksTable.sourceSlug, slug)),
+            and(eq(entityLinksTable.targetType, "wiki"), eq(entityLinksTable.targetSlug, slug))
+          )
+        ),
+    ]);
 
     let relatedListings: Array<Record<string, unknown>> = [];
     if (article.relatedCategorySlug) {
-      const rawListings = await db
-        .select()
+      let rawListings = await db
+        .select({
+          id: listingsTable.id,
+          title: listingsTable.title,
+          slug: listingsTable.slug,
+          description: listingsTable.description,
+          categorySlug: listingsTable.categorySlug,
+          spaceSlug: listingsTable.spaceSlug,
+          price: listingsTable.price,
+          isFree: listingsTable.isFree,
+          imageUrl: listingsTable.imageUrl,
+          starCount: listingsTable.starCount,
+          tags: listingsTable.tags,
+          sellerName: listingsTable.sellerName,
+          categoryName: categoriesTable.name,
+        })
         .from(listingsTable)
+        .leftJoin(categoriesTable, eq(listingsTable.categorySlug, categoriesTable.slug))
         .where(
           and(
             eq(listingsTable.spaceSlug, article.relatedCategorySlug),
@@ -204,9 +251,24 @@ router.get("/wiki/:slug", async (req, res) => {
         .limit(5);
 
       if (rawListings.length === 0) {
-        const fallbackListings = await db
-          .select()
+        rawListings = await db
+          .select({
+            id: listingsTable.id,
+            title: listingsTable.title,
+            slug: listingsTable.slug,
+            description: listingsTable.description,
+            categorySlug: listingsTable.categorySlug,
+            spaceSlug: listingsTable.spaceSlug,
+            price: listingsTable.price,
+            isFree: listingsTable.isFree,
+            imageUrl: listingsTable.imageUrl,
+            starCount: listingsTable.starCount,
+            tags: listingsTable.tags,
+            sellerName: listingsTable.sellerName,
+            categoryName: categoriesTable.name,
+          })
           .from(listingsTable)
+          .leftJoin(categoriesTable, eq(listingsTable.categorySlug, categoriesTable.slug))
           .where(
             and(
               eq(listingsTable.categorySlug, article.relatedCategorySlug),
@@ -215,37 +277,14 @@ router.get("/wiki/:slug", async (req, res) => {
           )
           .orderBy(desc(listingsTable.starCount))
           .limit(5);
-        rawListings.push(...fallbackListings);
       }
-
-      const uniqueCatSlugs = [...new Set(rawListings.map((l) => l.categorySlug))];
-      const categories = uniqueCatSlugs.length > 0
-        ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
-        : [];
-      const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
       relatedListings = rawListings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
-        category: catMap.get(l.categorySlug) ?? l.categorySlug,
+        category: l.categoryName ?? l.categorySlug,
       }));
     }
-
-    let space = null;
-    if (article.spaceSlug) {
-      const [s] = await db.select().from(spacesTable).where(eq(spacesTable.slug, article.spaceSlug)).limit(1);
-      if (s) space = { slug: s.slug, name: s.name };
-    }
-
-    const entityLinks = await db
-      .select()
-      .from(entityLinksTable)
-      .where(
-        or(
-          and(eq(entityLinksTable.sourceType, "wiki"), eq(entityLinksTable.sourceSlug, slug)),
-          and(eq(entityLinksTable.targetType, "wiki"), eq(entityLinksTable.targetSlug, slug))
-        )
-      );
 
     const crossReferences = entityLinks.map((l) => ({
       type: l.sourceSlug === slug ? l.targetType : l.sourceType,
