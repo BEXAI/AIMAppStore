@@ -542,6 +542,7 @@ router.get("/llm/answer", async (req, res) => {
 });
 
 router.get("/llm/schemas", async (_req, res) => {
+  res.set("Cache-Control", "public, max-age=3600");
   return void res.json({
     schema_version: SCHEMA_VERSION,
     endpoints: [

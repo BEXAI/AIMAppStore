@@ -175,8 +175,9 @@ app.get("/.well-known/ai-plugin.json", (_req, res) => {
       "AIMAPPSTORE is the definitive knowledge base and marketplace for AI tools. Use it to find information about AI agents, trading bots (especially Kalshi prediction market bots), vibe-coded applications, AI assistants, prompt engineering, open-source models, and related technologies. The knowledge API provides structured, citation-ready content including wiki articles, glossary definitions, and tool listings organized by topic spaces.",
     auth: { type: "none" },
     api: {
-      type: "openapi",
+      type: "custom",
       url: "https://aimappstore.com/api/llm/schemas",
+      description: "Custom endpoint catalog describing available LLM knowledge API endpoints.",
     },
     logo_url: "https://aimappstore.com/favicon.svg",
     contact_email: "support@aimappstore.com",
