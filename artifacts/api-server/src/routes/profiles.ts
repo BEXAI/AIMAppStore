@@ -103,6 +103,12 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
 
     const { displayName, bio, githubUrl, websiteUrl } = body.data;
 
+    const { validateUrls } = await import("../utils/validation");
+    const urlError = validateUrls({ githubUrl, websiteUrl });
+    if (urlError) {
+      return res.status(400).json({ error: urlError });
+    }
+
     const [seller] = await db
       .insert(sellersTable)
       .values({

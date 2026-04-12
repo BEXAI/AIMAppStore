@@ -129,5 +129,11 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - Database has explicit secondary indexes on all high-traffic filter columns (see schema files for details)
 - GIN index on `listings.tags` for efficient array overlap queries
 - Featured/trending/wiki routes use targeted IN queries instead of fetching entire tables
+- API response caching (TTL cache in `artifacts/api-server/src/utils/cache.ts`) on featured, trending, spaces, glossary, wiki categories, wiki JSON-LD, stats, and categories endpoints; cache invalidation on write operations
+- Full-text search using PostgreSQL `to_tsvector`/`to_tsquery` on listings, wiki, and glossary routes (ILIKE fallback for 1-2 char queries)
+- React.lazy code splitting on all 15 route components with Suspense fallback; ListingCard wrapped in React.memo; all images use `loading="lazy"`; Vite manual chunks for Clerk, Radix UI, React Query
+- Rate limiting: 100 req/min global, 20 req/min writes, 30 req/min search (express-rate-limit in app.ts)
+- Helmet security headers (HSTS, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection)
+- URL scheme validation (http/https only) on all routes that accept URLs — shared utility at `artifacts/api-server/src/utils/validation.ts`
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

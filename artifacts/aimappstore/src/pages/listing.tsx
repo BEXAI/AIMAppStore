@@ -118,7 +118,7 @@ export default function Listing() {
       <div className="w-full bg-muted border-b-4 border-black relative">
         {listing.imageUrl ? (
           <div className="h-[300px] md:h-[400px] w-full overflow-hidden">
-            <img src={listing.imageUrl} alt={listing.title} className="w-full h-full object-cover" />
+            <img src={listing.imageUrl} alt={listing.title} loading="lazy" className="w-full h-full object-cover" />
           </div>
         ) : (
           <div className="h-[200px] md:h-[300px] w-full flex items-center justify-center bg-black">
@@ -221,7 +221,7 @@ export default function Listing() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {listing.screenshots.map((src, i) => (
                       <div key={i} className="border-2 border-black p-1 bg-white">
-                        <img src={src} alt={`Screenshot ${i+1}`} className="w-full h-auto object-cover" />
+                        <img src={src} alt={`Screenshot ${i+1}`} loading="lazy" className="w-full h-auto object-cover" />
                       </div>
                     ))}
                   </div>
@@ -262,7 +262,7 @@ export default function Listing() {
               <div className="flex items-center gap-4">
                 <div className="w-16 h-16 bg-accent border-2 border-black flex items-center justify-center font-display font-bold text-2xl overflow-hidden shrink-0">
                   {listing.sellerAvatarUrl ? (
-                    <img src={listing.sellerAvatarUrl} alt={listing.sellerName} className="w-full h-full object-cover" />
+                    <img src={listing.sellerAvatarUrl} alt={listing.sellerName} loading="lazy" className="w-full h-full object-cover" />
                   ) : (
                     listing.sellerName.substring(0, 2).toUpperCase()
                   )}

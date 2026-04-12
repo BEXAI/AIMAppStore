@@ -9,6 +9,7 @@ import {
   sellersTable,
   insertListingSchema,
 } from "@workspace/db";
+import { apiCache } from "../utils/cache";
 import {
   GetListingsQueryParams,
   CreateListingBody,
@@ -57,13 +58,22 @@ router.get("/listings", async (req, res) => {
     const conditions = [eq(listingsTable.status, "active")];
 
     if (search) {
-      conditions.push(
-        or(
-          ilike(listingsTable.title, `%${search}%`),
-          ilike(listingsTable.description, `%${search}%`),
-          ilike(listingsTable.slug, `%${search}%`)
-        )!
-      );
+      if (search.length <= 2) {
+        conditions.push(
+          or(
+            ilike(listingsTable.title, `%${search}%`),
+            ilike(listingsTable.description, `%${search}%`),
+            ilike(listingsTable.slug, `%${search}%`)
+          )!
+        );
+      } else {
+        conditions.push(
+          sql`(
+            to_tsvector('english', coalesce(${listingsTable.title}, '') || ' ' || coalesce(${listingsTable.description}, ''))
+            @@ plainto_tsquery('english', ${search})
+          )`
+        );
+      }
     }
 
     if (space) {
@@ -171,6 +181,12 @@ router.get("/tags", async (req, res) => {
 
 router.get("/listings/featured", async (req, res) => {
   try {
+    const cached = apiCache.get<unknown>("listings:featured");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=300");
+      return void res.json(cached);
+    }
+
     const listings = await db
       .select()
       .from(listingsTable)
@@ -190,14 +206,16 @@ router.get("/listings/featured", async (req, res) => {
       : [];
     const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
-    return void res.json(
-      listings.map((l) => ({
-        ...l,
-        price: l.price ? parseFloat(l.price) : null,
-        category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
-        space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
-      }))
-    );
+    const featuredResult = listings.map((l) => ({
+      ...l,
+      price: l.price ? parseFloat(l.price) : null,
+      category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
+      space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
+    }));
+
+    apiCache.set("listings:featured", featuredResult, 300);
+    res.set("Cache-Control", "public, max-age=300");
+    return void res.json(featuredResult);
   } catch (err) {
     req.log.error({ err }, "Error fetching featured listings");
     return void res.status(500).json({ error: "Internal server error" });
@@ -207,6 +225,13 @@ router.get("/listings/featured", async (req, res) => {
 router.get("/listings/trending", async (req, res) => {
   try {
     const limit = Math.min(Number(req.query.limit ?? 10), 50);
+    const cacheKey = `listings:trending:${limit}`;
+    const cached = apiCache.get<unknown>(cacheKey);
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=300");
+      return void res.json(cached);
+    }
+
     const listings = await db
       .select()
       .from(listingsTable)
@@ -226,14 +251,16 @@ router.get("/listings/trending", async (req, res) => {
       : [];
     const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
-    return void res.json(
-      listings.map((l) => ({
-        ...l,
-        price: l.price ? parseFloat(l.price) : null,
-        category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
-        space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
-      }))
-    );
+    const trendingResult = listings.map((l) => ({
+      ...l,
+      price: l.price ? parseFloat(l.price) : null,
+      category: resolveSpaceName(l.spaceSlug, spaceMap, catMap, l.categorySlug),
+      space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
+    }));
+
+    apiCache.set(cacheKey, trendingResult, 300);
+    res.set("Cache-Control", "public, max-age=300");
+    return void res.json(trendingResult);
   } catch (err) {
     req.log.error({ err }, "Error fetching trending listings");
     return void res.status(500).json({ error: "Internal server error" });
@@ -343,6 +370,12 @@ router.post("/listings", async (req, res) => {
 
     const { title, description, longDescription, categorySlug, tags, price, isFree, demoUrl, repoUrl, imageUrl, spaceSlug, metadata } = body.data;
 
+    const { validateUrls } = await import("../utils/validation");
+    const urlError = validateUrls({ demoUrl, repoUrl, imageUrl });
+    if (urlError) {
+      return res.status(400).json({ error: urlError });
+    }
+
     const resolvedSpaceSlug = spaceSlug ?? categorySlug;
 
     const [seller] = await db
@@ -393,6 +426,10 @@ router.post("/listings", async (req, res) => {
       .where(eq(categoriesTable.slug, listing.categorySlug))
       .limit(1);
 
+    apiCache.invalidateByPrefix("listings:");
+    apiCache.invalidate("stats:platform");
+    apiCache.invalidate("categories");
+
     return void res.status(201).json({
       ...listing,
       price: listing.price ? parseFloat(listing.price) : null,
@@ -436,6 +473,12 @@ router.patch("/listings/:id", async (req, res) => {
       return res.status(403).json({ error: "Forbidden" });
     }
 
+    const { validateUrls } = await import("../utils/validation");
+    const urlError = validateUrls({ demoUrl: body.data.demoUrl, repoUrl: body.data.repoUrl, imageUrl: body.data.imageUrl });
+    if (urlError) {
+      return res.status(400).json({ error: urlError });
+    }
+
     const update: Record<string, unknown> = {};
     const d = body.data;
     if (d.title !== undefined) { update.title = d.title; update.slug = makeSlug(d.title, existing.id); }
@@ -463,6 +506,10 @@ router.patch("/listings/:id", async (req, res) => {
       .from(categoriesTable)
       .where(eq(categoriesTable.slug, updated.categorySlug))
       .limit(1);
+
+    apiCache.invalidateByPrefix("listings:");
+    apiCache.invalidate("stats:platform");
+    apiCache.invalidate("categories");
 
     return void res.json({
       ...updated,
@@ -503,6 +550,10 @@ router.delete("/listings/:id", async (req, res) => {
     }
 
     await db.delete(listingsTable).where(eq(listingsTable.id, params.data.id));
+
+    apiCache.invalidateByPrefix("listings:");
+    apiCache.invalidate("stats:platform");
+    apiCache.invalidate("categories");
 
     return void res.status(204).send();
   } catch (err) {

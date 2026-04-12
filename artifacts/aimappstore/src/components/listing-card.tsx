@@ -1,10 +1,11 @@
+import { memo } from "react";
 import { Link } from "wouter";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, Hash, Shield } from "lucide-react";
 import type { Listing } from "@workspace/api-client-react";
 
-export function ListingCard({ listing }: { listing: Listing }) {
+export const ListingCard = memo(function ListingCard({ listing }: { listing: Listing }) {
   const meta = listing.metadata as Record<string, unknown> | null;
   const license = typeof meta?.license === "string" ? meta.license : undefined;
 
@@ -16,6 +17,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
             <img 
               src={listing.imageUrl} 
               alt={listing.title} 
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
@@ -69,4 +71,4 @@ export function ListingCard({ listing }: { listing: Listing }) {
       </Card>
     </Link>
   );
-}
+});

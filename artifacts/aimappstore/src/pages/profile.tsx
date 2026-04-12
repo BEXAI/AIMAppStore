@@ -59,7 +59,7 @@ export default function Profile() {
             <div className="flex flex-col md:flex-row gap-8 items-end transform translate-y-16">
               <div className="w-32 h-32 md:w-48 md:h-48 bg-white border-4 border-black flex items-center justify-center font-display font-black text-6xl text-black overflow-hidden shrink-0 shadow-sm">
                 {profile.avatarUrl ? (
-                  <img src={profile.avatarUrl} alt={profile.displayName} className="w-full h-full object-cover" />
+                  <img src={profile.avatarUrl} alt={profile.displayName} loading="lazy" className="w-full h-full object-cover" />
                 ) : (
                   profile.displayName.substring(0, 2).toUpperCase()
                 )}

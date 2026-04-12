@@ -4,6 +4,7 @@ import { starsTable, listingsTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { ToggleListingStarParams, GetListingStarStatusParams } from "@workspace/api-zod";
+import { apiCache } from "../utils/cache";
 
 const router: IRouter = Router();
 
@@ -66,6 +67,9 @@ router.post("/listings/:id/star", async (req, res) => {
     if ("notFound" in result) {
       return void res.status(404).json({ error: "Listing not found" });
     }
+
+    apiCache.invalidateByPrefix("listings:");
+    apiCache.invalidate("stats:platform");
 
     return void res.json(result);
   } catch (err) {

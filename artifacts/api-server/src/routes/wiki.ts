@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { wikiArticlesTable, listingsTable, categoriesTable, spacesTable, entityLinksTable } from "@workspace/db";
 import { eq, ilike, or, and, sql, desc, inArray } from "drizzle-orm";
+import { apiCache } from "../utils/cache";
 
 const router: IRouter = Router();
 
@@ -12,13 +13,22 @@ router.get("/wiki", async (req, res) => {
     const conditions: ReturnType<typeof eq>[] = [];
 
     if (search && typeof search === "string") {
-      conditions.push(
-        or(
-          ilike(wikiArticlesTable.title, `%${search}%`),
-          ilike(wikiArticlesTable.summary, `%${search}%`),
-          ilike(wikiArticlesTable.content, `%${search}%`)
-        )!
-      );
+      if (search.length <= 2) {
+        conditions.push(
+          or(
+            ilike(wikiArticlesTable.title, `%${search}%`),
+            ilike(wikiArticlesTable.summary, `%${search}%`),
+            ilike(wikiArticlesTable.content, `%${search}%`)
+          )!
+        );
+      } else {
+        conditions.push(
+          sql`(
+            to_tsvector('english', coalesce(${wikiArticlesTable.title}, '') || ' ' || coalesce(${wikiArticlesTable.summary}, '') || ' ' || coalesce(${wikiArticlesTable.content}, ''))
+            @@ plainto_tsquery('english', ${search})
+          )`
+        );
+      }
     }
 
     if (space && typeof space === "string") {
@@ -57,6 +67,12 @@ router.get("/wiki", async (req, res) => {
 
 router.get("/wiki/jsonld", async (req, res) => {
   try {
+    const cached = apiCache.get<unknown>("wiki:jsonld");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=600");
+      return void res.json(cached);
+    }
+
     const rows = await db
       .select({
         slug: wikiArticlesTable.slug,
@@ -118,6 +134,8 @@ router.get("/wiki/jsonld", async (req, res) => {
       })),
     };
 
+    apiCache.set("wiki:jsonld", jsonLd, 600);
+    res.set("Cache-Control", "public, max-age=600");
     return void res.json(jsonLd);
   } catch (err) {
     req.log.error({ err }, "Error generating JSON-LD");
@@ -127,6 +145,12 @@ router.get("/wiki/jsonld", async (req, res) => {
 
 router.get("/wiki/categories", async (req, res) => {
   try {
+    const cached = apiCache.get<unknown>("wiki:categories");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=600");
+      return void res.json(cached);
+    }
+
     const rows = await db
       .select({
         slug: sql<string>`COALESCE(${wikiArticlesTable.spaceSlug}, ${wikiArticlesTable.category})`,
@@ -152,6 +176,8 @@ router.get("/wiki/categories", async (req, res) => {
       };
     });
 
+    apiCache.set("wiki:categories", result, 600);
+    res.set("Cache-Control", "public, max-age=600");
     return void res.json(result);
   } catch (err) {
     req.log.error({ err }, "Error fetching wiki categories");

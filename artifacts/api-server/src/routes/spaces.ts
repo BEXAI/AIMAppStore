@@ -3,13 +3,22 @@ import { db } from "@workspace/db";
 import { spacesTable, listingsTable, wikiArticlesTable } from "@workspace/db";
 import { eq, desc, sql, and } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
+import { apiCache } from "../utils/cache";
 
 const router: IRouter = Router();
 
 router.get("/spaces", async (req, res) => {
   try {
+    const cached = apiCache.get<unknown>("spaces:list");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=300");
+      return void res.json(cached);
+    }
+
     const spaces = await db.select().from(spacesTable).orderBy(desc(spacesTable.listingCount));
 
+    apiCache.set("spaces:list", spaces, 300);
+    res.set("Cache-Control", "public, max-age=300");
     return void res.json(spaces);
   } catch (err) {
     req.log.error({ err }, "Error fetching spaces");
@@ -82,6 +91,7 @@ router.post("/spaces", async (req, res) => {
       isDefault: false,
     }).returning();
 
+    apiCache.invalidate("spaces:list");
     return void res.status(201).json(space);
   } catch (err) {
     req.log.error({ err }, "Error creating space");

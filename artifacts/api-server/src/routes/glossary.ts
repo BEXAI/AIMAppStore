@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { glossaryTermsTable, entityLinksTable } from "@workspace/db";
-import { eq, ilike, or, and } from "drizzle-orm";
+import { eq, ilike, or, and, sql } from "drizzle-orm";
+import { apiCache } from "../utils/cache";
 
 const router: IRouter = Router();
 
@@ -12,27 +13,48 @@ router.get("/glossary", async (req, res) => {
     const conditions: ReturnType<typeof eq>[] = [];
 
     if (search && typeof search === "string") {
-      conditions.push(
-        or(
-          ilike(glossaryTermsTable.term, `%${search}%`),
-          ilike(glossaryTermsTable.definition, `%${search}%`)
-        )!
-      );
+      if (search.length <= 2) {
+        conditions.push(
+          or(
+            ilike(glossaryTermsTable.term, `%${search}%`),
+            ilike(glossaryTermsTable.definition, `%${search}%`)
+          )!
+        );
+      } else {
+        conditions.push(
+          sql`(
+            to_tsvector('english', coalesce(${glossaryTermsTable.term}, '') || ' ' || coalesce(${glossaryTermsTable.definition}, ''))
+            @@ plainto_tsquery('english', ${search})
+          )`
+        );
+      }
     }
 
     if (space && typeof space === "string") {
       conditions.push(eq(glossaryTermsTable.spaceSlug, space));
     }
 
+    if (conditions.length === 0) {
+      const cached = apiCache.get<unknown>("glossary:all");
+      if (cached) {
+        res.set("Cache-Control", "public, max-age=600");
+        return void res.json(cached);
+      }
+    }
+
     let terms;
     if (conditions.length === 0) {
       terms = await db.select().from(glossaryTermsTable).orderBy(glossaryTermsTable.term);
+      apiCache.set("glossary:all", terms, 600);
     } else if (conditions.length === 1) {
       terms = await db.select().from(glossaryTermsTable).where(conditions[0]).orderBy(glossaryTermsTable.term);
     } else {
       terms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(glossaryTermsTable.term);
     }
 
+    if (conditions.length === 0) {
+      res.set("Cache-Control", "public, max-age=600");
+    }
     return void res.json(terms);
   } catch (err) {
     req.log.error({ err }, "Error fetching glossary terms");

@@ -3,25 +3,25 @@ import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/reac
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ClerkProvider, SignIn, SignUp, useClerk } from "@clerk/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import NotFound from "@/pages/not-found";
 import { ErrorBoundary } from "@/components/error-boundary";
 
-import Home from "@/pages/home";
-import Browse from "@/pages/browse";
-import Listing from "@/pages/listing";
-import Profile from "@/pages/profile";
-import Submit from "@/pages/submit";
-import Starred from "@/pages/starred";
-import Account from "@/pages/account";
-import WikiIndex from "@/pages/wiki-index";
-import WikiArticle from "@/pages/wiki-article";
-import SpacePage from "@/pages/space";
-import GlossaryPage from "@/pages/glossary";
-import GlossaryTermPage from "@/pages/glossary-term";
-import Sources from "@/pages/sources";
-import Legal from "@/pages/legal";
-import Roadmap from "@/pages/roadmap";
+const Home = lazy(() => import("@/pages/home"));
+const Browse = lazy(() => import("@/pages/browse"));
+const Listing = lazy(() => import("@/pages/listing"));
+const Profile = lazy(() => import("@/pages/profile"));
+const Submit = lazy(() => import("@/pages/submit"));
+const Starred = lazy(() => import("@/pages/starred"));
+const Account = lazy(() => import("@/pages/account"));
+const WikiIndex = lazy(() => import("@/pages/wiki-index"));
+const WikiArticle = lazy(() => import("@/pages/wiki-article"));
+const SpacePage = lazy(() => import("@/pages/space"));
+const GlossaryPage = lazy(() => import("@/pages/glossary"));
+const GlossaryTermPage = lazy(() => import("@/pages/glossary-term"));
+const Sources = lazy(() => import("@/pages/sources"));
+const Legal = lazy(() => import("@/pages/legal"));
+const Roadmap = lazy(() => import("@/pages/roadmap"));
 
 const queryClient = new QueryClient();
 
@@ -87,26 +87,28 @@ function ClerkProviderWithRoutes() {
     >
       <QueryClientProvider client={queryClient}>
         <ClerkQueryClientCacheInvalidator />
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/browse" component={Browse} />
-          <Route path="/listing/:id" component={Listing} />
-          <Route path="/profile/:clerkUserId" component={Profile} />
-          <Route path="/submit" component={Submit} />
-          <Route path="/starred" component={Starred} />
-          <Route path="/account" component={Account} />
-          <Route path="/wiki" component={WikiIndex} />
-          <Route path="/wiki/:slug" component={WikiArticle} />
-          <Route path="/s/:slug" component={SpacePage} />
-          <Route path="/glossary" component={GlossaryPage} />
-          <Route path="/glossary/:slug" component={GlossaryTermPage} />
-          <Route path="/sources" component={Sources} />
-          <Route path="/legal" component={Legal} />
-          <Route path="/roadmap" component={Roadmap} />
-          <Route path="/sign-in/*?" component={SignInPage} />
-          <Route path="/sign-up/*?" component={SignUpPage} />
-          <Route component={NotFound} />
-        </Switch>
+        <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><div className="animate-pulse font-display text-xl">Loading…</div></div>}>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/browse" component={Browse} />
+            <Route path="/listing/:id" component={Listing} />
+            <Route path="/profile/:clerkUserId" component={Profile} />
+            <Route path="/submit" component={Submit} />
+            <Route path="/starred" component={Starred} />
+            <Route path="/account" component={Account} />
+            <Route path="/wiki" component={WikiIndex} />
+            <Route path="/wiki/:slug" component={WikiArticle} />
+            <Route path="/s/:slug" component={SpacePage} />
+            <Route path="/glossary" component={GlossaryPage} />
+            <Route path="/glossary/:slug" component={GlossaryTermPage} />
+            <Route path="/sources" component={Sources} />
+            <Route path="/legal" component={Legal} />
+            <Route path="/roadmap" component={Roadmap} />
+            <Route path="/sign-in/*?" component={SignInPage} />
+            <Route path="/sign-up/*?" component={SignUpPage} />
+            <Route component={NotFound} />
+          </Switch>
+        </Suspense>
       </QueryClientProvider>
     </ClerkProvider>
   );
