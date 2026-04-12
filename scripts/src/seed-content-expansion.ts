@@ -10,6 +10,14 @@ import { eq, sql } from "drizzle-orm";
 async function seedContentExpansion() {
   console.log("Content expansion seed starting...");
 
+  const existingSpaces = await db.select().from(spacesTable).limit(1);
+  if (existingSpaces.length === 0) {
+    console.error("No spaces found. Run the base seed first: pnpm --filter @workspace/scripts run seed");
+    await pool.end();
+    process.exitCode = 1;
+    return;
+  }
+
   const newWikiArticles = [
     {
       slug: "ai-coding-assistants-compared",
@@ -2216,10 +2224,10 @@ Related terms: [prediction market](/glossary/prediction-market), [Kelly criterio
     "llm-retrieval": `Welcome to **s/llm-retrieval** — the hub for LLM grounding infrastructure.
 
 **Key topics:**
+- [RAG Pipeline Architecture](/wiki/rag-pipeline-architecture) — building retrieval systems
+- [The LLM Landscape in 2025](/wiki/llm-landscape-2025) — models and providers
 - Embedding models and vector databases
 - Hybrid search combining dense and sparse retrieval
-- Rerankers and cross-encoders
-- RAG pipeline architecture and evaluation
 
 **Popular tags:** embeddings, vector-search, reranking, hybrid-search, attribution
 
@@ -2228,10 +2236,10 @@ Related terms: [prediction market](/glossary/prediction-market), [Kelly criterio
     "data-pipelines": `Welcome to **s/data-pipelines** — build AI-ready datasets at scale.
 
 **Key topics:**
+- [Automated Data Pipelines](/wiki/automated-data-pipelines) — ETL, ELT, and self-healing
+- [Natural Language to SQL](/wiki/natural-language-to-sql) — querying databases with AI
 - Bulk data ingestion and license filtering
 - Chunking strategies and normalization
-- SPDX compliance and attribution pipelines
-- Batch processing on cheap compute
 
 **Popular tags:** ingestion, chunking, normalization, licensing, batch-processing
 
