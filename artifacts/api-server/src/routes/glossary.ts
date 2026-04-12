@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { glossaryTermsTable, entityLinksTable } from "@workspace/db";
 import { eq, ilike, or, and, sql, desc } from "drizzle-orm";
 import { apiCache } from "../utils/cache";
+import { buildPrefixTsquery } from "../utils/search";
 
 const router: IRouter = Router();
 
@@ -22,7 +23,7 @@ router.get("/glossary", async (req, res) => {
           )!
         );
       } else {
-        const tsq = sql`(plainto_tsquery('english', immutable_unaccent(${search})) || to_tsquery('simple', immutable_unaccent(${search}) || ':*'))`;
+        const tsq = buildPrefixTsquery(search);
         conditions.push(sql`${glossaryTermsTable.searchTsv} @@ ${tsq}`);
         searchRank = sql<number>`ts_rank(${glossaryTermsTable.searchTsv}, ${tsq})`;
       }

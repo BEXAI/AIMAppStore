@@ -10,6 +10,7 @@ import {
   insertListingSchema,
 } from "@workspace/db";
 import { apiCache } from "../utils/cache";
+import { buildPrefixTsquery } from "../utils/search";
 import {
   GetListingsQueryParams,
   CreateListingBody,
@@ -68,7 +69,7 @@ router.get("/listings", async (req, res) => {
           )!
         );
       } else {
-        const tsq = sql`(plainto_tsquery('english', immutable_unaccent(${search})) || to_tsquery('simple', immutable_unaccent(${search}) || ':*'))`;
+        const tsq = buildPrefixTsquery(search);
         conditions.push(sql`${listingsTable.searchTsv} @@ ${tsq}`);
         searchRank = sql<number>`ts_rank(${listingsTable.searchTsv}, ${tsq})`;
       }

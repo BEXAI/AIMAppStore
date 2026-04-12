@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { wikiArticlesTable, listingsTable, categoriesTable, spacesTable, entityLinksTable } from "@workspace/db";
 import { eq, ilike, or, and, sql, desc, inArray } from "drizzle-orm";
 import { apiCache } from "../utils/cache";
+import { buildPrefixTsquery } from "../utils/search";
 
 const router: IRouter = Router();
 
@@ -23,7 +24,7 @@ router.get("/wiki", async (req, res) => {
           )!
         );
       } else {
-        const tsq = sql`(plainto_tsquery('english', immutable_unaccent(${search})) || to_tsquery('simple', immutable_unaccent(${search}) || ':*'))`;
+        const tsq = buildPrefixTsquery(search);
         conditions.push(sql`${wikiArticlesTable.searchTsv} @@ ${tsq}`);
         searchRank = sql<number>`ts_rank(${wikiArticlesTable.searchTsv}, ${tsq})`;
       }
