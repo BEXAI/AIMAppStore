@@ -14,7 +14,8 @@ import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
-import { useEffect } from "react";
+import { useMemo } from "react";
+import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 export default function Listing() {
   const [, params] = useRoute("/listing/:id");
@@ -32,22 +33,14 @@ export default function Listing() {
 
   const toggleStar = useToggleListingStar();
 
-  useEffect(() => {
-    if (listing?.jsonLd) {
-      const script = document.createElement("script");
-      script.type = "application/ld+json";
-      script.id = "listing-jsonld";
-      script.textContent = JSON.stringify(listing.jsonLd);
-      const existing = document.getElementById("listing-jsonld");
-      if (existing) existing.remove();
-      document.head.appendChild(script);
-      return () => {
-        const el = document.getElementById("listing-jsonld");
-        if (el) el.remove();
-      };
-    }
-    return undefined;
-  }, [listing?.jsonLd]);
+
+  const breadcrumbs = useMemo(() => {
+    if (!listing) return null;
+    const items = [{ name: "Home", url: "/" }, { name: "Browse", url: "/browse" }];
+    if (listing.space) items.push({ name: `s/${listing.space.slug}`, url: `/s/${listing.space.slug}` });
+    items.push({ name: listing.title, url: `/listing/${listing.id}` });
+    return buildBreadcrumbs(items);
+  }, [listing]);
 
   const handleStar = () => {
     if (!id) return;
@@ -111,8 +104,25 @@ export default function Listing() {
       )
     : null;
 
+  const seoJsonLd = useMemo(() => {
+    if (!listing) return undefined;
+    const items: Record<string, unknown>[] = [];
+    if (listing.jsonLd) items.push(listing.jsonLd as Record<string, unknown>);
+    if (breadcrumbs) items.push(breadcrumbs);
+    return items.length > 0 ? items : undefined;
+  }, [listing, breadcrumbs]);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      {listing && (
+        <SeoHead
+          title={listing.title}
+          description={listing.description}
+          path={`/listing/${listing.id}`}
+          type="article"
+          jsonLd={seoJsonLd}
+        />
+      )}
       <Navbar />
       
       <div className="w-full bg-muted border-b-4 border-black relative">

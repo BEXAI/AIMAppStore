@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
 import { ArrowRight, Zap, TrendingUp, BarChart3, Hash, Clock } from "lucide-react";
+import { SeoHead } from "@/components/seo-head";
+import { useMemo } from "react";
 
 export default function Home() {
   const { data: featured, isLoading: isLoadingFeatured } = useGetFeaturedListings();
@@ -13,8 +15,38 @@ export default function Home() {
   const { data: spaces, isLoading: isLoadingSpaces } = useGetSpaces();
   const { data: stats, isLoading: isLoadingStats } = useGetPlatformStats();
 
+  const jsonLd = useMemo(() => [
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": "https://aimappstore.com/#website",
+      name: "AIMAPPSTORE",
+      url: "https://aimappstore.com",
+      description: "The marketplace for AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants.",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: "https://aimappstore.com/browse?search={search_term_string}" },
+        "query-input": "required name=search_term_string",
+      },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": "https://aimappstore.com/#org",
+      name: "AIMAPPSTORE",
+      url: "https://aimappstore.com",
+      logo: "https://aimappstore.com/favicon.svg",
+    },
+  ], []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background selection:bg-primary selection:text-primary-foreground">
+      <SeoHead
+        title="AIMAPPSTORE — Discover AI Agents, Bots & Tools"
+        description="The marketplace for AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants. Discover, share, and trade tools shaping the AI frontier."
+        path="/"
+        jsonLd={jsonLd}
+      />
       <Navbar />
       
       <main className="flex-1">

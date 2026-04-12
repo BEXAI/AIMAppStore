@@ -1,4 +1,5 @@
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { Badge } from "@/components/ui/badge";
 import { Rocket, CheckCircle, Clock, Calendar, DollarSign } from "lucide-react";
 
@@ -108,6 +109,7 @@ function StatusLabel({ status }: { status: string }) {
 export default function Roadmap() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="Roadmap" description="The AIMAPPSTORE development roadmap — upcoming features, milestones, and plans." path="/roadmap" />
       <Navbar />
 
       <div className="bg-primary text-white border-b-4 border-black py-16">

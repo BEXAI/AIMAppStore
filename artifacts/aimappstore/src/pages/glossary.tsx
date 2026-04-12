@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link } from "wouter";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Search, BookA, Hash } from "lucide-react";
+import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 export default function GlossaryPage() {
   const [search, setSearch] = useState("");
@@ -35,8 +36,47 @@ export default function GlossaryPage() {
   }
   const sortedLetters = [...grouped.keys()].sort();
 
+  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Glossary", url: "/glossary" },
+  ]), []);
+
+  const collectionLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "https://aimappstore.com/glossary",
+    name: "AI Glossary",
+    description: "The definitive dictionary of AI terminology.",
+    url: "https://aimappstore.com/glossary",
+    isPartOf: { "@id": "https://aimappstore.com/#website" },
+  }), []);
+
+  const glossaryLd = useMemo(() => {
+    if (!terms || terms.length === 0) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "DefinedTermSet",
+      "@id": "https://aimappstore.com/glossary#termset",
+      name: "AI Glossary",
+      description: "The definitive dictionary of AI terminology.",
+      url: "https://aimappstore.com/glossary",
+      hasDefinedTerm: terms.slice(0, 50).map((t) => ({
+        "@type": "DefinedTerm",
+        name: t.term,
+        description: t.definition,
+        url: `https://aimappstore.com/glossary/${t.slug}`,
+      })),
+    };
+  }, [terms]);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title="AI Glossary"
+        description="The definitive dictionary of AI terminology. Short, LLM-optimized definitions for every concept."
+        path="/glossary"
+        jsonLd={glossaryLd ? [breadcrumbsLd, collectionLd, glossaryLd] : [breadcrumbsLd, collectionLd]}
+      />
       <Navbar />
 
       <div className="bg-secondary text-secondary-foreground border-b-4 border-black py-16 relative overflow-hidden">

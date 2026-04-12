@@ -1,4 +1,5 @@
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { Badge } from "@/components/ui/badge";
 import { Database, ExternalLink, CheckCircle, Clock, AlertTriangle } from "lucide-react";
 
@@ -142,6 +143,7 @@ export default function Sources() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="Data Sources" description="Transparent data sourcing for AIMAPPSTORE — where our content comes from." path="/sources" />
       <Navbar />
 
       <div className="bg-black text-white border-b-4 border-black py-16">

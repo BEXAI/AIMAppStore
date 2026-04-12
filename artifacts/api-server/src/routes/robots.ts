@@ -7,7 +7,7 @@ router.get("/robots.txt", (_req, res) => {
     "User-agent: *",
     "Allow: /",
     "",
-    "Sitemap: https://aimappstore.replit.app/api/sitemap.xml",
+    "Sitemap: https://aimappstore.com/api/sitemap.xml",
     "",
     "# AI/LLM Knowledge API — structured content for AI systems",
     "# GET /api/llm/knowledge — full knowledge base",

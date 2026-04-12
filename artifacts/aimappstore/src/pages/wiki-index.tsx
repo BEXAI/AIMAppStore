@@ -5,9 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Link, useLocation } from "wouter";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { BookOpen, Search, Hash, FolderTree, Database } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 export default function WikiIndex() {
   const [location] = useLocation();
@@ -45,8 +46,29 @@ export default function WikiIndex() {
   
   const { data: globalJsonLd } = useGetWikiJsonLd();
 
+  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Wiki", url: "/wiki" },
+  ]), []);
+
+  const collectionLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "https://aimappstore.com/wiki",
+    name: "AI Hacker Wiki",
+    description: "The collective's repository of knowledge. Guides, architectures, and concepts shaping the AI frontier.",
+    url: "https://aimappstore.com/wiki",
+    isPartOf: { "@id": "https://aimappstore.com/#website" },
+  }), []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title="AI Hacker Wiki"
+        description="The collective's repository of knowledge. Guides, architectures, and concepts shaping the AI frontier."
+        path="/wiki"
+        jsonLd={[breadcrumbsLd, collectionLd]}
+      />
       <Navbar />
       
       <div className="bg-secondary text-secondary-foreground border-b-4 border-black py-16 relative overflow-hidden">

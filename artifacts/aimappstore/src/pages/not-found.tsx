@@ -2,10 +2,12 @@ import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { AlertCircle, ArrowLeft, Search } from "lucide-react";
+import { SeoHead } from "@/components/seo-head";
 
 export default function NotFound() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="Page Not Found" description="The page you're looking for doesn't exist." path="/404" />
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4">
         <div className="text-center max-w-lg">

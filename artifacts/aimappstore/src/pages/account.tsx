@@ -1,4 +1,5 @@
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { useAuth, useUser } from "@clerk/react";
 import { useGetMyAccount, useUpdateMyAccount, getGetMyAccountQueryKey } from "@workspace/api-client-react";
 import { useState, useEffect } from "react";
@@ -73,6 +74,7 @@ export default function Account() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="My Account" description="Manage your AIMAPPSTORE account settings." path="/account" />
       <Navbar />
 
       <div className="bg-black text-white border-b-4 border-black py-16">

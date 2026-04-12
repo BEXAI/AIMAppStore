@@ -4,6 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Hash, BookOpen, Package, AlertCircle } from "lucide-react";
 import { useGetGlossaryTerm } from "@workspace/api-client-react";
+import { useMemo } from "react";
+import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 export default function GlossaryTermPage() {
   const [, params] = useRoute("/glossary/:slug");
@@ -49,8 +51,34 @@ export default function GlossaryTermPage() {
   const wikiLinks = term.relatedEntities?.filter((e) => e.type === "wiki") ?? [];
   const listingLinks = term.relatedEntities?.filter((e) => e.type === "listing") ?? [];
 
+  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Glossary", url: "/glossary" },
+    { name: term.term, url: `/glossary/${term.slug}` },
+  ]), [term.term, term.slug]);
+
+  const definedTermLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    "@id": `https://aimappstore.com/glossary/${term.slug}`,
+    name: term.term,
+    description: term.definition,
+    url: `https://aimappstore.com/glossary/${term.slug}`,
+    inDefinedTermSet: {
+      "@type": "DefinedTermSet",
+      "@id": "https://aimappstore.com/glossary",
+      name: "AI Glossary",
+    },
+  }), [term.term, term.definition, term.slug]);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title={`${term.term} — AI Glossary`}
+        description={term.definition}
+        path={`/glossary/${term.slug}`}
+        jsonLd={[breadcrumbsLd, definedTermLd]}
+      />
       <Navbar />
 
       <div className="bg-secondary text-secondary-foreground border-b-4 border-black py-12">

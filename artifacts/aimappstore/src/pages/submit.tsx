@@ -1,5 +1,6 @@
 import { useCreateListing, useGetCategories } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -115,6 +116,7 @@ export default function Submit() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="Submit a Tool" description="Submit your AI agent, bot, or tool to the AIMAPPSTORE marketplace." path="/submit" />
       <Navbar />
       
       <main className="flex-1 bg-muted py-12">

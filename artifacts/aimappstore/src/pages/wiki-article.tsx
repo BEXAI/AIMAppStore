@@ -7,6 +7,8 @@ import { useRoute, Link } from "wouter";
 import { AlertCircle, Calendar, Eye, Hash, ArrowLeft, Database, BookOpen, BookA, Link2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useMemo } from "react";
+import { SeoHead, buildBreadcrumbs, detectFaqFromContent } from "@/components/seo-head";
 
 export default function WikiArticle() {
   const [, params] = useRoute("/wiki/:slug");
@@ -65,14 +67,41 @@ export default function WikiArticle() {
     r => !(r.type === "wiki" && relatedArticleSlugs.has(r.slug))
   );
 
+  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Wiki", url: "/wiki" },
+    { name: article.title, url: `/wiki/${article.slug}` },
+  ]), [article.title, article.slug]);
+
+  const seoJsonLd = useMemo(() => {
+    const items: Record<string, unknown>[] = [];
+    if (article.jsonLd) items.push(article.jsonLd as Record<string, unknown>);
+    items.push(breadcrumbsLd);
+    const faqs = detectFaqFromContent(article.content);
+    if (faqs) {
+      items.push({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      });
+    }
+    return items;
+  }, [article.jsonLd, article.content, breadcrumbsLd]);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title={article.title}
+        description={article.summary}
+        path={`/wiki/${article.slug}`}
+        type="article"
+        jsonLd={seoJsonLd}
+      />
       <Navbar />
-      
-      {/* JSON-LD Script Injection */}
-      {article.jsonLd && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article.jsonLd) }} />
-      )}
 
       <div className="bg-muted border-b-4 border-black py-8 lg:py-16 relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, black 1px, transparent 0)', backgroundSize: '32px 32px' }}></div>

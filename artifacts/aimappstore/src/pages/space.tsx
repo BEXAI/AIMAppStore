@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { useRoute, Link } from "wouter";
 import { AlertCircle, ArrowLeft, Users, Package, BookOpen, Hash } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { useMemo } from "react";
+import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 export default function SpacePage() {
   const [, params] = useRoute("/s/:slug");
@@ -64,8 +66,30 @@ export default function SpacePage() {
     );
   }
 
+  const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Browse", url: "/browse" },
+    { name: `s/${space.slug}`, url: `/s/${space.slug}` },
+  ]), [space.slug]);
+
+  const spaceLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `https://aimappstore.com/s/${space.slug}`,
+    name: space.name ?? `s/${space.slug}`,
+    description: space.description,
+    url: `https://aimappstore.com/s/${space.slug}`,
+    isPartOf: { "@id": "https://aimappstore.com/#website" },
+  }), [space.slug, space.name, space.description]);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title={`s/${space.slug}`}
+        description={space.description}
+        path={`/s/${space.slug}`}
+        jsonLd={[breadcrumbsLd, spaceLd]}
+      />
       <Navbar />
 
       <div

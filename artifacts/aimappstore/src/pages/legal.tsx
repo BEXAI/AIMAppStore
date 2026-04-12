@@ -1,4 +1,5 @@
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { Shield, Mail, FileText, Lock } from "lucide-react";
 import { useState } from "react";
 
@@ -12,6 +13,7 @@ export default function Legal() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="Legal" description="Terms of Service, Privacy Policy, and DMCA policy for AIMAPPSTORE." path="/legal" />
       <Navbar />
 
       <div className="bg-black text-white border-b-4 border-black py-16">

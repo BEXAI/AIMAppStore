@@ -1,5 +1,6 @@
 import { useGetMyStarredListings, getGetMyStarredListingsQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { ListingCard } from "@/components/listing-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Star, Library } from "lucide-react";
@@ -19,6 +20,7 @@ export default function Starred() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead title="Starred Tools" description="Your starred AI tools and agents." path="/starred" />
       <Navbar />
       
       <main className="flex-1 container mx-auto px-4 py-12">

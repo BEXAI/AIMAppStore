@@ -5,9 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocation } from "wouter";
-import { useState, useEffect, useCallback, KeyboardEvent } from "react";
+import { useState, useEffect, useCallback, useMemo, KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { X, Plus } from "lucide-react";
+import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 function parseTags(raw: string | null): string[] {
   if (!raw) return [];
@@ -115,8 +116,29 @@ export default function Browse() {
     limit: 20,
   });
 
+  const breadcrumbs = useMemo(() => buildBreadcrumbs([
+    { name: "Home", url: "/" },
+    { name: "Browse", url: "/browse" },
+  ]), []);
+
+  const collectionLd = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": "https://aimappstore.com/browse",
+    name: "Browse AI Tools",
+    description: "Browse all AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants on AIMAPPSTORE.",
+    url: "https://aimappstore.com/browse",
+    isPartOf: { "@id": "https://aimappstore.com/#website" },
+  }), []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title="Browse AI Tools"
+        description="Browse all AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants on AIMAPPSTORE."
+        path="/browse"
+        jsonLd={[breadcrumbs, collectionLd]}
+      />
       <Navbar />
 
       <main className="flex-1 container mx-auto px-4 py-8">

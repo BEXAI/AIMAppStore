@@ -1,5 +1,6 @@
 import { useGetProfile, getGetProfileQueryKey } from "@workspace/api-client-react";
 import { Navbar, Footer } from "@/components/layout";
+import { SeoHead } from "@/components/seo-head";
 import { ListingCard } from "@/components/listing-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute } from "wouter";
@@ -49,10 +50,14 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <SeoHead
+        title={profile.displayName}
+        description={profile.bio || `${profile.displayName}'s profile on AIMAPPSTORE.`}
+        path={`/profile/${clerkUserId}`}
+      />
       <Navbar />
       
       <main className="flex-1">
-        {/* Profile Header */}
         <div className="bg-primary pt-16 pb-8 border-b-4 border-black relative overflow-hidden text-primary-foreground">
           <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000)', backgroundSize: '40px 40px', backgroundPosition: '0 0, 20px 20px' }}></div>
           <div className="container mx-auto px-4 relative z-10">

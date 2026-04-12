@@ -94,14 +94,14 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 ## Production Features
 
 - Error boundary wraps entire React app for graceful crash recovery
-- SEO meta tags (Open Graph, Twitter Card) in index.html
+- **SeoHead component** (`src/components/seo-head.tsx`) manages document.title, meta description, OG/Twitter meta, canonical URL, and JSON-LD injection on all pages
+- **Structured data (JSON-LD)**: WebSite + Organization + SearchAction (home), CollectionPage (browse/wiki/glossary/spaces), BreadcrumbList (all detail/section pages), SoftwareApplication (listings), Article (wiki), DefinedTerm/DefinedTermSet (glossary), FAQPage (auto-detected from wiki headings ending with `?`)
+- XML sitemap with Google Image Extensions (`xmlns:image`) for listing images/screenshots
+- robots.txt allowing GPTBot, ChatGPT-User, Claude-Web, ClaudeBot, Googlebot, PerplexityBot, Bytespider; sitemap URL uses canonical domain
 - Health endpoint validates DB connectivity (returns 503 if unavailable)
 - Request body size limit (1MB) on API server
 - SPA routing with catch-all rewrite for static deployment
 - Clerk FAPI proxy for production auth on custom domains
-- JSON-LD SoftwareApplication schema on listing detail pages
-- XML sitemap for SEO/LLM discoverability
-- robots.txt allowing GPTBot, ChatGPT-User, Claude-Web, Googlebot
 - License badges on listing cards (green shield with license name)
 - Report Content mailto link on listing detail pages
 - Footer links to Sources, Legal (TOS/Privacy/DMCA), and Roadmap pages
