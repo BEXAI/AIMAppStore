@@ -178,7 +178,10 @@ router.get("/listings/featured", async (req, res) => {
       .orderBy(desc(listingsTable.starCount))
       .limit(8);
 
-    const categories = await db.select().from(categoriesTable);
+    const uniqueCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
+      : [];
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
     const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
@@ -211,7 +214,10 @@ router.get("/listings/trending", async (req, res) => {
       .orderBy(desc(listingsTable.starCount))
       .limit(limit);
 
-    const categories = await db.select().from(categoriesTable);
+    const uniqueCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
+      : [];
     const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
     const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];

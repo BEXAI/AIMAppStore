@@ -126,5 +126,8 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - User sync middleware (`userSyncMiddleware`) runs after `clerkMiddleware()` — auto-creates a `users` record on first authenticated request, attaches `req.dbUserId` (UUID) for downstream routes
 - Account/profile PATCH routes use atomic upsert (`onConflictDoUpdate`) to prevent race conditions
 - Account PATCH validates input with Zod (URL scheme allowlist, length constraints)
+- Database has explicit secondary indexes on all high-traffic filter columns (see schema files for details)
+- GIN index on `listings.tags` for efficient array overlap queries
+- Featured/trending/wiki routes use targeted IN queries instead of fetching entire tables
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

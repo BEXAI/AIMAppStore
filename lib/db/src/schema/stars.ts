@@ -1,4 +1,4 @@
-import { pgTable, text, uuid, integer, timestamp, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, uuid, integer, timestamp, primaryKey, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -10,6 +10,7 @@ export const starsTable = pgTable("stars", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [
   primaryKey({ columns: [table.userClerkId, table.listingId] }),
+  index("stars_listing_id_idx").on(table.listingId),
 ]);
 
 export const insertStarSchema = createInsertSchema(starsTable).omit({ createdAt: true });

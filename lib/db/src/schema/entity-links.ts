@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -12,7 +12,10 @@ export const entityLinksTable = pgTable("entity_links", {
   targetSlug: text("target_slug").notNull().default(""),
   relationship: text("relationship").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (table) => [
+  index("entity_links_source_idx").on(table.sourceType, table.sourceSlug),
+  index("entity_links_target_idx").on(table.targetType, table.targetSlug),
+]);
 
 export const insertEntityLinkSchema = createInsertSchema(entityLinksTable).omit({
   id: true,

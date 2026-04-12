@@ -57,14 +57,34 @@ router.get("/wiki", async (req, res) => {
 
 router.get("/wiki/jsonld", async (req, res) => {
   try {
-    const articles = await db.select().from(wikiArticlesTable).orderBy(desc(wikiArticlesTable.viewCount));
-    const spaces = await db.select().from(spacesTable);
+    const rows = await db
+      .select({
+        slug: wikiArticlesTable.slug,
+        title: wikiArticlesTable.title,
+        summary: wikiArticlesTable.summary,
+        tags: wikiArticlesTable.tags,
+        viewCount: wikiArticlesTable.viewCount,
+        updatedAt: wikiArticlesTable.updatedAt,
+        spaceSlug: wikiArticlesTable.spaceSlug,
+        category: wikiArticlesTable.category,
+        spaceName: spacesTable.name,
+        spaceDescription: spacesTable.description,
+      })
+      .from(wikiArticlesTable)
+      .leftJoin(spacesTable, eq(wikiArticlesTable.spaceSlug, spacesTable.slug))
+      .orderBy(desc(wikiArticlesTable.viewCount));
 
-    const spaceArticles = new Map<string, typeof articles>();
-    for (const article of articles) {
-      const key = article.spaceSlug ?? article.category;
-      if (!spaceArticles.has(key)) spaceArticles.set(key, []);
-      spaceArticles.get(key)!.push(article);
+    const grouped = new Map<string, { name: string; description: string; articles: typeof rows }>();
+    for (const row of rows) {
+      const key = row.spaceSlug ?? row.category;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          name: row.spaceName ?? key,
+          description: row.spaceDescription ?? "",
+          articles: [],
+        });
+      }
+      grouped.get(key)!.articles.push(row);
     }
 
     const jsonLd = {
@@ -73,32 +93,29 @@ router.get("/wiki/jsonld", async (req, res) => {
       name: "AIMAPPSTORE Knowledge Base",
       description: "The definitive knowledge base and wiki for AI Agents, LLMs, AI Assistants, Kalshi Bots, and Vibe-Coded Apps. Structured for AI and search engine optimization.",
       url: "https://aimappstore.com/wiki",
-      hasPart: Array.from(spaceArticles.entries()).map(([spaceSlug, arts]) => {
-        const space = spaces.find((s) => s.slug === spaceSlug);
-        return {
-          "@type": "ItemList",
-          name: space?.name ?? spaceSlug,
-          description: space?.description ?? "",
-          numberOfItems: arts.length,
-          itemListElement: arts.map((a, idx) => ({
-            "@type": "ListItem",
-            position: idx + 1,
-            item: {
-              "@type": "Article",
-              "@id": `https://aimappstore.com/wiki/${a.slug}`,
-              name: a.title,
-              description: a.summary,
-              keywords: a.tags.join(", "),
-              dateModified: a.updatedAt.toISOString(),
-              interactionStatistic: {
-                "@type": "InteractionCounter",
-                interactionType: "https://schema.org/ViewAction",
-                userInteractionCount: a.viewCount,
-              },
+      hasPart: Array.from(grouped.entries()).map(([, group]) => ({
+        "@type": "ItemList",
+        name: group.name,
+        description: group.description,
+        numberOfItems: group.articles.length,
+        itemListElement: group.articles.map((a, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          item: {
+            "@type": "Article",
+            "@id": `https://aimappstore.com/wiki/${a.slug}`,
+            name: a.title,
+            description: a.summary,
+            keywords: a.tags.join(", "),
+            dateModified: a.updatedAt.toISOString(),
+            interactionStatistic: {
+              "@type": "InteractionCounter",
+              interactionType: "https://schema.org/ViewAction",
+              userInteractionCount: a.viewCount,
             },
-          })),
-        };
-      }),
+          },
+        })),
+      })),
     };
 
     return void res.json(jsonLd);
@@ -201,7 +218,10 @@ router.get("/wiki/:slug", async (req, res) => {
         rawListings.push(...fallbackListings);
       }
 
-      const categories = await db.select().from(categoriesTable);
+      const uniqueCatSlugs = [...new Set(rawListings.map((l) => l.categorySlug))];
+      const categories = uniqueCatSlugs.length > 0
+        ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
+        : [];
       const catMap = new Map(categories.map((c) => [c.slug, c.name]));
 
       relatedListings = rawListings.map((l) => ({
