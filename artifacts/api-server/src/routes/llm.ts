@@ -613,6 +613,7 @@ router.get("/llm/schemas", async (_req, res) => {
           `${BASE_URL}/browse`,
           `${BASE_URL}/wiki`,
           `${BASE_URL}/glossary`,
+          `${BASE_URL}/s/{slug}`,
         ],
       },
       {
