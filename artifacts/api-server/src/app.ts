@@ -2,7 +2,7 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 import { CLERK_PROXY_PATH, clerkProxyMiddleware } from "./middlewares/clerkProxyMiddleware";
 import { userSyncMiddleware } from "./middlewares/userSync";
@@ -83,7 +83,9 @@ const authWriteLimiter = rateLimit({
   message: { error: "Too many requests, please try again later" },
   keyGenerator: (req) => {
     const auth = getAuth(req);
-    return auth?.userId ?? req.ip ?? "unknown";
+    if (auth?.userId) return auth.userId;
+    const ip = req.ip ?? "unknown";
+    return ipKeyGenerator(ip);
   },
 });
 

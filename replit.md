@@ -141,7 +141,8 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - API response caching (TTL cache in `artifacts/api-server/src/utils/cache.ts`) on featured, trending, spaces, glossary, wiki categories, wiki JSON-LD, stats, and categories endpoints; cache invalidation on write operations
 - Full-text search using PostgreSQL `to_tsvector`/`to_tsquery` on listings, wiki, and glossary routes (ILIKE fallback for 1-2 char queries)
 - React.lazy code splitting on all 15 route components with Suspense fallback; ListingCard wrapped in React.memo; all images use `loading="lazy"`; Vite manual chunks for Clerk, Radix UI, React Query
-- Rate limiting: 100 req/min global, 20 req/min writes, 30 req/min search, 60 req/min LLM endpoints (express-rate-limit in app.ts)
+- Rate limiting: 100 req/min global, 20 req/min writes (keyed by userId then IPv6-safe IP), 30 req/min search, 60 req/min LLM endpoints (express-rate-limit v8 with ipKeyGenerator in app.ts)
+- Build script excludes mockup-sandbox (dev-only); Vite config uses sensible defaults for PORT/BASE_PATH when env vars are absent (build mode)
 - LLM Knowledge API (`/api/llm/*`) — purpose-built endpoints for AI system consumption with `schema_version`, citation URLs, and full content; 10-min cache TTL
 - Helmet security headers (HSTS, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection)
 - URL scheme validation (http/https only) on all routes that accept URLs — shared utility at `artifacts/api-server/src/utils/validation.ts`
