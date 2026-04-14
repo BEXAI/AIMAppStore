@@ -45,7 +45,11 @@ const allowedOrigins = process.env.REPLIT_DEV_DOMAIN
       new RegExp(`https://.*\\.replit\\.dev$`),
       new RegExp(`https://.*\\.replit\\.app$`),
     ]
-  : true;
+  : [
+      new RegExp(`https://.*\\.replit\\.app$`),
+      new RegExp(`https://.*\\.replit\\.dev$`),
+      /^https:\/\/(www\.)?aimappstore\.com$/,
+    ];
 app.use(cors({ credentials: true, origin: allowedOrigins }));
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));

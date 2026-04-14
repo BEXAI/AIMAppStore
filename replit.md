@@ -100,8 +100,10 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - robots.txt allowing GPTBot, ChatGPT-User, Claude-Web, ClaudeBot, Googlebot, PerplexityBot, Bytespider; sitemap URL uses canonical domain
 - Health endpoint validates DB connectivity (returns 503 if unavailable)
 - Request body size limit (1MB) on API server
-- SPA routing with catch-all rewrite for static deployment
+- SPA routing with catch-all rewrite for static deployment (configured in artifact.toml `[[services.production.rewrites]]`)
 - Clerk FAPI proxy for production auth on custom domains
+- Production DB migration runs automatically during deployment build (Drizzle push + FTS indexes in API server artifact.toml)
+- CORS hardened for production: explicit allowlist for `.replit.app`, `.replit.dev`, and `aimappstore.com` origins
 - License badges on listing cards (green shield with license name)
 - Report Content mailto link on listing detail pages
 - Footer links to Sources, Legal (TOS/Privacy/DMCA), and Roadmap pages
