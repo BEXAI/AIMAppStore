@@ -1,5 +1,4 @@
 import { pgTable, text, serial, integer, boolean, numeric, timestamp, jsonb, index, customType } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -33,7 +32,7 @@ export const listingsTable = pgTable("listings", {
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-  searchTsv: tsvector("search_tsv").generatedAlwaysAs(sql`(setweight(to_tsvector('english', immutable_unaccent(coalesce(title, ''))), 'A') || setweight(to_tsvector('english', immutable_unaccent(coalesce(description, ''))), 'B'))`),
+  searchTsv: tsvector("search_tsv"),
 }, (table) => [
   index("listings_category_slug_idx").on(table.categorySlug),
   index("listings_space_slug_idx").on(table.spaceSlug),
