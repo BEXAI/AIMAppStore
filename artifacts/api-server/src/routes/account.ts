@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { usersTable, sellersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { usersTable, sellersTable, listingsTable, categoriesTable, spacesTable } from "@workspace/db";
+import { eq, desc, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { z } from "zod";
 
@@ -139,6 +139,46 @@ router.patch("/account/me", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error updating account");
+    return void res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/account/me/listings", async (req, res) => {
+  const auth = getAuth(req);
+  const clerkId = auth?.userId;
+  if (!clerkId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const listings = await db
+      .select()
+      .from(listingsTable)
+      .where(eq(listingsTable.sellerClerkId, clerkId))
+      .orderBy(desc(listingsTable.createdAt));
+
+    const uniqueCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
+      : [];
+    const catMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+    const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const spaces = uniqueSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, uniqueSpaceSlugs))
+      : [];
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
+
+    const result = listings.map((l) => ({
+      ...l,
+      price: l.price ? parseFloat(l.price) : null,
+      category: l.spaceSlug && spaceMap.has(l.spaceSlug) ? spaceMap.get(l.spaceSlug)! : catMap.get(l.categorySlug) ?? l.categorySlug,
+      space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
+    }));
+
+    return void res.json(result);
+  } catch (err) {
+    req.log.error({ err }, "Error fetching user listings");
     return void res.status(500).json({ error: "Internal server error" });
   }
 });

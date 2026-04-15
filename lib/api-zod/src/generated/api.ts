@@ -896,3 +896,51 @@ export const UpdateMyAccountResponse = zod.object({
     ])
     .optional(),
 });
+
+/**
+ * Returns all listings created by the authenticated user
+ * @summary Get current user's listings
+ */
+export const GetMyListingsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  slug: zod.string(),
+  description: zod.string(),
+  longDescription: zod.string().nullish(),
+  category: zod.string(),
+  categorySlug: zod.string(),
+  tags: zod.array(zod.string()),
+  price: zod.number().nullish(),
+  isFree: zod.boolean(),
+  demoUrl: zod.string().nullish(),
+  repoUrl: zod.string().nullish(),
+  imageUrl: zod.string().nullish(),
+  screenshots: zod.array(zod.string()).optional(),
+  sellerClerkId: zod.string(),
+  sellerName: zod.string(),
+  sellerAvatarUrl: zod.string().nullish(),
+  starCount: zod.number(),
+  isFeatured: zod.boolean(),
+  status: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  space: zod
+    .object({
+      slug: zod.string().optional(),
+      name: zod.string().optional(),
+    })
+    .nullish(),
+  metadata: zod.record(zod.string(), zod.unknown()).nullish(),
+  jsonLd: zod.record(zod.string(), zod.unknown()).optional(),
+  crossReferences: zod
+    .array(
+      zod.object({
+        type: zod.string(),
+        slug: zod.string(),
+        id: zod.number().optional(),
+        relationship: zod.string(),
+      }),
+    )
+    .optional(),
+});
+export const GetMyListingsResponse = zod.array(GetMyListingsResponseItem);

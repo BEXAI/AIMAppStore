@@ -381,11 +381,12 @@ router.post("/listings", async (req, res) => {
     const resolvedSpaceSlug = spaceSlug ?? categorySlug;
 
     const [seller] = await db
-      .select({ displayName: sellersTable.displayName, userId: sellersTable.userId })
+      .select({ displayName: sellersTable.displayName, userId: sellersTable.userId, avatarUrl: sellersTable.avatarUrl })
       .from(sellersTable)
       .where(eq(sellersTable.clerkUserId, userId))
       .limit(1);
     const sellerName = seller?.displayName ?? "Unknown";
+    const sellerAvatarUrl = seller?.avatarUrl ?? null;
 
     if (seller && !seller.userId && req.dbUserId) {
       await db
@@ -416,6 +417,7 @@ router.post("/listings", async (req, res) => {
         imageUrl: imageUrl ?? null,
         sellerClerkId: userId,
         sellerName,
+        sellerAvatarUrl,
         screenshots: [],
         status: "active",
         metadata: metadata ?? null,

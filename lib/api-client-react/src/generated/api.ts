@@ -2368,3 +2368,79 @@ export const useUpdateMyAccount = <
 > => {
   return useMutation(getUpdateMyAccountMutationOptions(options));
 };
+
+/**
+ * Returns all listings created by the authenticated user
+ * @summary Get current user's listings
+ */
+export const getGetMyListingsUrl = () => {
+  return `/api/account/me/listings`;
+};
+
+export const getMyListings = async (
+  options?: RequestInit,
+): Promise<Listing[]> => {
+  return customFetch<Listing[]>(getGetMyListingsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyListingsQueryKey = () => {
+  return [`/api/account/me/listings`] as const;
+};
+
+export const getGetMyListingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyListings>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyListings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyListingsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyListings>>> = ({
+    signal,
+  }) => getMyListings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyListings>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyListingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyListings>>
+>;
+export type GetMyListingsQueryError = ErrorType<Error>;
+
+/**
+ * @summary Get current user's listings
+ */
+
+export function useGetMyListings<
+  TData = Awaited<ReturnType<typeof getMyListings>>,
+  TError = ErrorType<Error>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyListings>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyListingsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
