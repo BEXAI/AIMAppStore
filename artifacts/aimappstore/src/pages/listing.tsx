@@ -176,7 +176,7 @@ export default function Listing() {
           </div>
         ) : (
           <div className="h-[200px] md:h-[300px] w-full flex items-center justify-center bg-black">
-            <h1 className="text-6xl font-display font-black text-white/10 uppercase tracking-widest">{listing.categorySlug}</h1>
+            <h1 className="text-6xl font-display font-black text-[hsl(225,80%,55%)]/25 uppercase tracking-widest">{listing.categorySlug}</h1>
           </div>
         )}
       </div>
