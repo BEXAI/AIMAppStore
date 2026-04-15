@@ -9,7 +9,7 @@ import {
   tagsTable,
   entityLinksTable,
 } from "@workspace/db";
-import { eq, sql, inArray } from "drizzle-orm";
+import { eq, sql, inArray, and } from "drizzle-orm";
 import slugify from "slugify";
 
 const urlField = z
@@ -105,241 +105,263 @@ export const BulkImportPayloadSchema = z.object({
 
 export type BulkImportPayload = z.infer<typeof BulkImportPayloadSchema>;
 
+interface EntityCounts {
+  created: number;
+  updated: number;
+  skipped: number;
+  total: number;
+}
+
 export interface ImportSummary {
-  categories: { created: number; updated: number; total: number };
-  spaces: { created: number; updated: number; total: number };
-  listings: { created: number; updated: number; total: number };
-  wikiArticles: { created: number; updated: number; total: number };
-  glossaryTerms: { created: number; updated: number; total: number };
-  entityLinks: { created: number; total: number };
-  tags: { created: number; updated: number; total: number };
+  categories: EntityCounts;
+  spaces: EntityCounts;
+  listings: EntityCounts;
+  wikiArticles: EntityCounts;
+  glossaryTerms: EntityCounts;
+  entityLinks: EntityCounts;
+  tags: EntityCounts;
 }
 
 function makeListingSlug(title: string): string {
   return slugify(title, { lower: true, strict: true });
 }
 
+function zeroCounts(total: number): EntityCounts {
+  return { created: 0, updated: 0, skipped: 0, total };
+}
+
 export async function executeBulkImport(payload: BulkImportPayload): Promise<ImportSummary> {
   const summary: ImportSummary = {
-    categories: { created: 0, updated: 0, total: payload.categories.length },
-    spaces: { created: 0, updated: 0, total: payload.spaces.length },
-    listings: { created: 0, updated: 0, total: payload.listings.length },
-    wikiArticles: { created: 0, updated: 0, total: payload.wikiArticles.length },
-    glossaryTerms: { created: 0, updated: 0, total: payload.glossaryTerms.length },
-    entityLinks: { created: 0, total: payload.entityLinks.length },
-    tags: { created: 0, updated: 0, total: payload.tags.length },
+    categories: zeroCounts(payload.categories.length),
+    spaces: zeroCounts(payload.spaces.length),
+    listings: zeroCounts(payload.listings.length),
+    wikiArticles: zeroCounts(payload.wikiArticles.length),
+    glossaryTerms: zeroCounts(payload.glossaryTerms.length),
+    entityLinks: zeroCounts(payload.entityLinks.length),
+    tags: zeroCounts(payload.tags.length),
   };
 
   await db.transaction(async (tx) => {
-    if (payload.categories.length > 0) {
-      for (const cat of payload.categories) {
-        const [existing] = await tx.select({ id: categoriesTable.id }).from(categoriesTable).where(eq(categoriesTable.slug, cat.slug)).limit(1);
-        if (existing) {
-          await tx.update(categoriesTable).set({ name: cat.name, description: cat.description, icon: cat.icon }).where(eq(categoriesTable.slug, cat.slug));
-          summary.categories.updated++;
-        } else {
-          await tx.insert(categoriesTable).values({ slug: cat.slug, name: cat.name, description: cat.description, icon: cat.icon });
-          summary.categories.created++;
-        }
+    for (const cat of payload.categories) {
+      const [existing] = await tx.select({ id: categoriesTable.id }).from(categoriesTable).where(eq(categoriesTable.slug, cat.slug)).limit(1);
+      if (existing) {
+        await tx.update(categoriesTable).set({ name: cat.name, description: cat.description, icon: cat.icon }).where(eq(categoriesTable.slug, cat.slug));
+        summary.categories.updated++;
+      } else {
+        await tx.insert(categoriesTable).values({ slug: cat.slug, name: cat.name, description: cat.description, icon: cat.icon });
+        summary.categories.created++;
       }
     }
 
-    if (payload.spaces.length > 0) {
-      for (const sp of payload.spaces) {
-        const [existing] = await tx.select({ id: spacesTable.id }).from(spacesTable).where(eq(spacesTable.slug, sp.slug)).limit(1);
-        if (existing) {
-          await tx.update(spacesTable).set({
-            name: sp.name,
-            description: sp.description,
-            sidebarContent: sp.sidebarContent ?? null,
-            icon: sp.icon,
-            color: sp.color ?? null,
-            isDefault: sp.isDefault,
-            bannerImageUrl: sp.bannerImageUrl ?? null,
-          }).where(eq(spacesTable.slug, sp.slug));
-          summary.spaces.updated++;
-        } else {
-          await tx.insert(spacesTable).values({
-            slug: sp.slug,
-            name: sp.name,
-            description: sp.description,
-            sidebarContent: sp.sidebarContent ?? null,
-            icon: sp.icon,
-            color: sp.color ?? null,
-            isDefault: sp.isDefault,
-            bannerImageUrl: sp.bannerImageUrl ?? null,
-          });
-          summary.spaces.created++;
-        }
+    for (const sp of payload.spaces) {
+      const [existing] = await tx.select({ id: spacesTable.id }).from(spacesTable).where(eq(spacesTable.slug, sp.slug)).limit(1);
+      if (existing) {
+        await tx.update(spacesTable).set({
+          name: sp.name,
+          description: sp.description,
+          sidebarContent: sp.sidebarContent ?? null,
+          icon: sp.icon,
+          color: sp.color ?? null,
+          isDefault: sp.isDefault,
+          bannerImageUrl: sp.bannerImageUrl ?? null,
+        }).where(eq(spacesTable.slug, sp.slug));
+        summary.spaces.updated++;
+      } else {
+        await tx.insert(spacesTable).values({
+          slug: sp.slug,
+          name: sp.name,
+          description: sp.description,
+          sidebarContent: sp.sidebarContent ?? null,
+          icon: sp.icon,
+          color: sp.color ?? null,
+          isDefault: sp.isDefault,
+          bannerImageUrl: sp.bannerImageUrl ?? null,
+        });
+        summary.spaces.created++;
       }
     }
 
-    if (payload.tags.length > 0) {
-      for (const tag of payload.tags) {
-        const tagSlug = tag.slug ?? slugify(tag.name, { lower: true, strict: true });
-        const [existing] = await tx.select({ id: tagsTable.id }).from(tagsTable).where(eq(tagsTable.slug, tagSlug)).limit(1);
-        if (existing) {
-          summary.tags.updated++;
-        } else {
-          await tx.insert(tagsTable).values({ name: tag.name, slug: tagSlug }).onConflictDoNothing();
-          summary.tags.created++;
-        }
+    for (const tag of payload.tags) {
+      const tagSlug = tag.slug ?? slugify(tag.name, { lower: true, strict: true });
+      const [existing] = await tx.select({ id: tagsTable.id }).from(tagsTable).where(eq(tagsTable.slug, tagSlug)).limit(1);
+      if (existing) {
+        summary.tags.updated++;
+      } else {
+        await tx.insert(tagsTable).values({ name: tag.name, slug: tagSlug }).onConflictDoNothing();
+        summary.tags.created++;
       }
     }
 
-    if (payload.listings.length > 0) {
-      for (const listing of payload.listings) {
-        const listingSlug = listing.slug ?? makeListingSlug(listing.title);
-        const resolvedSpaceSlug = listing.spaceSlug ?? listing.categorySlug;
-        const priceStr = listing.price != null ? String(listing.price) : null;
+    for (const listing of payload.listings) {
+      const listingSlug = listing.slug ?? makeListingSlug(listing.title);
+      const resolvedSpaceSlug = listing.spaceSlug ?? listing.categorySlug;
+      const priceStr = listing.price != null ? String(listing.price) : null;
 
-        const [existing] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, listingSlug)).limit(1);
-        if (existing) {
-          await tx.update(listingsTable).set({
-            title: listing.title,
-            description: listing.description,
-            longDescription: listing.longDescription ?? null,
-            categorySlug: listing.categorySlug,
-            spaceSlug: resolvedSpaceSlug,
-            tags: listing.tags,
-            price: priceStr,
-            isFree: listing.isFree,
-            demoUrl: listing.demoUrl ?? null,
-            repoUrl: listing.repoUrl ?? null,
-            imageUrl: listing.imageUrl ?? null,
-            screenshots: listing.screenshots,
-            sellerName: listing.sellerName,
-            sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
-            starCount: listing.starCount,
-            isFeatured: listing.isFeatured,
-            metadata: listing.metadata ?? null,
-          }).where(eq(listingsTable.slug, listingSlug));
-          summary.listings.updated++;
-        } else {
-          await tx.insert(listingsTable).values({
-            title: listing.title,
-            slug: listingSlug,
-            description: listing.description,
-            longDescription: listing.longDescription ?? null,
-            categorySlug: listing.categorySlug,
-            spaceSlug: resolvedSpaceSlug,
-            tags: listing.tags,
-            price: priceStr,
-            isFree: listing.isFree,
-            demoUrl: listing.demoUrl ?? null,
-            repoUrl: listing.repoUrl ?? null,
-            imageUrl: listing.imageUrl ?? null,
-            screenshots: listing.screenshots,
-            sellerClerkId: listing.sellerClerkId,
-            sellerName: listing.sellerName,
-            sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
-            starCount: listing.starCount,
-            isFeatured: listing.isFeatured,
-            status: "active",
-            metadata: listing.metadata ?? null,
-          });
-          summary.listings.created++;
-        }
+      const [existing] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, listingSlug)).limit(1);
+      if (existing) {
+        await tx.update(listingsTable).set({
+          title: listing.title,
+          description: listing.description,
+          longDescription: listing.longDescription ?? null,
+          categorySlug: listing.categorySlug,
+          spaceSlug: resolvedSpaceSlug,
+          tags: listing.tags,
+          price: priceStr,
+          isFree: listing.isFree,
+          demoUrl: listing.demoUrl ?? null,
+          repoUrl: listing.repoUrl ?? null,
+          imageUrl: listing.imageUrl ?? null,
+          screenshots: listing.screenshots,
+          sellerName: listing.sellerName,
+          sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
+          starCount: listing.starCount,
+          isFeatured: listing.isFeatured,
+          metadata: listing.metadata ?? null,
+        }).where(eq(listingsTable.slug, listingSlug));
+        summary.listings.updated++;
+      } else {
+        await tx.insert(listingsTable).values({
+          title: listing.title,
+          slug: listingSlug,
+          description: listing.description,
+          longDescription: listing.longDescription ?? null,
+          categorySlug: listing.categorySlug,
+          spaceSlug: resolvedSpaceSlug,
+          tags: listing.tags,
+          price: priceStr,
+          isFree: listing.isFree,
+          demoUrl: listing.demoUrl ?? null,
+          repoUrl: listing.repoUrl ?? null,
+          imageUrl: listing.imageUrl ?? null,
+          screenshots: listing.screenshots,
+          sellerClerkId: listing.sellerClerkId,
+          sellerName: listing.sellerName,
+          sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
+          starCount: listing.starCount,
+          isFeatured: listing.isFeatured,
+          status: "active",
+          metadata: listing.metadata ?? null,
+        });
+        summary.listings.created++;
       }
     }
 
-    if (payload.wikiArticles.length > 0) {
-      for (const article of payload.wikiArticles) {
-        const [existing] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, article.slug)).limit(1);
-        if (existing) {
-          await tx.update(wikiArticlesTable).set({
-            title: article.title,
-            summary: article.summary,
-            content: article.content,
-            category: article.category,
-            spaceSlug: article.spaceSlug ?? null,
-            tags: article.tags,
-            icon: article.icon,
-            relatedSlugs: article.relatedSlugs,
-            relatedCategorySlug: article.relatedCategorySlug ?? null,
-          }).where(eq(wikiArticlesTable.slug, article.slug));
-          summary.wikiArticles.updated++;
-        } else {
-          await tx.insert(wikiArticlesTable).values({
-            slug: article.slug,
-            title: article.title,
-            summary: article.summary,
-            content: article.content,
-            category: article.category,
-            spaceSlug: article.spaceSlug ?? null,
-            tags: article.tags,
-            icon: article.icon,
-            relatedSlugs: article.relatedSlugs,
-            relatedCategorySlug: article.relatedCategorySlug ?? null,
-          });
-          summary.wikiArticles.created++;
-        }
+    for (const article of payload.wikiArticles) {
+      const [existing] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, article.slug)).limit(1);
+      if (existing) {
+        await tx.update(wikiArticlesTable).set({
+          title: article.title,
+          summary: article.summary,
+          content: article.content,
+          category: article.category,
+          spaceSlug: article.spaceSlug ?? null,
+          tags: article.tags,
+          icon: article.icon,
+          relatedSlugs: article.relatedSlugs,
+          relatedCategorySlug: article.relatedCategorySlug ?? null,
+        }).where(eq(wikiArticlesTable.slug, article.slug));
+        summary.wikiArticles.updated++;
+      } else {
+        await tx.insert(wikiArticlesTable).values({
+          slug: article.slug,
+          title: article.title,
+          summary: article.summary,
+          content: article.content,
+          category: article.category,
+          spaceSlug: article.spaceSlug ?? null,
+          tags: article.tags,
+          icon: article.icon,
+          relatedSlugs: article.relatedSlugs,
+          relatedCategorySlug: article.relatedCategorySlug ?? null,
+        });
+        summary.wikiArticles.created++;
       }
     }
 
-    if (payload.glossaryTerms.length > 0) {
-      for (const term of payload.glossaryTerms) {
-        const [existing] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, term.slug)).limit(1);
-        if (existing) {
-          await tx.update(glossaryTermsTable).set({
-            term: term.term,
-            definition: term.definition,
-            spaceSlug: term.spaceSlug ?? null,
-            relatedWikiSlugs: term.relatedWikiSlugs,
-          }).where(eq(glossaryTermsTable.slug, term.slug));
-          summary.glossaryTerms.updated++;
-        } else {
-          await tx.insert(glossaryTermsTable).values({
-            slug: term.slug,
-            term: term.term,
-            definition: term.definition,
-            spaceSlug: term.spaceSlug ?? null,
-            relatedWikiSlugs: term.relatedWikiSlugs,
-          });
-          summary.glossaryTerms.created++;
-        }
+    for (const term of payload.glossaryTerms) {
+      const [existing] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, term.slug)).limit(1);
+      if (existing) {
+        await tx.update(glossaryTermsTable).set({
+          term: term.term,
+          definition: term.definition,
+          spaceSlug: term.spaceSlug ?? null,
+          relatedWikiSlugs: term.relatedWikiSlugs,
+        }).where(eq(glossaryTermsTable.slug, term.slug));
+        summary.glossaryTerms.updated++;
+      } else {
+        await tx.insert(glossaryTermsTable).values({
+          slug: term.slug,
+          term: term.term,
+          definition: term.definition,
+          spaceSlug: term.spaceSlug ?? null,
+          relatedWikiSlugs: term.relatedWikiSlugs,
+        });
+        summary.glossaryTerms.created++;
       }
     }
 
-    if (payload.entityLinks.length > 0) {
-      for (const link of payload.entityLinks) {
-        let sourceId = 0;
-        let targetId = 0;
+    for (const link of payload.entityLinks) {
+      let sourceId = 0;
+      let targetId = 0;
 
-        if (link.sourceType === "listing") {
-          const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, link.sourceSlug)).limit(1);
-          sourceId = r?.id ?? 0;
-        } else if (link.sourceType === "wiki") {
-          const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, link.sourceSlug)).limit(1);
-          sourceId = r?.id ?? 0;
-        } else if (link.sourceType === "glossary") {
-          const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, link.sourceSlug)).limit(1);
-          sourceId = r?.id ?? 0;
-        }
+      if (link.sourceType === "listing") {
+        const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, link.sourceSlug)).limit(1);
+        sourceId = r?.id ?? 0;
+      } else if (link.sourceType === "wiki") {
+        const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, link.sourceSlug)).limit(1);
+        sourceId = r?.id ?? 0;
+      } else if (link.sourceType === "glossary") {
+        const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, link.sourceSlug)).limit(1);
+        sourceId = r?.id ?? 0;
+      }
 
-        if (link.targetType === "listing") {
-          const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, link.targetSlug)).limit(1);
-          targetId = r?.id ?? 0;
-        } else if (link.targetType === "wiki") {
-          const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, link.targetSlug)).limit(1);
-          targetId = r?.id ?? 0;
-        } else if (link.targetType === "glossary") {
-          const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, link.targetSlug)).limit(1);
-          targetId = r?.id ?? 0;
-        }
+      if (link.targetType === "listing") {
+        const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, link.targetSlug)).limit(1);
+        targetId = r?.id ?? 0;
+      } else if (link.targetType === "wiki") {
+        const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, link.targetSlug)).limit(1);
+        targetId = r?.id ?? 0;
+      } else if (link.targetType === "glossary") {
+        const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, link.targetSlug)).limit(1);
+        targetId = r?.id ?? 0;
+      }
 
-        if (sourceId > 0 && targetId > 0) {
-          await tx.insert(entityLinksTable).values({
-            sourceType: link.sourceType,
-            sourceId,
-            sourceSlug: link.sourceSlug,
-            targetType: link.targetType,
-            targetId,
-            targetSlug: link.targetSlug,
-            relationship: link.relationship,
-          }).onConflictDoNothing();
-          summary.entityLinks.created++;
-        }
+      if (sourceId === 0 || targetId === 0) {
+        summary.entityLinks.skipped++;
+        continue;
+      }
+
+      const [existingLink] = await tx
+        .select({ id: entityLinksTable.id })
+        .from(entityLinksTable)
+        .where(
+          and(
+            eq(entityLinksTable.sourceType, link.sourceType),
+            eq(entityLinksTable.sourceSlug, link.sourceSlug),
+            eq(entityLinksTable.targetType, link.targetType),
+            eq(entityLinksTable.targetSlug, link.targetSlug),
+            eq(entityLinksTable.relationship, link.relationship),
+          ),
+        )
+        .limit(1);
+
+      if (existingLink) {
+        await tx.update(entityLinksTable).set({
+          sourceId,
+          targetId,
+        }).where(eq(entityLinksTable.id, existingLink.id));
+        summary.entityLinks.updated++;
+      } else {
+        await tx.insert(entityLinksTable).values({
+          sourceType: link.sourceType,
+          sourceId,
+          sourceSlug: link.sourceSlug,
+          targetType: link.targetType,
+          targetId,
+          targetSlug: link.targetSlug,
+          relationship: link.relationship,
+        });
+        summary.entityLinks.created++;
       }
     }
 
