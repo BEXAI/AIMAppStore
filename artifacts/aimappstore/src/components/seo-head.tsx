@@ -1,18 +1,24 @@
 import { useEffect } from "react";
 
 const BASE_URL = "https://aimappstore.com";
+const DEFAULT_OG_IMAGE = `${BASE_URL}/opengraph.jpg`;
 
 interface SeoHeadProps {
   title: string;
   description: string;
   path: string;
   type?: string;
+  ogImage?: string;
+  keywords?: string[];
+  publishedTime?: string;
+  modifiedTime?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-export function SeoHead({ title, description, path, type = "website", jsonLd }: SeoHeadProps) {
+export function SeoHead({ title, description, path, type = "website", ogImage, keywords, publishedTime, modifiedTime, jsonLd }: SeoHeadProps) {
   const fullTitle = title.includes("AIMAPPSTORE") ? title : `${title} | AIMAPPSTORE`;
   const canonicalUrl = `${BASE_URL}${path}`;
+  const imageUrl = ogImage || DEFAULT_OG_IMAGE;
 
   useEffect(() => {
     document.title = fullTitle;
@@ -27,13 +33,40 @@ export function SeoHead({ title, description, path, type = "website", jsonLd }: 
       el.setAttribute("content", content);
     };
 
+    const removeMeta = (attr: string, key: string) => {
+      const el = document.querySelector(`meta[${attr}="${key}"]`);
+      if (el) el.remove();
+    };
+
     setMeta("name", "description", description);
     setMeta("property", "og:title", fullTitle);
     setMeta("property", "og:description", description);
     setMeta("property", "og:url", canonicalUrl);
     setMeta("property", "og:type", type);
+    setMeta("property", "og:image", imageUrl);
+    setMeta("property", "og:site_name", "AIMAPPSTORE");
+    setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", fullTitle);
     setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", imageUrl);
+
+    if (keywords && keywords.length > 0) {
+      setMeta("name", "keywords", keywords.join(", "));
+    } else {
+      removeMeta("name", "keywords");
+    }
+
+    if (type === "article" && publishedTime) {
+      setMeta("property", "article:published_time", publishedTime);
+    } else {
+      removeMeta("property", "article:published_time");
+    }
+
+    if (type === "article" && modifiedTime) {
+      setMeta("property", "article:modified_time", modifiedTime);
+    } else {
+      removeMeta("property", "article:modified_time");
+    }
 
     let canonical = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
     if (!canonical) {
@@ -46,7 +79,7 @@ export function SeoHead({ title, description, path, type = "website", jsonLd }: 
     return () => {
       document.title = "AIMAPPSTORE — Discover AI Agents, Bots & Tools";
     };
-  }, [fullTitle, description, canonicalUrl, type]);
+  }, [fullTitle, description, canonicalUrl, type, imageUrl, keywords, publishedTime, modifiedTime]);
 
   useEffect(() => {
     if (!jsonLd) return;

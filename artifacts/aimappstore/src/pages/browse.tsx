@@ -156,6 +156,7 @@ export default function Browse() {
         title="Browse AI Tools"
         description="Browse all AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants on AIMAPPSTORE."
         path="/browse"
+        keywords={["browse AI tools", "AI agents", "Kalshi bots", "vibe-coded apps", "AI assistants", "AI marketplace"]}
         jsonLd={[breadcrumbs, ...browseLd]}
       />
       <Navbar />

@@ -6,8 +6,10 @@ import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 import { CLERK_PROXY_PATH, clerkProxyMiddleware } from "./middlewares/clerkProxyMiddleware";
 import { userSyncMiddleware } from "./middlewares/userSync";
+import { botSeoMiddleware } from "./middlewares/botSeo";
 import router from "./routes";
 import robotsRouter from "./routes/robots";
+import llmRouter from "./routes/llm";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
@@ -221,7 +223,20 @@ app.get("/.well-known/ai-plugin.json", (_req, res) => {
   });
 });
 
+app.get("/.well-known/security.txt", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=86400");
+  const securityTxt = [
+    "Contact: mailto:support@aimappstore.com",
+    "Preferred-Languages: en",
+    "Canonical: https://aimappstore.com/.well-known/security.txt",
+    `Expires: ${new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString()}`,
+  ].join("\n");
+  return void res.type("text/plain").send(securityTxt);
+});
+
+app.use(botSeoMiddleware);
 app.use(robotsRouter);
+app.use(llmRouter);
 app.use("/api", router);
 
 export default app;

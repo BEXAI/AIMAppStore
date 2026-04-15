@@ -89,16 +89,33 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `GET /api/llm/answer?q=...` — FTS-powered question-answering with ranked, citation-ready chunks
 - `GET /api/llm/schemas` — Machine-readable catalog of LLM API endpoints
 - `GET /.well-known/ai-plugin.json` — AI plugin manifest for LLM agent discovery
-- `GET /robots.txt` — Robots.txt for crawlers (served at root, not under /api)
+- `GET /robots.txt` — Robots.txt for crawlers with AI bot crawl-delay directives
+- `GET /llms.txt` — Standard AI discovery file for LLM systems
+- `GET /llms-full.txt` — Comprehensive AI-readable content dump (all spaces, articles, glossary, listings)
+- `GET /.well-known/security.txt` — Security contact info
+- `GET /api/sitemap.xml` — Sitemap index pointing to 6 sub-sitemaps
+- `GET /api/sitemap-static.xml` — Static pages sitemap
+- `GET /api/sitemap-listings.xml` — Listings sitemap with image extensions
+- `GET /api/sitemap-wiki.xml` — Wiki articles sitemap
+- `GET /api/sitemap-glossary.xml` — Glossary terms sitemap
+- `GET /api/sitemap-spaces.xml` — Spaces sitemap
+- `GET /api/sitemap-categories.xml` — Categories sitemap
+- `POST /api/seo/indexnow` — Submit URLs to IndexNow for instant Bing/Yandex indexing
+- `GET /api/seo/indexnow/ping` — Generate list of recently-updated URLs for IndexNow
+- `GET /api/seo/validate` — Comprehensive SEO audit checking all content for issues
 - `POST /api/admin/import` — Bulk data import endpoint (ADMIN_API_KEY auth via X-Admin-Api-Key header, supports `?dryRun=true`, 10MB body limit, 5 req/min rate limit). Upserts categories, spaces, listings, wiki articles, glossary terms, tags, entity links in a single transaction with automatic count recalculation.
 
 ## Production Features
 
 - Error boundary wraps entire React app for graceful crash recovery
-- **SeoHead component** (`src/components/seo-head.tsx`) manages document.title, meta description, OG/Twitter meta, canonical URL, and JSON-LD injection on all pages
-- **Structured data (JSON-LD)**: WebSite + Organization + SearchAction (home), CollectionPage (browse/wiki/glossary/spaces), BreadcrumbList (all detail/section pages), SoftwareApplication (listings), Article (wiki), DefinedTerm/DefinedTermSet (glossary), FAQPage (auto-detected from wiki headings ending with `?`)
-- XML sitemap with Google Image Extensions (`xmlns:image`) for listing images/screenshots
-- robots.txt allowing GPTBot, ChatGPT-User, Claude-Web, ClaudeBot, Googlebot, PerplexityBot, Bytespider; sitemap URL uses canonical domain
+- **SeoHead component** (`src/components/seo-head.tsx`) manages document.title, meta description, OG/Twitter meta (including per-page og:image, twitter:image, keywords, article:published_time, article:modified_time), canonical URL, and JSON-LD injection on all pages
+- **Structured data (JSON-LD)**: WebSite + Organization + SearchAction (home), CollectionPage + ItemList (browse/spaces), BreadcrumbList (all detail/section pages), SoftwareApplication (listings), Article (wiki), DefinedTerm/DefinedTermSet (glossary), FAQPage (auto-detected from wiki headings ending with `?`)
+- **Server-side bot meta injection** (`middlewares/botSeo.ts`) — detects 30+ bot User-Agents (Googlebot, GPTBot, ClaudeBot, social media crawlers) and serves fully rendered HTML with per-page meta tags, OG tags, and JSON-LD structured data for SPA pages
+- **Sitemap index** with 6 sub-sitemaps (static, listings, wiki, glossary, spaces, categories) + Google Image Extensions
+- robots.txt with AI bot crawl-delay directives; allows GPTBot, ChatGPT-User, Claude-Web, ClaudeBot, Googlebot, GoogleOther, PerplexityBot, Bytespider, Applebot, Meta-ExternalAgent, cohere-ai
+- **llms.txt** and **llms-full.txt** — standard AI discovery files for LLM systems
+- **IndexNow** endpoint for instant Bing/Yandex URL indexing
+- **SEO validation** endpoint (`/api/seo/validate`) — audits all content for SEO issues
 - Health endpoint validates DB connectivity (returns 503 if unavailable)
 - Request body size limit (1MB) on API server
 - SPA routing with catch-all rewrite for static deployment (configured in artifact.toml `[[services.production.rewrites]]`)

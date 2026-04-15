@@ -12,6 +12,7 @@ import glossaryRouter from "./glossary";
 import sitemapRouter from "./sitemap";
 import llmRouter from "./llm";
 import adminRouter from "./admin";
+import seoRouter from "./seo";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(glossaryRouter);
 router.use(sitemapRouter);
 router.use(llmRouter);
 router.use(adminRouter);
+router.use(seoRouter);
 
 export default router;

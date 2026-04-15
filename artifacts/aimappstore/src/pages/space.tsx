@@ -45,16 +45,34 @@ export default function SpacePage() {
 
   const spaceLd = useMemo(() => {
     if (!space) return null;
-    return {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "@id": `https://aimappstore.com/s/${space.slug}`,
-      name: space.name ?? `s/${space.slug}`,
-      description: space.description,
-      url: `https://aimappstore.com/s/${space.slug}`,
-      isPartOf: { "@id": "https://aimappstore.com/#website" },
-    };
-  }, [space]);
+    const items: Record<string, unknown>[] = [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "@id": `https://aimappstore.com/s/${space.slug}`,
+        name: space.name ?? `s/${space.slug}`,
+        description: space.description,
+        url: `https://aimappstore.com/s/${space.slug}`,
+        isPartOf: { "@id": "https://aimappstore.com/#website" },
+        numberOfItems: space.listingCount,
+      },
+    ];
+    if (listingsData?.listings && listingsData.listings.length > 0) {
+      items.push({
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `${space.name ?? space.slug} Tools`,
+        numberOfItems: space.listingCount,
+        itemListElement: listingsData.listings.map((l, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: l.title,
+          url: `https://aimappstore.com/listing/${l.id}`,
+        })),
+      });
+    }
+    return items;
+  }, [space, listingsData]);
 
   if (isLoading) {
     return (
@@ -98,7 +116,8 @@ export default function SpacePage() {
         title={`s/${space.slug}`}
         description={space.description}
         path={`/s/${space.slug}`}
-        jsonLd={[breadcrumbsLd, ...(spaceLd ? [spaceLd] : [])]}
+        keywords={[`s/${space.slug}`, space.name ?? space.slug, "AI tools", "AI agents"].filter(Boolean) as string[]}
+        jsonLd={[breadcrumbsLd, ...(spaceLd ?? [])]}
       />
       <Navbar />
 

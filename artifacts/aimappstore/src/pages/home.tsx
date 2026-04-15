@@ -45,6 +45,7 @@ export default function Home() {
         title="AIMAPPSTORE — Discover AI Agents, Bots & Tools"
         description="The marketplace for AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants. Discover, share, and trade tools shaping the AI frontier."
         path="/"
+        keywords={["AI agents", "AI tools", "Kalshi bots", "vibe-coded apps", "AI assistants", "AI marketplace", "machine learning tools"]}
         jsonLd={jsonLd}
       />
       <Navbar />

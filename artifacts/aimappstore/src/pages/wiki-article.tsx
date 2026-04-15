@@ -189,6 +189,8 @@ export default function WikiArticle() {
         description={article.summary}
         path={`/wiki/${article.slug}`}
         type="article"
+        keywords={article.tags}
+        modifiedTime={article.lastUpdated}
         jsonLd={seoJsonLd}
       />
       <Navbar />

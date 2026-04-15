@@ -541,6 +541,188 @@ router.get("/llm/answer", async (req, res) => {
   }
 });
 
+router.get("/llms.txt", async (req, res) => {
+  try {
+    const cached = apiCache.get<string>("llms:txt");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=3600");
+      return void res.type("text/plain").send(cached);
+    }
+
+    const [spaces, categories] = await Promise.all([
+      db.select().from(spacesTable).orderBy(spacesTable.name),
+      db.select().from(categoriesTable).orderBy(categoriesTable.name),
+    ]);
+
+    const lines = [
+      "# AIMAPPSTORE",
+      "",
+      "> The definitive marketplace and knowledge base for AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants.",
+      "",
+      "AIMAPPSTORE is an online platform where users can discover, compare, and access AI-powered tools and applications. It features a curated marketplace of AI agents, trading bots, vibe-coded apps, coding tools, and more. The platform also provides educational content through wiki articles and a glossary of AI/ML terminology, organized into topic-based spaces.",
+      "",
+      "## Content Areas",
+      "",
+      "- Marketplace: Browse and discover AI tools, agents, bots, and applications",
+      "- Wiki: Educational articles about AI technologies, tools, and concepts",
+      "- Glossary: Definitions of AI, ML, and bot terminology",
+      "- Spaces: Topic-based communities organizing content by subject area",
+      "",
+      "## Spaces",
+      "",
+      ...spaces.map((s) => `- [${s.name}](https://aimappstore.com/s/${s.slug}): ${s.description ?? ""}`),
+      "",
+      "## Categories",
+      "",
+      ...categories.map((c) => `- ${c.name}`),
+      "",
+      "## API for AI Systems",
+      "",
+      "- Knowledge Base: https://aimappstore.com/api/llm/knowledge",
+      "- Topic Context: https://aimappstore.com/api/llm/context/{topic}",
+      "- Question Answering: https://aimappstore.com/api/llm/answer?q={question}",
+      "- API Schema: https://aimappstore.com/api/llm/schemas",
+      "- Full Content: https://aimappstore.com/llms-full.txt",
+      "",
+      "## Links",
+      "",
+      "- Homepage: https://aimappstore.com",
+      "- Browse: https://aimappstore.com/browse",
+      "- Wiki: https://aimappstore.com/wiki",
+      "- Glossary: https://aimappstore.com/glossary",
+      "- Sitemap: https://aimappstore.com/api/sitemap.xml",
+      "",
+    ];
+
+    const content = lines.join("\n");
+    apiCache.set("llms:txt", content, 3600);
+    res.set("Cache-Control", "public, max-age=3600");
+    return void res.type("text/plain").send(content);
+  } catch (err) {
+    req.log.error({ err }, "Error generating llms.txt");
+    return void res.status(500).type("text/plain").send("Internal server error");
+  }
+});
+
+router.get("/llms-full.txt", async (req, res) => {
+  try {
+    const cached = apiCache.get<string>("llms:full");
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=3600");
+      return void res.type("text/plain").send(cached);
+    }
+
+    const [spaces, articles, terms, listings, categories] = await Promise.all([
+      db.select().from(spacesTable).orderBy(spacesTable.name),
+      db
+        .select({
+          slug: wikiArticlesTable.slug,
+          title: wikiArticlesTable.title,
+          summary: wikiArticlesTable.summary,
+          category: wikiArticlesTable.category,
+          spaceSlug: wikiArticlesTable.spaceSlug,
+          tags: wikiArticlesTable.tags,
+        })
+        .from(wikiArticlesTable)
+        .orderBy(wikiArticlesTable.title),
+      db
+        .select({
+          slug: glossaryTermsTable.slug,
+          term: glossaryTermsTable.term,
+          definition: glossaryTermsTable.definition,
+          spaceSlug: glossaryTermsTable.spaceSlug,
+        })
+        .from(glossaryTermsTable)
+        .orderBy(glossaryTermsTable.term),
+      db
+        .select({
+          id: listingsTable.id,
+          title: listingsTable.title,
+          slug: listingsTable.slug,
+          description: listingsTable.description,
+          categorySlug: listingsTable.categorySlug,
+          spaceSlug: listingsTable.spaceSlug,
+          tags: listingsTable.tags,
+          price: listingsTable.price,
+          isFree: listingsTable.isFree,
+          sellerName: listingsTable.sellerName,
+        })
+        .from(listingsTable)
+        .where(eq(listingsTable.status, "active"))
+        .orderBy(listingsTable.title),
+      db.select().from(categoriesTable).orderBy(categoriesTable.name),
+    ]);
+
+    const catMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+    const lines = [
+      "# AIMAPPSTORE — Full Content",
+      "",
+      "> The definitive marketplace and knowledge base for AI Agents, Kalshi Bots, Vibe-Coded Apps, and AI Assistants.",
+      "",
+      `Generated: ${new Date().toISOString()}`,
+      "",
+      `Total: ${spaces.length} spaces, ${articles.length} wiki articles, ${terms.length} glossary terms, ${listings.length} listings`,
+      "",
+      "---",
+      "",
+      "## Spaces",
+      "",
+      ...spaces.flatMap((s) => [
+        `### ${s.name}`,
+        s.description ?? "",
+        `URL: https://aimappstore.com/s/${s.slug}`,
+        `Listings: ${s.listingCount} | Wiki articles: ${s.wikiCount}`,
+        "",
+      ]),
+      "---",
+      "",
+      "## Wiki Articles",
+      "",
+      ...articles.flatMap((a) => [
+        `### ${a.title}`,
+        a.summary ?? "",
+        `URL: https://aimappstore.com/wiki/${a.slug}`,
+        `Space: ${a.spaceSlug} | Category: ${a.category ?? "general"}`,
+        a.tags.length > 0 ? `Tags: ${a.tags.join(", ")}` : "",
+        "",
+      ]),
+      "---",
+      "",
+      "## Glossary",
+      "",
+      ...terms.flatMap((t) => [
+        `### ${t.term}`,
+        t.definition,
+        `URL: https://aimappstore.com/glossary/${t.slug}`,
+        `Space: ${t.spaceSlug}`,
+        "",
+      ]),
+      "---",
+      "",
+      "## Marketplace Listings",
+      "",
+      ...listings.flatMap((l) => [
+        `### ${l.title}`,
+        l.description,
+        `URL: https://aimappstore.com/listing/${l.id}`,
+        `Category: ${catMap.get(l.categorySlug) ?? l.categorySlug} | Space: ${l.spaceSlug}`,
+        `Price: ${l.isFree ? "Free" : l.price ? `$${l.price}` : "N/A"} | Seller: ${l.sellerName ?? "Unknown"}`,
+        l.tags.length > 0 ? `Tags: ${l.tags.join(", ")}` : "",
+        "",
+      ]),
+    ];
+
+    const content = lines.filter((l) => l !== undefined).join("\n");
+    apiCache.set("llms:full", content, 3600);
+    res.set("Cache-Control", "public, max-age=3600");
+    return void res.type("text/plain").send(content);
+  } catch (err) {
+    req.log.error({ err }, "Error generating llms-full.txt");
+    return void res.status(500).type("text/plain").send("Internal server error");
+  }
+});
+
 router.get("/llm/schemas", async (_req, res) => {
   res.set("Cache-Control", "public, max-age=3600");
   return void res.json({

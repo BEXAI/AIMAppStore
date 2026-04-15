@@ -160,6 +160,10 @@ export default function Listing() {
           description={listing.description}
           path={`/listing/${listing.id}`}
           type="article"
+          ogImage={listing.imageUrl || undefined}
+          keywords={listing.tags}
+          publishedTime={listing.createdAt}
+          modifiedTime={listing.updatedAt}
           jsonLd={seoJsonLd}
         />
       )}
