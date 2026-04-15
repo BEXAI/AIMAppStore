@@ -131,6 +131,20 @@ function zeroCounts(total: number): EntityCounts {
 }
 
 export async function executeBulkImport(payload: BulkImportPayload): Promise<ImportSummary> {
+  const existingSlugs = await collectExistingSlugs(payload);
+  const existingCats = new Set(existingSlugs.categories);
+  const existingSpaces = new Set(existingSlugs.spaces);
+  const existingListings = new Set(existingSlugs.listings);
+  const existingWiki = new Set(existingSlugs.wikiArticles);
+  const existingGlossary = new Set(existingSlugs.glossaryTerms);
+
+  let existingTagSlugs = new Set<string>();
+  if (payload.tags.length > 0) {
+    const tagSlugs = payload.tags.map((t) => t.slug ?? slugify(t.name, { lower: true, strict: true }));
+    const existing = await db.select({ slug: tagsTable.slug }).from(tagsTable).where(inArray(tagsTable.slug, tagSlugs));
+    existingTagSlugs = new Set(existing.map((e) => e.slug));
+  }
+
   const summary: ImportSummary = {
     categories: zeroCounts(payload.categories.length),
     spaces: zeroCounts(payload.spaces.length),
@@ -143,53 +157,43 @@ export async function executeBulkImport(payload: BulkImportPayload): Promise<Imp
 
   await db.transaction(async (tx) => {
     for (const cat of payload.categories) {
-      const [existing] = await tx.select({ id: categoriesTable.id }).from(categoriesTable).where(eq(categoriesTable.slug, cat.slug)).limit(1);
-      if (existing) {
-        await tx.update(categoriesTable).set({ name: cat.name, description: cat.description, icon: cat.icon }).where(eq(categoriesTable.slug, cat.slug));
-        summary.categories.updated++;
-      } else {
-        await tx.insert(categoriesTable).values({ slug: cat.slug, name: cat.name, description: cat.description, icon: cat.icon });
-        summary.categories.created++;
-      }
+      await tx
+        .insert(categoriesTable)
+        .values({ slug: cat.slug, name: cat.name, description: cat.description, icon: cat.icon })
+        .onConflictDoUpdate({
+          target: categoriesTable.slug,
+          set: { name: cat.name, description: cat.description, icon: cat.icon },
+        });
+      if (existingCats.has(cat.slug)) summary.categories.updated++;
+      else summary.categories.created++;
     }
 
     for (const sp of payload.spaces) {
-      const [existing] = await tx.select({ id: spacesTable.id }).from(spacesTable).where(eq(spacesTable.slug, sp.slug)).limit(1);
-      if (existing) {
-        await tx.update(spacesTable).set({
-          name: sp.name,
-          description: sp.description,
-          sidebarContent: sp.sidebarContent ?? null,
-          icon: sp.icon,
-          color: sp.color ?? null,
-          isDefault: sp.isDefault,
-          bannerImageUrl: sp.bannerImageUrl ?? null,
-        }).where(eq(spacesTable.slug, sp.slug));
-        summary.spaces.updated++;
-      } else {
-        await tx.insert(spacesTable).values({
-          slug: sp.slug,
-          name: sp.name,
-          description: sp.description,
-          sidebarContent: sp.sidebarContent ?? null,
-          icon: sp.icon,
-          color: sp.color ?? null,
-          isDefault: sp.isDefault,
-          bannerImageUrl: sp.bannerImageUrl ?? null,
-        });
-        summary.spaces.created++;
-      }
+      const vals = {
+        name: sp.name,
+        description: sp.description,
+        sidebarContent: sp.sidebarContent ?? null,
+        icon: sp.icon,
+        color: sp.color ?? null,
+        isDefault: sp.isDefault,
+        bannerImageUrl: sp.bannerImageUrl ?? null,
+      };
+      await tx
+        .insert(spacesTable)
+        .values({ slug: sp.slug, ...vals })
+        .onConflictDoUpdate({ target: spacesTable.slug, set: vals });
+      if (existingSpaces.has(sp.slug)) summary.spaces.updated++;
+      else summary.spaces.created++;
     }
 
     for (const tag of payload.tags) {
       const tagSlug = tag.slug ?? slugify(tag.name, { lower: true, strict: true });
-      const [existing] = await tx.select({ id: tagsTable.id }).from(tagsTable).where(eq(tagsTable.slug, tagSlug)).limit(1);
-      if (existing) {
-        summary.tags.updated++;
-      } else {
-        await tx.insert(tagsTable).values({ name: tag.name, slug: tagSlug }).onConflictDoNothing();
-        summary.tags.created++;
-      }
+      await tx
+        .insert(tagsTable)
+        .values({ name: tag.name, slug: tagSlug })
+        .onConflictDoUpdate({ target: tagsTable.slug, set: { name: tag.name } });
+      if (existingTagSlugs.has(tagSlug)) summary.tags.updated++;
+      else summary.tags.created++;
     }
 
     for (const listing of payload.listings) {
@@ -197,162 +201,98 @@ export async function executeBulkImport(payload: BulkImportPayload): Promise<Imp
       const resolvedSpaceSlug = listing.spaceSlug ?? listing.categorySlug;
       const priceStr = listing.price != null ? String(listing.price) : null;
 
-      const [existing] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, listingSlug)).limit(1);
-      if (existing) {
-        await tx.update(listingsTable).set({
-          title: listing.title,
-          description: listing.description,
-          longDescription: listing.longDescription ?? null,
-          categorySlug: listing.categorySlug,
-          spaceSlug: resolvedSpaceSlug,
-          tags: listing.tags,
-          price: priceStr,
-          isFree: listing.isFree,
-          demoUrl: listing.demoUrl ?? null,
-          repoUrl: listing.repoUrl ?? null,
-          imageUrl: listing.imageUrl ?? null,
-          screenshots: listing.screenshots,
-          sellerName: listing.sellerName,
-          sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
-          starCount: listing.starCount,
-          isFeatured: listing.isFeatured,
-          metadata: listing.metadata ?? null,
-        }).where(eq(listingsTable.slug, listingSlug));
-        summary.listings.updated++;
-      } else {
-        await tx.insert(listingsTable).values({
-          title: listing.title,
+      const updateSet = {
+        title: listing.title,
+        description: listing.description,
+        longDescription: listing.longDescription ?? null,
+        categorySlug: listing.categorySlug,
+        spaceSlug: resolvedSpaceSlug,
+        tags: listing.tags,
+        price: priceStr,
+        isFree: listing.isFree,
+        demoUrl: listing.demoUrl ?? null,
+        repoUrl: listing.repoUrl ?? null,
+        imageUrl: listing.imageUrl ?? null,
+        screenshots: listing.screenshots,
+        sellerName: listing.sellerName,
+        sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
+        starCount: listing.starCount,
+        isFeatured: listing.isFeatured,
+        metadata: listing.metadata ?? null,
+      };
+
+      await tx
+        .insert(listingsTable)
+        .values({
+          ...updateSet,
           slug: listingSlug,
-          description: listing.description,
-          longDescription: listing.longDescription ?? null,
-          categorySlug: listing.categorySlug,
-          spaceSlug: resolvedSpaceSlug,
-          tags: listing.tags,
-          price: priceStr,
-          isFree: listing.isFree,
-          demoUrl: listing.demoUrl ?? null,
-          repoUrl: listing.repoUrl ?? null,
-          imageUrl: listing.imageUrl ?? null,
-          screenshots: listing.screenshots,
           sellerClerkId: listing.sellerClerkId,
-          sellerName: listing.sellerName,
-          sellerAvatarUrl: listing.sellerAvatarUrl ?? null,
-          starCount: listing.starCount,
-          isFeatured: listing.isFeatured,
           status: "active",
-          metadata: listing.metadata ?? null,
-        });
-        summary.listings.created++;
-      }
+        })
+        .onConflictDoUpdate({ target: listingsTable.slug, set: updateSet });
+      if (existingListings.has(listingSlug)) summary.listings.updated++;
+      else summary.listings.created++;
     }
 
     for (const article of payload.wikiArticles) {
-      const [existing] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, article.slug)).limit(1);
-      if (existing) {
-        await tx.update(wikiArticlesTable).set({
-          title: article.title,
-          summary: article.summary,
-          content: article.content,
-          category: article.category,
-          spaceSlug: article.spaceSlug ?? null,
-          tags: article.tags,
-          icon: article.icon,
-          relatedSlugs: article.relatedSlugs,
-          relatedCategorySlug: article.relatedCategorySlug ?? null,
-        }).where(eq(wikiArticlesTable.slug, article.slug));
-        summary.wikiArticles.updated++;
-      } else {
-        await tx.insert(wikiArticlesTable).values({
-          slug: article.slug,
-          title: article.title,
-          summary: article.summary,
-          content: article.content,
-          category: article.category,
-          spaceSlug: article.spaceSlug ?? null,
-          tags: article.tags,
-          icon: article.icon,
-          relatedSlugs: article.relatedSlugs,
-          relatedCategorySlug: article.relatedCategorySlug ?? null,
-        });
-        summary.wikiArticles.created++;
-      }
+      const updateSet = {
+        title: article.title,
+        summary: article.summary,
+        content: article.content,
+        category: article.category,
+        spaceSlug: article.spaceSlug ?? null,
+        tags: article.tags,
+        icon: article.icon,
+        relatedSlugs: article.relatedSlugs,
+        relatedCategorySlug: article.relatedCategorySlug ?? null,
+      };
+
+      await tx
+        .insert(wikiArticlesTable)
+        .values({ slug: article.slug, ...updateSet })
+        .onConflictDoUpdate({ target: wikiArticlesTable.slug, set: updateSet });
+      if (existingWiki.has(article.slug)) summary.wikiArticles.updated++;
+      else summary.wikiArticles.created++;
     }
 
     for (const term of payload.glossaryTerms) {
-      const [existing] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, term.slug)).limit(1);
-      if (existing) {
-        await tx.update(glossaryTermsTable).set({
-          term: term.term,
-          definition: term.definition,
-          spaceSlug: term.spaceSlug ?? null,
-          relatedWikiSlugs: term.relatedWikiSlugs,
-        }).where(eq(glossaryTermsTable.slug, term.slug));
-        summary.glossaryTerms.updated++;
-      } else {
-        await tx.insert(glossaryTermsTable).values({
-          slug: term.slug,
-          term: term.term,
-          definition: term.definition,
-          spaceSlug: term.spaceSlug ?? null,
-          relatedWikiSlugs: term.relatedWikiSlugs,
-        });
-        summary.glossaryTerms.created++;
-      }
+      const updateSet = {
+        term: term.term,
+        definition: term.definition,
+        spaceSlug: term.spaceSlug ?? null,
+        relatedWikiSlugs: term.relatedWikiSlugs,
+      };
+
+      await tx
+        .insert(glossaryTermsTable)
+        .values({ slug: term.slug, ...updateSet })
+        .onConflictDoUpdate({ target: glossaryTermsTable.slug, set: updateSet });
+      if (existingGlossary.has(term.slug)) summary.glossaryTerms.updated++;
+      else summary.glossaryTerms.created++;
+    }
+
+    const existingLinkKeys = new Set<string>();
+    if (payload.entityLinks.length > 0) {
+      const allLinks = await tx.select({
+        key: sql<string>`source_type || '|' || source_slug || '|' || target_type || '|' || target_slug || '|' || relationship`,
+      }).from(entityLinksTable);
+      for (const l of allLinks) existingLinkKeys.add(l.key);
     }
 
     for (const link of payload.entityLinks) {
-      let sourceId = 0;
-      let targetId = 0;
-
-      if (link.sourceType === "listing") {
-        const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, link.sourceSlug)).limit(1);
-        sourceId = r?.id ?? 0;
-      } else if (link.sourceType === "wiki") {
-        const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, link.sourceSlug)).limit(1);
-        sourceId = r?.id ?? 0;
-      } else if (link.sourceType === "glossary") {
-        const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, link.sourceSlug)).limit(1);
-        sourceId = r?.id ?? 0;
-      }
-
-      if (link.targetType === "listing") {
-        const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, link.targetSlug)).limit(1);
-        targetId = r?.id ?? 0;
-      } else if (link.targetType === "wiki") {
-        const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, link.targetSlug)).limit(1);
-        targetId = r?.id ?? 0;
-      } else if (link.targetType === "glossary") {
-        const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, link.targetSlug)).limit(1);
-        targetId = r?.id ?? 0;
-      }
+      const sourceId = await resolveEntityId(tx, link.sourceType, link.sourceSlug);
+      const targetId = await resolveEntityId(tx, link.targetType, link.targetSlug);
 
       if (sourceId === 0 || targetId === 0) {
         summary.entityLinks.skipped++;
         continue;
       }
 
-      const [existingLink] = await tx
-        .select({ id: entityLinksTable.id })
-        .from(entityLinksTable)
-        .where(
-          and(
-            eq(entityLinksTable.sourceType, link.sourceType),
-            eq(entityLinksTable.sourceSlug, link.sourceSlug),
-            eq(entityLinksTable.targetType, link.targetType),
-            eq(entityLinksTable.targetSlug, link.targetSlug),
-            eq(entityLinksTable.relationship, link.relationship),
-          ),
-        )
-        .limit(1);
+      const linkKey = `${link.sourceType}|${link.sourceSlug}|${link.targetType}|${link.targetSlug}|${link.relationship}`;
 
-      if (existingLink) {
-        await tx.update(entityLinksTable).set({
-          sourceId,
-          targetId,
-        }).where(eq(entityLinksTable.id, existingLink.id));
-        summary.entityLinks.updated++;
-      } else {
-        await tx.insert(entityLinksTable).values({
+      await tx
+        .insert(entityLinksTable)
+        .values({
           sourceType: link.sourceType,
           sourceId,
           sourceSlug: link.sourceSlug,
@@ -360,15 +300,46 @@ export async function executeBulkImport(payload: BulkImportPayload): Promise<Imp
           targetId,
           targetSlug: link.targetSlug,
           relationship: link.relationship,
+        })
+        .onConflictDoUpdate({
+          target: [
+            entityLinksTable.sourceType,
+            entityLinksTable.sourceSlug,
+            entityLinksTable.targetType,
+            entityLinksTable.targetSlug,
+            entityLinksTable.relationship,
+          ],
+          set: { sourceId, targetId },
         });
-        summary.entityLinks.created++;
-      }
+
+      if (existingLinkKeys.has(linkKey)) summary.entityLinks.updated++;
+      else summary.entityLinks.created++;
     }
 
     await recalculateCounts(tx);
   });
 
   return summary;
+}
+
+async function resolveEntityId(
+  tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+  entityType: string,
+  entitySlug: string,
+): Promise<number> {
+  if (entityType === "listing") {
+    const [r] = await tx.select({ id: listingsTable.id }).from(listingsTable).where(eq(listingsTable.slug, entitySlug)).limit(1);
+    return r?.id ?? 0;
+  }
+  if (entityType === "wiki") {
+    const [r] = await tx.select({ id: wikiArticlesTable.id }).from(wikiArticlesTable).where(eq(wikiArticlesTable.slug, entitySlug)).limit(1);
+    return r?.id ?? 0;
+  }
+  if (entityType === "glossary") {
+    const [r] = await tx.select({ id: glossaryTermsTable.id }).from(glossaryTermsTable).where(eq(glossaryTermsTable.slug, entitySlug)).limit(1);
+    return r?.id ?? 0;
+  }
+  return 0;
 }
 
 async function recalculateCounts(tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) {
@@ -393,20 +364,48 @@ async function recalculateCounts(tx: Parameters<Parameters<typeof db.transaction
 
 export async function dryRunImport(payload: BulkImportPayload): Promise<{
   valid: boolean;
-  counts: Record<string, number>;
-  existingSlugs: Record<string, string[]>;
+  summary: ImportSummary;
 }> {
-  const counts: Record<string, number> = {
-    categories: payload.categories.length,
-    spaces: payload.spaces.length,
-    listings: payload.listings.length,
-    wikiArticles: payload.wikiArticles.length,
-    glossaryTerms: payload.glossaryTerms.length,
-    entityLinks: payload.entityLinks.length,
-    tags: payload.tags.length,
+  const existingSlugs = await collectExistingSlugs(payload);
+
+  const catSlugs = new Set(existingSlugs.categories);
+  const spaceSlugs = new Set(existingSlugs.spaces);
+  const listingSlugs = new Set(existingSlugs.listings);
+  const wikiSlugs = new Set(existingSlugs.wikiArticles);
+  const glossarySlugs = new Set(existingSlugs.glossaryTerms);
+
+  const summary: ImportSummary = {
+    categories: projectCounts(payload.categories, (c) => catSlugs.has(c.slug)),
+    spaces: projectCounts(payload.spaces, (s) => spaceSlugs.has(s.slug)),
+    listings: projectCounts(payload.listings, (l) => listingSlugs.has(l.slug ?? makeListingSlug(l.title))),
+    wikiArticles: projectCounts(payload.wikiArticles, (a) => wikiSlugs.has(a.slug)),
+    glossaryTerms: projectCounts(payload.glossaryTerms, (t) => glossarySlugs.has(t.slug)),
+    entityLinks: zeroCounts(payload.entityLinks.length),
+    tags: projectCounts(payload.tags, () => false),
   };
 
-  const existingSlugs: Record<string, string[]> = {
+  if (payload.tags.length > 0) {
+    const tagSlugs = payload.tags.map((t) => t.slug ?? slugify(t.name, { lower: true, strict: true }));
+    const existing = await db.select({ slug: tagsTable.slug }).from(tagsTable).where(inArray(tagsTable.slug, tagSlugs));
+    const existingSet = new Set(existing.map((e) => e.slug));
+    summary.tags = projectCounts(payload.tags, (t) => existingSet.has(t.slug ?? slugify(t.name, { lower: true, strict: true })));
+  }
+
+  return { valid: true, summary };
+}
+
+function projectCounts<T>(items: T[], isExisting: (item: T) => boolean): EntityCounts {
+  let created = 0;
+  let updated = 0;
+  for (const item of items) {
+    if (isExisting(item)) updated++;
+    else created++;
+  }
+  return { created, updated, skipped: 0, total: items.length };
+}
+
+async function collectExistingSlugs(payload: BulkImportPayload) {
+  const result: Record<string, string[]> = {
     categories: [],
     spaces: [],
     listings: [],
@@ -417,32 +416,32 @@ export async function dryRunImport(payload: BulkImportPayload): Promise<{
   if (payload.categories.length > 0) {
     const slugs = payload.categories.map((c) => c.slug);
     const existing = await db.select({ slug: categoriesTable.slug }).from(categoriesTable).where(inArray(categoriesTable.slug, slugs));
-    existingSlugs.categories = existing.map((e) => e.slug);
+    result.categories = existing.map((e) => e.slug);
   }
 
   if (payload.spaces.length > 0) {
     const slugs = payload.spaces.map((s) => s.slug);
     const existing = await db.select({ slug: spacesTable.slug }).from(spacesTable).where(inArray(spacesTable.slug, slugs));
-    existingSlugs.spaces = existing.map((e) => e.slug);
+    result.spaces = existing.map((e) => e.slug);
   }
 
   if (payload.listings.length > 0) {
     const slugs = payload.listings.map((l) => l.slug ?? makeListingSlug(l.title));
     const existing = await db.select({ slug: listingsTable.slug }).from(listingsTable).where(inArray(listingsTable.slug, slugs));
-    existingSlugs.listings = existing.map((e) => e.slug);
+    result.listings = existing.map((e) => e.slug);
   }
 
   if (payload.wikiArticles.length > 0) {
     const slugs = payload.wikiArticles.map((a) => a.slug);
     const existing = await db.select({ slug: wikiArticlesTable.slug }).from(wikiArticlesTable).where(inArray(wikiArticlesTable.slug, slugs));
-    existingSlugs.wikiArticles = existing.map((e) => e.slug);
+    result.wikiArticles = existing.map((e) => e.slug);
   }
 
   if (payload.glossaryTerms.length > 0) {
     const slugs = payload.glossaryTerms.map((t) => t.slug);
     const existing = await db.select({ slug: glossaryTermsTable.slug }).from(glossaryTermsTable).where(inArray(glossaryTermsTable.slug, slugs));
-    existingSlugs.glossaryTerms = existing.map((e) => e.slug);
+    result.glossaryTerms = existing.map((e) => e.slug);
   }
 
-  return { valid: true, counts, existingSlugs };
+  return result;
 }

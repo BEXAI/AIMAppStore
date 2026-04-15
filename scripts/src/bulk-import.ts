@@ -76,6 +76,20 @@ async function runLocal(payload: unknown, dryRun: boolean, filePath: string) {
 }
 
 async function runViaApi(payload: unknown, dryRun: boolean, filePath: string) {
+  const importPath = path.resolve(__dirname, "../../artifacts/api-server/src/lib/bulk-import.ts");
+  const mod = await import(importPath) as {
+    BulkImportPayloadSchema: { safeParse: (d: unknown) => { success: boolean; data?: unknown; error?: { issues: Array<{ path: (string | number)[]; message: string }> } } };
+  };
+
+  const parsed = mod.BulkImportPayloadSchema.safeParse(payload);
+  if (!parsed.success) {
+    console.error("Validation failed:");
+    for (const issue of parsed.error!.issues) {
+      console.error(`  ${issue.path.join(".")}: ${issue.message}`);
+    }
+    process.exit(1);
+  }
+
   const apiUrl = process.env.API_URL || "http://localhost:3001";
   const adminKey = process.env.ADMIN_API_KEY;
 
