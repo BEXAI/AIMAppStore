@@ -102,7 +102,8 @@ export default function Home() {
           </div>
         </div>
 
-        <section className="py-16 md:py-24 container mx-auto px-4">
+        <section className="py-16 md:py-24 bg-card">
+          <div className="container mx-auto px-4">
           <div className="flex items-end justify-between mb-10 border-b-4 border-black pb-4">
             <div>
               <h2 className="text-4xl md:text-5xl font-display font-black uppercase flex items-center gap-3">
@@ -130,6 +131,7 @@ export default function Home() {
               No featured listings found.
             </div>
           )}
+          </div>
         </section>
 
         <section className="py-16 md:py-24 bg-muted border-y-4 border-black">
@@ -167,7 +169,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="py-16 md:py-24 container mx-auto px-4">
+        <section className="py-16 md:py-24 bg-card">
+          <div className="container mx-auto px-4">
           <div className="flex items-end justify-between mb-10 border-b-4 border-black pb-4">
             <div>
               <h2 className="text-4xl md:text-5xl font-display font-black uppercase flex items-center gap-3">
@@ -195,6 +198,7 @@ export default function Home() {
               No trending listings found.
             </div>
           )}
+          </div>
         </section>
 
         <section className="py-16 md:py-24 bg-muted border-y-4 border-black">
