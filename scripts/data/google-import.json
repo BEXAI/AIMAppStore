@@ -1,0 +1,4033 @@
+{
+  "categories": [
+    {
+      "slug": "ai-writing",
+      "name": "AI Writing & Content",
+      "description": "AI-powered writing assistants, content generators, SEO tools, and copywriting platforms",
+      "icon": "PenTool"
+    },
+    {
+      "slug": "ai-media",
+      "name": "AI Media Generation",
+      "description": "AI tools for generating images, videos, music, and voice content",
+      "icon": "Image"
+    },
+    {
+      "slug": "ai-customer-support",
+      "name": "AI Customer Support",
+      "description": "AI-powered helpdesk, chatbot, and customer service automation platforms",
+      "icon": "Headphones"
+    },
+    {
+      "slug": "ai-ml-platforms",
+      "name": "AI/ML Platforms",
+      "description": "Machine learning frameworks, model hubs, experiment tracking, and MLOps tools",
+      "icon": "Brain"
+    },
+    {
+      "slug": "ai-voice",
+      "name": "AI Voice & Speech",
+      "description": "Text-to-speech, voice cloning, speech recognition, and audio AI tools",
+      "icon": "Mic"
+    },
+    {
+      "slug": "ai-design",
+      "name": "AI Design Tools",
+      "description": "AI-powered UI/UX design, image editing, and creative tools",
+      "icon": "Palette"
+    },
+    {
+      "slug": "ai-meeting",
+      "name": "AI Meeting & Notes",
+      "description": "AI meeting transcription, note-taking, and conversation intelligence tools",
+      "icon": "Video"
+    },
+    {
+      "slug": "ai-sales",
+      "name": "AI Sales & Outreach",
+      "description": "AI-powered sales prospecting, lead generation, and outreach automation",
+      "icon": "Target"
+    },
+    {
+      "slug": "ai-music",
+      "name": "AI Music Generation",
+      "description": "AI tools for creating music, songs, soundtracks, and audio content",
+      "icon": "Music"
+    },
+    {
+      "slug": "ai-security",
+      "name": "AI Security",
+      "description": "AI-powered cybersecurity, vulnerability scanning, and threat detection tools",
+      "icon": "Shield"
+    },
+    {
+      "slug": "ai-translation",
+      "name": "AI Translation",
+      "description": "AI-powered translation, localization, and multilingual content tools",
+      "icon": "Languages"
+    },
+    {
+      "slug": "ai-legal",
+      "name": "AI Legal & Compliance",
+      "description": "AI-powered contract review, legal research, and compliance tools",
+      "icon": "Scale"
+    },
+    {
+      "slug": "ai-healthcare",
+      "name": "AI Healthcare",
+      "description": "AI-powered medical diagnosis, clinical decision support, and health technology",
+      "icon": "Heart"
+    },
+    {
+      "slug": "ai-finance",
+      "name": "AI Finance & Accounting",
+      "description": "AI-powered bookkeeping, financial planning, tax automation, and fintech tools",
+      "icon": "DollarSign"
+    },
+    {
+      "slug": "ai-recruiting",
+      "name": "AI Recruiting & HR",
+      "description": "AI-powered talent sourcing, candidate screening, and hiring automation",
+      "icon": "Users"
+    }
+  ],
+  "spaces": [
+    {
+      "slug": "ai-creative",
+      "name": "AI Creative Tools",
+      "description": "AI tools for writing, design, media generation, music, and creative work",
+      "icon": "Palette",
+      "color": "#e11d48"
+    },
+    {
+      "slug": "ai-business",
+      "name": "AI for Business",
+      "description": "AI tools for sales, customer support, meetings, and business automation",
+      "icon": "Briefcase",
+      "color": "#0ea5e9"
+    },
+    {
+      "slug": "ai-ml",
+      "name": "AI/ML Engineering",
+      "description": "Machine learning frameworks, model training, experiment tracking, and MLOps",
+      "icon": "Brain",
+      "color": "#7c3aed"
+    },
+    {
+      "slug": "ai-security-space",
+      "name": "AI Security",
+      "description": "AI-powered cybersecurity tools, vulnerability scanning, and threat detection",
+      "icon": "Shield",
+      "color": "#dc2626"
+    },
+    {
+      "slug": "ai-professional",
+      "name": "AI Professional Services",
+      "description": "AI tools for legal, healthcare, finance, HR, and other professional domains",
+      "icon": "Building",
+      "color": "#059669"
+    }
+  ],
+  "tags": [
+    {
+      "name": "writing",
+      "slug": "writing"
+    },
+    {
+      "name": "seo",
+      "slug": "seo"
+    },
+    {
+      "name": "content",
+      "slug": "content"
+    },
+    {
+      "name": "image-gen",
+      "slug": "image-gen"
+    },
+    {
+      "name": "video-gen",
+      "slug": "video-gen"
+    },
+    {
+      "name": "voice-clone",
+      "slug": "voice-clone"
+    },
+    {
+      "name": "tts",
+      "slug": "tts"
+    },
+    {
+      "name": "music-gen",
+      "slug": "music-gen"
+    },
+    {
+      "name": "transcription",
+      "slug": "transcription"
+    },
+    {
+      "name": "meeting",
+      "slug": "meeting"
+    },
+    {
+      "name": "helpdesk",
+      "slug": "helpdesk"
+    },
+    {
+      "name": "ecommerce",
+      "slug": "ecommerce"
+    },
+    {
+      "name": "crm",
+      "slug": "crm"
+    },
+    {
+      "name": "lead-gen",
+      "slug": "lead-gen"
+    },
+    {
+      "name": "outreach",
+      "slug": "outreach"
+    },
+    {
+      "name": "translation",
+      "slug": "translation"
+    },
+    {
+      "name": "localization",
+      "slug": "localization"
+    },
+    {
+      "name": "mlops",
+      "slug": "mlops"
+    },
+    {
+      "name": "deep-learning",
+      "slug": "deep-learning"
+    },
+    {
+      "name": "hugging-face",
+      "slug": "hugging-face"
+    },
+    {
+      "name": "stable-diffusion",
+      "slug": "stable-diffusion"
+    },
+    {
+      "name": "midjourney",
+      "slug": "midjourney"
+    },
+    {
+      "name": "figma",
+      "slug": "figma"
+    },
+    {
+      "name": "ui-design",
+      "slug": "ui-design"
+    },
+    {
+      "name": "pentesting",
+      "slug": "pentesting"
+    },
+    {
+      "name": "endpoint-security",
+      "slug": "endpoint-security"
+    },
+    {
+      "name": "fiction",
+      "slug": "fiction"
+    },
+    {
+      "name": "copywriting",
+      "slug": "copywriting"
+    },
+    {
+      "name": "audio",
+      "slug": "audio"
+    },
+    {
+      "name": "video-editing",
+      "slug": "video-editing"
+    },
+    {
+      "name": "legal",
+      "slug": "legal"
+    },
+    {
+      "name": "contract",
+      "slug": "contract"
+    },
+    {
+      "name": "healthcare",
+      "slug": "healthcare"
+    },
+    {
+      "name": "medical",
+      "slug": "medical"
+    },
+    {
+      "name": "finance",
+      "slug": "finance"
+    },
+    {
+      "name": "accounting",
+      "slug": "accounting"
+    },
+    {
+      "name": "recruiting",
+      "slug": "recruiting"
+    },
+    {
+      "name": "hr",
+      "slug": "hr"
+    },
+    {
+      "name": "tax",
+      "slug": "tax"
+    },
+    {
+      "name": "audit",
+      "slug": "audit"
+    }
+  ],
+  "listings": [
+    {
+      "title": "Jasper",
+      "description": "Enterprise AI content platform for marketing teams — generates brand-consistent blogs, ads, social posts, and landing pages at scale",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "content",
+        "marketing",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "59",
+      "demoUrl": "https://www.jasper.ai",
+      "isFeatured": true,
+      "slug": "jasper",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Writesonic",
+      "description": "SEO-focused AI content generator with built-in keyword optimization, fact-checking, and Ahrefs integration",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "seo",
+        "content",
+        "marketing"
+      ],
+      "isFree": true,
+      "demoUrl": "https://writesonic.com",
+      "isFeatured": false,
+      "slug": "writesonic",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Copy.ai",
+      "description": "AI copywriting platform with 90+ templates for ads, social media, emails, and product descriptions",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "copywriting",
+        "marketing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.copy.ai",
+      "isFeatured": false,
+      "slug": "copy-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Wordtune",
+      "description": "AI writing assistant that rewrites sentences for clarity, tone, and length — goes beyond grammar checking",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "productivity"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.wordtune.com",
+      "isFeatured": false,
+      "slug": "wordtune",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Grammarly",
+      "description": "AI-powered writing assistant for grammar, clarity, tone, and style — used by 30M+ people daily",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "productivity",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.grammarly.com",
+      "isFeatured": true,
+      "slug": "grammarly",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Writer",
+      "description": "Enterprise AI writing platform with brand voice guardrails, style guides, and compliance checking",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "content",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://writer.com",
+      "isFeatured": false,
+      "slug": "writer",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Surfer SEO",
+      "description": "AI content optimization tool that analyzes top-ranking pages and scores your content for SEO performance",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "seo",
+        "content",
+        "writing",
+        "marketing"
+      ],
+      "isFree": false,
+      "price": "89",
+      "demoUrl": "https://surferseo.com",
+      "isFeatured": false,
+      "slug": "surfer-seo",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Frase",
+      "description": "AI SEO content tool that researches, outlines, and optimizes articles based on SERP competitor analysis",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "seo",
+        "content",
+        "writing",
+        "research"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.frase.io",
+      "isFeatured": false,
+      "slug": "frase",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Sudowrite",
+      "description": "AI writing assistant built specifically for fiction — scene drafting, character development, and storytelling",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "fiction",
+        "llm"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.sudowrite.com",
+      "isFeatured": false,
+      "slug": "sudowrite",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Anyword",
+      "description": "AI writing platform with predictive performance scores — tells you which copy will convert before publishing",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "copywriting",
+        "marketing",
+        "data-analysis"
+      ],
+      "isFree": false,
+      "demoUrl": "https://anyword.com",
+      "isFeatured": false,
+      "slug": "anyword",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Scalenut",
+      "description": "AI content marketing platform combining research, writing, and SEO optimization in one workflow",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "seo",
+        "content",
+        "writing",
+        "marketing"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.scalenut.com",
+      "isFeatured": false,
+      "slug": "scalenut",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Rytr",
+      "description": "Budget-friendly AI writing assistant with 40+ use cases and 30+ language support",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "content",
+        "copywriting"
+      ],
+      "isFree": true,
+      "demoUrl": "https://rytr.me",
+      "isFeatured": false,
+      "slug": "rytr",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Midjourney",
+      "description": "Industry-leading AI art generator — highest artistic quality for concept art, illustrations, and photorealistic images with v7",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "midjourney",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "10",
+      "demoUrl": "https://www.midjourney.com",
+      "isFeatured": true,
+      "slug": "midjourney",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Stable Diffusion",
+      "description": "Open-source AI image generation — full control, local deployment, extensive community models and LoRAs",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "stable-diffusion",
+        "open-source",
+        "self-hosted"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/Stability-AI/stablediffusion",
+      "isFeatured": true,
+      "slug": "stable-diffusion",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "DALL-E 3",
+      "description": "OpenAI's image generation model with superior semantic accuracy — integrated into ChatGPT for conversational image creation",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "gpt-4",
+        "api"
+      ],
+      "isFree": false,
+      "demoUrl": "https://openai.com/dall-e-3",
+      "isFeatured": false,
+      "slug": "dall-e-3",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Ideogram",
+      "description": "AI image generator with best-in-class text rendering — 90-95% text accuracy for logos, posters, and typography",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "ui-design"
+      ],
+      "isFree": true,
+      "demoUrl": "https://ideogram.ai",
+      "isFeatured": false,
+      "slug": "ideogram",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "FLUX",
+      "description": "High-quality open AI image model by Black Forest Labs — Midjourney-quality photorealism at pay-per-image pricing",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "open-source"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/black-forest-labs/flux",
+      "isFeatured": false,
+      "slug": "flux",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Adobe Firefly",
+      "description": "Adobe's commercially-safe AI image generation — trained on Adobe Stock, integrated into Photoshop and Illustrator",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "ui-design",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "10",
+      "demoUrl": "https://firefly.adobe.com",
+      "isFeatured": false,
+      "slug": "adobe-firefly",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Leonardo.ai",
+      "description": "AI image generation platform for designers and game artists — real-time canvas, image guidance, and style transfer",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "game",
+        "ui-design"
+      ],
+      "isFree": true,
+      "demoUrl": "https://leonardo.ai",
+      "isFeatured": false,
+      "slug": "leonardo-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "ComfyUI",
+      "description": "Modular AI image generation GUI with node-based workflows — 69k+ GitHub stars, supports any diffusion model",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "stable-diffusion",
+        "open-source",
+        "self-hosted",
+        "desktop"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/comfyanonymous/ComfyUI",
+      "isFeatured": true,
+      "slug": "comfyui",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Runway ML",
+      "description": "Professional AI video generation and editing platform — Gen-3 Alpha for text-to-video, motion brush, and VFX",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "video-editing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://runwayml.com",
+      "isFeatured": true,
+      "slug": "runway-ml",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Kling AI",
+      "description": "Advanced AI video generation with realistic motion, physics simulation, and cinematic camera controls",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://klingai.com",
+      "isFeatured": false,
+      "slug": "kling-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Pika",
+      "description": "AI video generation and editing tool — create and modify videos with text prompts, lip sync, and motion effects",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://pika.art",
+      "isFeatured": false,
+      "slug": "pika",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Luma Dream Machine",
+      "description": "AI video generator creating realistic 5-second clips from text and images with strong physics understanding",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://lumalabs.ai/dream-machine",
+      "isFeatured": false,
+      "slug": "luma-dream-machine",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "HeyGen",
+      "description": "AI video avatar platform — create professional talking-head videos with AI avatars and voice cloning in 175+ languages",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "voice-clone",
+        "marketing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.heygen.com",
+      "isFeatured": false,
+      "slug": "heygen",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Reve AI",
+      "description": "AI image generation with conversational editing flow — describe changes naturally to iteratively refine images",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen"
+      ],
+      "isFree": true,
+      "demoUrl": "https://reve.ai",
+      "isFeatured": false,
+      "slug": "reve-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "ElevenLabs",
+      "description": "Industry-leading AI voice synthesis and cloning — 5000+ voices in 70+ languages with emotional control and audio tags",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "tts",
+        "voice-clone",
+        "api",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://elevenlabs.io",
+      "isFeatured": true,
+      "slug": "elevenlabs",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "OpenAI Whisper",
+      "description": "Open-source speech recognition model with 97k+ GitHub stars — 99 languages, timestamps, and translation",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "transcription",
+        "open-source",
+        "python",
+        "audio"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/openai/whisper",
+      "isFeatured": true,
+      "slug": "openai-whisper",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Deepgram",
+      "description": "Enterprise AI speech-to-text and text-to-speech platform — real-time transcription with simultaneous request scaling",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "transcription",
+        "tts",
+        "api",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://deepgram.com",
+      "isFeatured": false,
+      "slug": "deepgram",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Hume AI",
+      "description": "Empathetic AI voice with Octave 2 — emotion-guided speech synthesis controlled with plain English",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "tts",
+        "voice-clone",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.hume.ai",
+      "isFeatured": false,
+      "slug": "hume-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Murf.ai",
+      "description": "AI voice generator with tone, pitch, and speed customization — integrates with Canva and PowerPoint",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "tts",
+        "voice-clone",
+        "saas",
+        "marketing"
+      ],
+      "isFree": true,
+      "demoUrl": "https://murf.ai",
+      "isFeatured": false,
+      "slug": "murf-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Kokoro-82M",
+      "description": "Open-source TTS model with just 82M parameters — multilingual, zero-cost, runs offline on any hardware",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "tts",
+        "open-source",
+        "self-hosted",
+        "local-llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/hexgrad/kokoro",
+      "isFeatured": false,
+      "slug": "kokoro-82m",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Whisper.cpp",
+      "description": "C/C++ port of OpenAI Whisper for efficient CPU and mobile inference — 38k+ GitHub stars",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "transcription",
+        "open-source",
+        "mobile",
+        "cli"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/ggerganov/whisper.cpp",
+      "isFeatured": false,
+      "slug": "whisper-cpp",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Faster Whisper",
+      "description": "Optimized Whisper implementation using CTranslate2 — 4x faster inference for production workloads",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "transcription",
+        "open-source",
+        "python"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/SYSTRAN/faster-whisper",
+      "isFeatured": false,
+      "slug": "faster-whisper",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Suno",
+      "description": "Full-song AI music generator — create complete tracks with vocals, lyrics, and instrumentation in 30-60 seconds",
+      "categorySlug": "ai-music",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "music-gen",
+        "saas",
+        "audio"
+      ],
+      "isFree": true,
+      "demoUrl": "https://suno.com",
+      "isFeatured": true,
+      "slug": "suno",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Udio",
+      "description": "AI music generation with deep production control — paste lyrics, fine-tune genre, create EDM, pop, and orchestral tracks",
+      "categorySlug": "ai-music",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "music-gen",
+        "saas",
+        "audio"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.udio.com",
+      "isFeatured": false,
+      "slug": "udio",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "AIVA",
+      "description": "AI composer for cinematic, orchestral, and classical music — generates MIDI and audio with full copyright on Pro plan",
+      "categorySlug": "ai-music",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "music-gen",
+        "saas",
+        "audio"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.aiva.ai",
+      "isFeatured": false,
+      "slug": "aiva",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Mubert",
+      "description": "AI-generated real-time streaming music — royalty-free tracks for content creators, apps, and streaming with API access",
+      "categorySlug": "ai-music",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "music-gen",
+        "api",
+        "audio"
+      ],
+      "isFree": true,
+      "demoUrl": "https://mubert.com",
+      "isFeatured": false,
+      "slug": "mubert",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "SOUNDRAW",
+      "description": "AI music generator for royalty-free background tracks — customize genre, mood, tempo, and instruments",
+      "categorySlug": "ai-music",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "music-gen",
+        "saas",
+        "audio"
+      ],
+      "isFree": false,
+      "demoUrl": "https://soundraw.io",
+      "isFeatured": false,
+      "slug": "soundraw",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Boomy",
+      "description": "Create AI-generated songs in seconds and distribute to streaming platforms — earn royalties from your AI music",
+      "categorySlug": "ai-music",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "music-gen",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://boomy.com",
+      "isFeatured": false,
+      "slug": "boomy",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Intercom Fin",
+      "description": "AI customer support agent by Intercom — 67% average resolution rate, outcome-based pricing, trained on millions of interactions",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "chatbot",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "39",
+      "demoUrl": "https://www.intercom.com/fin",
+      "isFeatured": true,
+      "slug": "intercom-fin",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Zendesk AI",
+      "description": "Enterprise helpdesk with AI intent detection, QA automation, and 80+ language support — 1.7B users served in 2026",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "saas",
+        "automation"
+      ],
+      "isFree": false,
+      "price": "19",
+      "demoUrl": "https://www.zendesk.com",
+      "isFeatured": true,
+      "slug": "zendesk-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Freshdesk Freddy AI",
+      "description": "AI-powered helpdesk with chatbot, agent copilot, and analytics — free tier available for small teams",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "chatbot",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://freshdesk.com",
+      "isFeatured": false,
+      "slug": "freshdesk-freddy-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tidio Lyro",
+      "description": "AI chatbot for small businesses and eCommerce — resolves 67% of queries autonomously from your help center content",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "chatbot",
+        "ecommerce",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.tidio.com",
+      "isFeatured": false,
+      "slug": "tidio-lyro",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Gorgias",
+      "description": "AI-powered helpdesk built for eCommerce — Shopify and BigCommerce integration with order-aware AI responses",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "ecommerce",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "10",
+      "demoUrl": "https://www.gorgias.com",
+      "isFeatured": false,
+      "slug": "gorgias",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Help Scout",
+      "description": "Email-first customer support with AI Drafts, AI Summarize, and AI Answers — clean UI for growing teams",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "saas",
+        "productivity"
+      ],
+      "isFree": false,
+      "price": "25",
+      "demoUrl": "https://www.helpscout.com",
+      "isFeatured": false,
+      "slug": "help-scout",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Crisp",
+      "description": "All-in-one messaging platform with AI copilot, topic detection, and sentiment analysis — generous free plan",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "chatbot",
+        "helpdesk",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://crisp.chat",
+      "isFeatured": false,
+      "slug": "crisp",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Chatbase",
+      "description": "No-code AI chatbot builder — train on your docs and URLs in minutes, embed anywhere with a few lines of code",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "chatbot",
+        "no-code",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.chatbase.co",
+      "isFeatured": false,
+      "slug": "chatbase",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Yuma AI",
+      "description": "AI customer support for eCommerce — outcome-based pricing, autonomous ticket resolution including refunds and exchanges",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "ecommerce",
+        "automation"
+      ],
+      "isFree": false,
+      "demoUrl": "https://yuma.ai",
+      "isFeatured": false,
+      "slug": "yuma-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Front",
+      "description": "Collaborative customer operations platform with AI triage, routing, and shared inbox for multi-team coordination",
+      "categorySlug": "ai-customer-support",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "helpdesk",
+        "productivity",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://front.com",
+      "isFeatured": false,
+      "slug": "front",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Otter.ai",
+      "description": "AI meeting transcription with real-time collaboration — AI Chat searches across meetings and connected apps",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "transcription",
+        "meeting",
+        "productivity",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://otter.ai",
+      "isFeatured": true,
+      "slug": "otter-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Fireflies.ai",
+      "description": "AI meeting assistant with 95% transcription accuracy — automated summaries, action items, and CRM integration in 100+ languages",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "transcription",
+        "meeting",
+        "crm",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://fireflies.ai",
+      "isFeatured": true,
+      "slug": "fireflies-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Krisp",
+      "description": "AI noise cancellation and meeting transcription — bot-free recording that works on any platform with 100+ language support",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "meeting",
+        "transcription",
+        "audio",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://krisp.ai",
+      "isFeatured": false,
+      "slug": "krisp",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Fathom",
+      "description": "AI meeting assistant for Zoom — unlimited free recordings with automatic summaries and action items",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "meeting",
+        "transcription",
+        "productivity"
+      ],
+      "isFree": true,
+      "demoUrl": "https://fathom.video",
+      "isFeatured": false,
+      "slug": "fathom",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "tl;dv",
+      "description": "AI meeting recorder that creates video highlights and clips — share key moments instead of full recordings",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "meeting",
+        "video-editing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://tldv.io",
+      "isFeatured": false,
+      "slug": "tl-dv",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Granola",
+      "description": "Privacy-first AI note-taker — no bot joins your call, works from your device's audio with clean, structured notes",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "meeting",
+        "transcription",
+        "productivity"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.granola.so",
+      "isFeatured": false,
+      "slug": "granola",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Read.ai",
+      "description": "Cross-platform meeting intelligence with engagement scoring, talk-time analysis, and automated follow-ups",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "meeting",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.read.ai",
+      "isFeatured": false,
+      "slug": "read-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Apollo.io",
+      "description": "All-in-one sales intelligence platform with 275M+ contacts, built-in sequences, dialer, and CRM",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "lead-gen",
+        "outreach",
+        "crm",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.apollo.io",
+      "isFeatured": true,
+      "slug": "apollo-io",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Clay",
+      "description": "AI data enrichment platform with 100+ data providers — Claygent AI agent generates hyper-personalized outreach at scale",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "lead-gen",
+        "outreach",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.clay.com",
+      "isFeatured": true,
+      "slug": "clay",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Instantly",
+      "description": "AI-powered cold email platform with unlimited email accounts, warmup, and smart sending — built for outbound at scale",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "outreach",
+        "saas",
+        "automation"
+      ],
+      "isFree": false,
+      "price": "30",
+      "demoUrl": "https://instantly.ai",
+      "isFeatured": false,
+      "slug": "instantly",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Lemlist",
+      "description": "Multi-channel outreach platform with AI personalization — email, LinkedIn, and calls in one sequence",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "outreach",
+        "lead-gen",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.lemlist.com",
+      "isFeatured": false,
+      "slug": "lemlist",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Lavender",
+      "description": "AI email coach that scores your emails in real-time and suggests improvements for higher reply rates",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "outreach",
+        "writing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.lavender.ai",
+      "isFeatured": false,
+      "slug": "lavender",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Hugging Face",
+      "description": "The GitHub for AI — 500k+ pre-trained models, datasets, and spaces for NLP, vision, audio, and multimodal AI",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "hugging-face",
+        "open-source",
+        "mlops",
+        "deep-learning",
+        "python"
+      ],
+      "isFree": true,
+      "demoUrl": "https://huggingface.co",
+      "isFeatured": true,
+      "slug": "hugging-face",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Weights & Biases",
+      "description": "ML experiment tracking and model management — log metrics, visualize runs, and collaborate on model development",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "mlops",
+        "deep-learning",
+        "python",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://wandb.ai",
+      "isFeatured": true,
+      "slug": "weights-biases",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "MLflow",
+      "description": "Open-source ML lifecycle management — experiment tracking, model registry, and deployment for any ML library",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "mlops",
+        "open-source",
+        "python",
+        "framework"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/mlflow/mlflow",
+      "isFeatured": false,
+      "slug": "mlflow",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "PyTorch",
+      "description": "Industry-standard deep learning framework by Meta — flexible, Python-first, and dominant in research and production",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "deep-learning",
+        "open-source",
+        "python",
+        "framework"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/pytorch/pytorch",
+      "isFeatured": true,
+      "slug": "pytorch",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "TensorFlow",
+      "description": "Google's end-to-end open-source machine learning framework — production deployment with TF Serving, TF Lite, and TF.js",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "deep-learning",
+        "open-source",
+        "python",
+        "framework",
+        "javascript"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/tensorflow/tensorflow",
+      "isFeatured": true,
+      "slug": "tensorflow",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Scikit-learn",
+      "description": "The foundational Python library for classical machine learning — classification, regression, clustering, and preprocessing",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "open-source",
+        "python",
+        "framework",
+        "data-analysis"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/scikit-learn/scikit-learn",
+      "isFeatured": false,
+      "slug": "scikit-learn",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "H2O.ai",
+      "description": "Enterprise AutoML platform — automated machine learning with explainability, including open-source H2O-3 and Driverless AI",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "mlops",
+        "open-source",
+        "python",
+        "data-analysis"
+      ],
+      "isFree": true,
+      "demoUrl": "https://h2o.ai",
+      "isFeatured": false,
+      "slug": "h2o-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Ray (Anyscale)",
+      "description": "Distributed computing framework for scaling ML workloads — distributed training, reinforcement learning, and model serving",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "open-source",
+        "python",
+        "framework",
+        "deep-learning"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/ray-project/ray",
+      "isFeatured": false,
+      "slug": "ray-anyscale",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "KNIME",
+      "description": "Open-source visual analytics platform for data integration, ETL, and machine learning with drag-and-drop workflows",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "open-source",
+        "no-code",
+        "data-analysis",
+        "mlops"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.knime.com",
+      "isFeatured": false,
+      "slug": "knime",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "UX Pilot",
+      "description": "AI UI/UX generator with Figma plugin — create wireframes and high-fidelity screens from prompts with predictive heatmaps",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "ui-design",
+        "figma",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://uxpilot.ai",
+      "isFeatured": true,
+      "slug": "ux-pilot",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Figma Make",
+      "description": "Native Figma AI tool — generate designs from prompts using your existing design system components and styles",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "ui-design",
+        "figma",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.figma.com",
+      "isFeatured": true,
+      "slug": "figma-make",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Flowstep",
+      "description": "AI-powered full user flow generator — describe your app and get complete multi-screen experiences with navigation",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "ui-design",
+        "no-code",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://flowstep.ai",
+      "isFeatured": false,
+      "slug": "flowstep",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Galileo AI",
+      "description": "AI UI design tool that generates editable, production-ready designs from text prompts — exports to Figma",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "ui-design",
+        "figma"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.usegalileo.ai",
+      "isFeatured": false,
+      "slug": "galileo-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Photoroom",
+      "description": "AI photo editor for product images — background removal, scene generation, and batch editing for eCommerce",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "ecommerce",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.photoroom.com",
+      "isFeatured": false,
+      "slug": "photoroom",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Canva Magic Studio",
+      "description": "AI design suite inside Canva — Magic Design, Magic Write, Magic Edit, and text-to-image for everyone",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "ui-design",
+        "image-gen",
+        "writing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.canva.com/magic",
+      "isFeatured": false,
+      "slug": "canva-magic-studio",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Remove.bg",
+      "description": "AI-powered background removal — process images in 5 seconds with pixel-perfect edge detection",
+      "categorySlug": "ai-design",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "api",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.remove.bg",
+      "isFeatured": false,
+      "slug": "remove-bg",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "DeepL",
+      "description": "AI translation engine with the highest accuracy for European languages — glossaries, tone control, and document translation",
+      "categorySlug": "ai-translation",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "translation",
+        "api",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.deepl.com",
+      "isFeatured": true,
+      "slug": "deepl",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Lokalise",
+      "description": "AI-powered localization platform for dev teams — RAG-powered translation with CI/CD integration and design system sync",
+      "categorySlug": "ai-translation",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "translation",
+        "localization",
+        "devtools",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://lokalise.com",
+      "isFeatured": false,
+      "slug": "lokalise",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Phrase",
+      "description": "Enterprise translation management system with AI-powered QA, context-aware MT, and workflow automation",
+      "categorySlug": "ai-translation",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "translation",
+        "localization",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://phrase.com",
+      "isFeatured": false,
+      "slug": "phrase",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "CrowdStrike Falcon",
+      "description": "AI-native cybersecurity platform with Charlotte AI — 98% triage accuracy, natural language threat hunting, zero false positives",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "endpoint-security",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.crowdstrike.com",
+      "isFeatured": true,
+      "slug": "crowdstrike-falcon",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "SentinelOne",
+      "description": "Autonomous AI endpoint protection — real-time threat detection and response across cloud, container, and Kubernetes workloads",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "endpoint-security",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.sentinelone.com",
+      "isFeatured": false,
+      "slug": "sentinelone",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Darktrace",
+      "description": "Self-learning AI network security — unsupervised ML detects novel threats by understanding normal network behavior",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "endpoint-security",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://darktrace.com",
+      "isFeatured": false,
+      "slug": "darktrace",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Snyk",
+      "description": "Developer-first AI security platform — find and fix vulnerabilities in code, containers, and open-source dependencies",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "security",
+        "devtools",
+        "open-source",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://snyk.io",
+      "isFeatured": true,
+      "slug": "snyk",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Semgrep",
+      "description": "Open-source static analysis tool for finding bugs and security vulnerabilities — supports 30+ languages with custom rules",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "security",
+        "open-source",
+        "devtools",
+        "coding"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/semgrep/semgrep",
+      "isFeatured": false,
+      "slug": "semgrep",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Socket.dev",
+      "description": "AI-powered supply chain security — detects malicious and compromised npm, PyPI, and Go packages before they enter your codebase",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "security",
+        "devtools",
+        "open-source"
+      ],
+      "isFree": true,
+      "demoUrl": "https://socket.dev",
+      "isFeatured": false,
+      "slug": "socket-dev",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Notion AI",
+      "description": "AI-powered workspace with autonomous agents — write, research, and manage projects with AI that works up to 20 minutes autonomously",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "productivity",
+        "writing",
+        "no-code",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.notion.so/product/ai",
+      "isFeatured": true,
+      "slug": "notion-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Superhuman",
+      "description": "AI-powered email client for executives — ultra-fast triage, AI replies, and keyboard-first UX for inbox zero",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "productivity",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "30",
+      "demoUrl": "https://superhuman.com",
+      "isFeatured": true,
+      "slug": "superhuman",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Motion",
+      "description": "AI calendar and task management — AI employees plan your entire day, auto-schedule meetings, and protect deep work time",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "productivity",
+        "automation",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "19",
+      "demoUrl": "https://www.usemotion.com",
+      "isFeatured": false,
+      "slug": "motion",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Reclaim.ai",
+      "description": "Smart calendar AI that auto-blocks focus time, schedules habits, and protects deep work across your team",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "productivity",
+        "automation",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://reclaim.ai",
+      "isFeatured": false,
+      "slug": "reclaim-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Perplexity AI",
+      "description": "AI-powered search engine with real-time web citations — research-grade answers with source verification",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "research",
+        "llm",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.perplexity.ai",
+      "isFeatured": true,
+      "slug": "perplexity-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Zapier AI Actions",
+      "description": "No-code AI automation across 7000+ apps — build AI agents that trigger workflows across your entire tool stack",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "workflow",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://zapier.com/ai",
+      "isFeatured": false,
+      "slug": "zapier-ai-actions",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Make (Integromat)",
+      "description": "Visual automation platform with AI modules — build complex multi-step workflows connecting hundreds of apps",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "workflow",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.make.com",
+      "isFeatured": false,
+      "slug": "make-integromat",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Descript",
+      "description": "AI video and podcast editor — edit video by editing text, with voice cloning, filler word removal, and Studio Sound",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-editing",
+        "transcription",
+        "voice-clone",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.descript.com",
+      "isFeatured": true,
+      "slug": "descript",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Opus Clip",
+      "description": "AI-powered clip generator — automatically extracts viral short-form clips from long videos with captions and reframing",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-editing",
+        "marketing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.opus.pro",
+      "isFeatured": false,
+      "slug": "opus-clip",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Captions",
+      "description": "AI video editing app with auto-captions, eye contact correction, background removal, and AI avatars",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-editing",
+        "mobile",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.captions.ai",
+      "isFeatured": false,
+      "slug": "captions",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "CapCut",
+      "description": "Free AI video editor by ByteDance — script-to-video, auto captions, AI backgrounds, and TikTok-native export",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-editing",
+        "mobile",
+        "web-app"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.capcut.com",
+      "isFeatured": false,
+      "slug": "capcut",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Browse AI",
+      "description": "No-code web scraping with point-and-click robot builder — monitor websites for changes and extract data automatically",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "data-research",
+      "tags": [
+        "automation",
+        "no-code",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.browse.ai",
+      "isFeatured": false,
+      "slug": "browse-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Apify",
+      "description": "Developer platform for web scraping and automation — 2000+ pre-built scrapers and custom actor marketplace",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "data-research",
+      "tags": [
+        "automation",
+        "api",
+        "open-source",
+        "data-analysis"
+      ],
+      "isFree": true,
+      "demoUrl": "https://apify.com",
+      "isFeatured": false,
+      "slug": "apify",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Diffbot",
+      "description": "AI-powered web data extraction with Knowledge Graph — semantic understanding of web content at enterprise scale",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "data-research",
+      "tags": [
+        "data-analysis",
+        "api",
+        "research"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.diffbot.com",
+      "isFeatured": false,
+      "slug": "diffbot",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Octoparse",
+      "description": "Enterprise web scraping tool with cloud scheduling — extract data from any website with visual point-and-click interface",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "data-research",
+      "tags": [
+        "data-analysis",
+        "no-code",
+        "automation"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.octoparse.com",
+      "isFeatured": false,
+      "slug": "octoparse",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Khanmigo",
+      "description": "Khan Academy's AI tutor — Socratic teaching method that guides students to answers instead of giving them, $4/month",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "llm",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "4",
+      "demoUrl": "https://www.khanmigo.ai",
+      "isFeatured": false,
+      "slug": "khanmigo",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Duolingo Max",
+      "description": "AI-powered language learning with GPT-4 conversation practice — personalized lessons and real-time speaking exercises",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "llm",
+        "mobile",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.duolingo.com",
+      "isFeatured": false,
+      "slug": "duolingo-max",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Photomath",
+      "description": "AI math tutor that solves problems from camera photos — step-by-step explanations for algebra, calculus, and more",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "mobile"
+      ],
+      "isFree": true,
+      "demoUrl": "https://photomath.com",
+      "isFeatured": false,
+      "slug": "photomath",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Harvey AI",
+      "description": "AI legal assistant for AmLaw firms — contract review, legal research, and document drafting powered by custom LLMs",
+      "categorySlug": "ai-legal",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "legal",
+        "contract",
+        "llm",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.harvey.ai",
+      "isFeatured": true,
+      "slug": "harvey-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Casetext CoCounsel",
+      "description": "GPT-4 powered legal research assistant by Thomson Reuters — searches case law, summarizes filings, and drafts memos",
+      "categorySlug": "ai-legal",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "legal",
+        "research",
+        "llm",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "110",
+      "demoUrl": "https://casetext.com",
+      "isFeatured": true,
+      "slug": "casetext-cocounsel",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "LegalOn",
+      "description": "AI contract review with 50+ attorney-crafted playbooks — production-ready on day one with Word integration",
+      "categorySlug": "ai-legal",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "legal",
+        "contract",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.legalon.ai",
+      "isFeatured": false,
+      "slug": "legalon",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Luminance",
+      "description": "AI for cross-border M&A due diligence — anomaly detection and multilingual contract analysis at enterprise scale",
+      "categorySlug": "ai-legal",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "legal",
+        "contract",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.luminance.com",
+      "isFeatured": false,
+      "slug": "luminance",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Spellbook",
+      "description": "AI contract drafting assistant that works inside Microsoft Word — suggest clauses, flag risks, and review in real-time",
+      "categorySlug": "ai-legal",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "legal",
+        "contract",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "99",
+      "demoUrl": "https://www.spellbook.legal",
+      "isFeatured": false,
+      "slug": "spellbook",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Ironclad",
+      "description": "AI-powered contract lifecycle management — draft, negotiate, sign, and manage contracts with AI assist throughout",
+      "categorySlug": "ai-legal",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "legal",
+        "contract",
+        "saas",
+        "automation"
+      ],
+      "isFree": false,
+      "demoUrl": "https://ironcladapp.com",
+      "isFeatured": false,
+      "slug": "ironclad",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Aidoc",
+      "description": "AI radiology triage platform deployed in 1000+ hospitals — real-time CT scan analysis for stroke, hemorrhage, and PE detection",
+      "categorySlug": "ai-healthcare",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "healthcare",
+        "medical",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.aidoc.com",
+      "isFeatured": true,
+      "slug": "aidoc",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Viz.ai",
+      "description": "AI-powered stroke and cardiovascular detection — alerts specialists within minutes of abnormal CT findings",
+      "categorySlug": "ai-healthcare",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "healthcare",
+        "medical",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.viz.ai",
+      "isFeatured": false,
+      "slug": "viz-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Nuance DAX Copilot",
+      "description": "AI clinical documentation by Microsoft — automatically drafts clinical notes from patient conversations in real-time",
+      "categorySlug": "ai-healthcare",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "healthcare",
+        "medical",
+        "transcription",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.nuance.com/healthcare/dragon-ambient-experience.html",
+      "isFeatured": true,
+      "slug": "nuance-dax-copilot",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "PathAI",
+      "description": "AI-powered digital pathology — assists pathologists with cancer diagnosis and drug development biomarker analysis",
+      "categorySlug": "ai-healthcare",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "healthcare",
+        "medical",
+        "research"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.pathai.com",
+      "isFeatured": false,
+      "slug": "pathai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tempus AI",
+      "description": "AI-driven precision medicine platform — genomic analysis and clinical data to match patients with optimal treatments",
+      "categorySlug": "ai-healthcare",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "healthcare",
+        "medical",
+        "data-analysis"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.tempus.com",
+      "isFeatured": false,
+      "slug": "tempus-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Ramp",
+      "description": "AI-powered corporate spend management — automated expense categorization, fraud detection, and savings recommendations",
+      "categorySlug": "ai-finance",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "finance",
+        "accounting",
+        "automation",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://ramp.com",
+      "isFeatured": true,
+      "slug": "ramp",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Zeni",
+      "description": "AI accountant for startups — full-service bookkeeping with AI agent plus human oversight for venture-backed companies",
+      "categorySlug": "ai-finance",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "finance",
+        "accounting",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "549",
+      "demoUrl": "https://www.zeni.ai",
+      "isFeatured": false,
+      "slug": "zeni",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Vic.ai",
+      "description": "AI accounts payable automation — 80%+ touchless invoice approval with machine learning trained on millions of invoices",
+      "categorySlug": "ai-finance",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "finance",
+        "accounting",
+        "automation",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.vic.ai",
+      "isFeatured": false,
+      "slug": "vic-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Datarails",
+      "description": "AI-powered FP&A platform — natural language queries on financial data with ERP-connected scenario planning",
+      "categorySlug": "ai-finance",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "finance",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.datarails.com",
+      "isFeatured": false,
+      "slug": "datarails",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Numeric",
+      "description": "AI close management platform — GL reconciliation, variance analysis, and month-end close automation for finance teams",
+      "categorySlug": "ai-finance",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "finance",
+        "accounting",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "30",
+      "demoUrl": "https://numeric.io",
+      "isFeatured": false,
+      "slug": "numeric",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Paradox Olivia",
+      "description": "AI recruiting chatbot for high-volume hiring — conversational screening, interview scheduling, and onboarding automation",
+      "categorySlug": "ai-recruiting",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "recruiting",
+        "hr",
+        "chatbot",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.paradox.ai",
+      "isFeatured": true,
+      "slug": "paradox-olivia",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Eightfold AI",
+      "description": "AI talent intelligence platform — deep-learning skills matching, internal mobility, and DEI-focused hiring analytics",
+      "categorySlug": "ai-recruiting",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "recruiting",
+        "hr",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://eightfold.ai",
+      "isFeatured": false,
+      "slug": "eightfold-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "HireEZ",
+      "description": "AI sourcing platform that searches web, LinkedIn, and social profiles — smart outreach sequences for passive candidates",
+      "categorySlug": "ai-recruiting",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "recruiting",
+        "hr",
+        "outreach",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://hireez.com",
+      "isFeatured": false,
+      "slug": "hireez",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Workable",
+      "description": "AI-powered ATS with job description generator, salary estimator, and candidate sourcing — popular with SMBs",
+      "categorySlug": "ai-recruiting",
+      "spaceSlug": "ai-professional",
+      "tags": [
+        "recruiting",
+        "hr",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "189",
+      "demoUrl": "https://www.workable.com",
+      "isFeatured": false,
+      "slug": "workable",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tabnine",
+      "description": "Privacy-first AI code completion — runs locally or on-premise with zero data retention for enterprise compliance",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "coding",
+        "privacy",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.tabnine.com",
+      "isFeatured": false,
+      "slug": "tabnine",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Amazon Q Developer",
+      "description": "AWS AI coding assistant — code completion, security scanning, and AWS resource management integrated into VS Code and JetBrains",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "coding",
+        "cloud",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://aws.amazon.com/q/developer/",
+      "isFeatured": false,
+      "slug": "amazon-q-developer",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Cody (Sourcegraph)",
+      "description": "AI coding assistant with full codebase context — reads your entire repo for accurate completions and explanations",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "coding",
+        "open-source",
+        "llm"
+      ],
+      "isFree": true,
+      "demoUrl": "https://sourcegraph.com/cody",
+      "isFeatured": false,
+      "slug": "cody-sourcegraph",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Pieces for Developers",
+      "description": "AI-powered code snippet manager — save, share, and search code with context-aware AI that understands your workflow",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "coding",
+        "productivity",
+        "desktop"
+      ],
+      "isFree": true,
+      "demoUrl": "https://pieces.app",
+      "isFeatured": false,
+      "slug": "pieces-for-developers",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "You.com",
+      "description": "AI search engine with developer-focused code search — multimodal answers with citations from web, code, and academic sources",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "data-research",
+      "tags": [
+        "research",
+        "llm",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://you.com",
+      "isFeatured": false,
+      "slug": "you-com",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Consensus",
+      "description": "AI-powered academic search engine — find and summarize peer-reviewed research papers with evidence-based answers",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "data-research",
+      "tags": [
+        "research",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://consensus.app",
+      "isFeatured": false,
+      "slug": "consensus",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Elicit",
+      "description": "AI research assistant for systematic literature reviews — extract data from papers and synthesize findings automatically",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "data-research",
+      "tags": [
+        "research",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://elicit.com",
+      "isFeatured": false,
+      "slug": "elicit",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Semantic Scholar",
+      "description": "Free AI-powered academic search by Allen Institute — 200M+ papers with citation analysis and research feeds",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "data-research",
+      "tags": [
+        "research",
+        "open-source",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.semanticscholar.org",
+      "isFeatured": false,
+      "slug": "semantic-scholar",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Typebot",
+      "description": "Open-source chatbot builder with beautiful conversational forms — Zapier, webhooks, and custom JS integration",
+      "categorySlug": "chatbot-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "chatbot",
+        "open-source",
+        "no-code",
+        "self-hosted"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/baptisteArno/typebot.io",
+      "isFeatured": false,
+      "slug": "typebot",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Rasa",
+      "description": "Open-source conversational AI framework for enterprise — custom NLU, dialogue management, and on-premise deployment",
+      "categorySlug": "chatbot-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "chatbot",
+        "open-source",
+        "self-hosted",
+        "python",
+        "framework"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/RasaHQ/rasa",
+      "isFeatured": false,
+      "slug": "rasa",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Pinecone",
+      "description": "Managed vector database for AI applications — sub-50ms queries at any scale for RAG, search, and recommendation",
+      "categorySlug": "rag-frameworks",
+      "spaceSlug": "devtools",
+      "tags": [
+        "rag",
+        "api",
+        "saas",
+        "database"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.pinecone.io",
+      "isFeatured": true,
+      "slug": "pinecone",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Qdrant",
+      "description": "High-performance open-source vector search engine — Rust-based, sub-millisecond latency, with filtering and payloads",
+      "categorySlug": "rag-frameworks",
+      "spaceSlug": "devtools",
+      "tags": [
+        "rag",
+        "open-source",
+        "self-hosted",
+        "database",
+        "rust"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/qdrant/qdrant",
+      "isFeatured": false,
+      "slug": "qdrant",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "ChromaDB",
+      "description": "Lightweight open-source embedding database — the simplest way to add memory and knowledge to AI applications",
+      "categorySlug": "rag-frameworks",
+      "spaceSlug": "devtools",
+      "tags": [
+        "rag",
+        "open-source",
+        "python",
+        "database"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/chroma-core/chroma",
+      "isFeatured": false,
+      "slug": "chromadb",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "LlamaIndex",
+      "description": "Data framework for LLM applications — connect custom data sources to LLMs with indexing, retrieval, and query engines",
+      "categorySlug": "rag-frameworks",
+      "spaceSlug": "devtools",
+      "tags": [
+        "rag",
+        "open-source",
+        "python",
+        "framework",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/run-llama/llama_index",
+      "isFeatured": true,
+      "slug": "llamaindex",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Together AI",
+      "description": "Inference platform for open-source models — run Llama, Mixtral, and SDXL with serverless or dedicated GPU endpoints",
+      "categorySlug": "llm-platforms",
+      "spaceSlug": "devtools",
+      "tags": [
+        "llm",
+        "api",
+        "open-source"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.together.ai",
+      "isFeatured": false,
+      "slug": "together-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Groq",
+      "description": "Ultra-fast LLM inference on custom LPU chips — 10x faster than GPU for Llama and Mixtral at fraction of the cost",
+      "categorySlug": "llm-platforms",
+      "spaceSlug": "devtools",
+      "tags": [
+        "llm",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://groq.com",
+      "isFeatured": true,
+      "slug": "groq",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Replicate",
+      "description": "Run open-source AI models in the cloud with one line of code — instant API for Stable Diffusion, Llama, Whisper, and more",
+      "categorySlug": "llm-platforms",
+      "spaceSlug": "devtools",
+      "tags": [
+        "llm",
+        "api",
+        "image-gen"
+      ],
+      "isFree": true,
+      "demoUrl": "https://replicate.com",
+      "isFeatured": false,
+      "slug": "replicate",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Mistral AI",
+      "description": "European AI lab building efficient open-weight models — Mistral Large, Codestral, and Le Chat assistant",
+      "categorySlug": "llm-platforms",
+      "spaceSlug": "devtools",
+      "tags": [
+        "llm",
+        "open-source",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://mistral.ai",
+      "isFeatured": true,
+      "slug": "mistral-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Cohere",
+      "description": "Enterprise LLM platform with Command R+ and Embed — RAG-optimized models with built-in web search and citations",
+      "categorySlug": "llm-platforms",
+      "spaceSlug": "devtools",
+      "tags": [
+        "llm",
+        "api",
+        "rag",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://cohere.com",
+      "isFeatured": false,
+      "slug": "cohere",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Kubiya",
+      "description": "AI-powered DevOps assistant — automate Kubernetes, Terraform, and CI/CD tasks with natural language commands",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "devtools",
+        "cloud",
+        "automation",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.kubiya.ai",
+      "isFeatured": false,
+      "slug": "kubiya",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Harness AIDA",
+      "description": "AI DevOps assistant for CI/CD pipelines — automated rollback, pipeline troubleshooting, and deployment optimization",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "devtools",
+        "cloud",
+        "automation",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.harness.io",
+      "isFeatured": false,
+      "slug": "harness-aida",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Linear",
+      "description": "Modern project management with AI-powered issue creation, triage, and project updates — built for software teams",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "productivity",
+        "devtools",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://linear.app",
+      "isFeatured": false,
+      "slug": "linear",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "ClickUp Brain",
+      "description": "AI assistant embedded in ClickUp — summarize tasks, draft docs, generate standup reports, and automate workflows",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "productivity",
+        "automation",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://clickup.com/ai",
+      "isFeatured": false,
+      "slug": "clickup-brain",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Gamma",
+      "description": "AI-powered presentation builder — create beautiful slides, docs, and websites from prompts in seconds",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "productivity",
+        "content",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://gamma.app",
+      "isFeatured": true,
+      "slug": "gamma",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Beautiful.ai",
+      "description": "AI presentation software with smart templates — auto-layouts and design rules ensure every slide looks professional",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "productivity",
+        "ui-design",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.beautiful.ai",
+      "isFeatured": false,
+      "slug": "beautiful-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tome",
+      "description": "AI-powered storytelling and presentation tool — generates entire narratives with slides, images, and layouts from prompts",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "productivity",
+        "content",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://tome.app",
+      "isFeatured": false,
+      "slug": "tome",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Datadog AI",
+      "description": "AI-powered observability with Bits AI — natural language log search, automated root cause analysis, and incident management",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "devtools",
+        "cloud",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.datadoghq.com",
+      "isFeatured": false,
+      "slug": "datadog-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Hootsuite OwlyWriter",
+      "description": "AI social media content creator — generates platform-optimized posts, hashtags, and captions from topics or URLs",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "content",
+        "marketing",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.hootsuite.com",
+      "isFeatured": false,
+      "slug": "hootsuite-owlywriter",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Buffer AI",
+      "description": "AI-powered social media manager — auto-generate posts, optimize posting times, and repurpose content across platforms",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "content",
+        "marketing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://buffer.com",
+      "isFeatured": false,
+      "slug": "buffer-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Synthesia",
+      "description": "AI video generation platform with realistic avatars — create training videos and marketing content in 140+ languages",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "voice-clone",
+        "marketing",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.synthesia.io",
+      "isFeatured": true,
+      "slug": "synthesia",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Docsumo",
+      "description": "AI document extraction for invoices, receipts, and bank statements — 95%+ accuracy out of the box",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "data-analysis",
+        "automation",
+        "finance",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.docsumo.com",
+      "isFeatured": false,
+      "slug": "docsumo",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Nanonets",
+      "description": "AI-powered OCR and document processing — extract data from PDFs, invoices, and forms with custom model training",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "data-analysis",
+        "automation",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://nanonets.com",
+      "isFeatured": false,
+      "slug": "nanonets",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Meshy",
+      "description": "AI 3D model generator — create game-ready 3D assets from text prompts or images in under a minute",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "game",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.meshy.ai",
+      "isFeatured": false,
+      "slug": "meshy",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Luma Genie",
+      "description": "AI 3D generation from text — create high-quality 3D objects and scenes for AR, VR, and game development",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "game"
+      ],
+      "isFree": true,
+      "demoUrl": "https://lumalabs.ai",
+      "isFeatured": false,
+      "slug": "luma-genie",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tripo AI",
+      "description": "AI-powered 3D model generation from single images or text — export to GLB, FBX, OBJ for games and 3D printing",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "game",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.tripo3d.ai",
+      "isFeatured": false,
+      "slug": "tripo-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "MindsDB",
+      "description": "AI-powered predictive analytics inside your database — use SQL to train, fine-tune, and deploy ML models",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "mlops",
+        "open-source",
+        "database",
+        "python"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/mindsdb/mindsdb",
+      "isFeatured": false,
+      "slug": "mindsdb",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Hex",
+      "description": "Collaborative data analytics platform with AI — write SQL and Python with AI assist, build interactive dashboards",
+      "categorySlug": "data-analysis",
+      "spaceSlug": "data-research",
+      "tags": [
+        "data-analysis",
+        "python",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://hex.tech",
+      "isFeatured": false,
+      "slug": "hex",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Testim",
+      "description": "AI-powered end-to-end test automation — self-healing tests that adapt to UI changes with smart locators",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "devtools",
+        "automation",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.testim.io",
+      "isFeatured": false,
+      "slug": "testim",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Mabl",
+      "description": "AI-driven test automation for CI/CD — auto-healing web tests with visual regression and API testing",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "devtools",
+        "automation",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.mabl.com",
+      "isFeatured": false,
+      "slug": "mabl",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Adept ACT-1",
+      "description": "AI agent that operates software UIs — clicks, types, and navigates any web application from natural language instructions",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "automation",
+        "web-app",
+        "llm"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.adept.ai",
+      "isFeatured": false,
+      "slug": "adept-act-1",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Skyvern",
+      "description": "Open-source AI agent for browser automation — completes web workflows using computer vision instead of DOM selectors",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "automation",
+        "open-source",
+        "python",
+        "web-app"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/Skyvern-AI/skyvern",
+      "isFeatured": false,
+      "slug": "skyvern",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Mem",
+      "description": "AI-powered personal knowledge base — automatically organizes notes and surfaces relevant information when you need it",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "productivity",
+        "writing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://mem.ai",
+      "isFeatured": false,
+      "slug": "mem",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Vercel v0",
+      "description": "AI UI component generator by Vercel — describe a UI and get production React code with shadcn/ui and Tailwind",
+      "categorySlug": "vibe-coded-apps",
+      "spaceSlug": "vibe-coding",
+      "tags": [
+        "coding",
+        "web-app",
+        "saas",
+        "react"
+      ],
+      "isFree": true,
+      "demoUrl": "https://v0.dev",
+      "isFeatured": true,
+      "slug": "vercel-v0",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Replit Agent",
+      "description": "AI agent that builds full-stack apps from prompts — deploys working software with databases, auth, and hosting",
+      "categorySlug": "vibe-coded-apps",
+      "spaceSlug": "vibe-coding",
+      "tags": [
+        "coding",
+        "web-app",
+        "saas",
+        "full-stack"
+      ],
+      "isFree": true,
+      "demoUrl": "https://replit.com",
+      "isFeatured": true,
+      "slug": "replit-agent",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tempo Labs",
+      "description": "AI-powered React component editor — visually edit components with AI that understands your design system",
+      "categorySlug": "vibe-coded-apps",
+      "spaceSlug": "vibe-coding",
+      "tags": [
+        "coding",
+        "web-app",
+        "react",
+        "ui-design"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.tempo.new",
+      "isFeatured": false,
+      "slug": "tempo-labs",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Glide",
+      "description": "No-code AI app builder — create business apps from spreadsheets with AI-powered columns and automated workflows",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.glideapps.com",
+      "isFeatured": false,
+      "slug": "glide",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Retool",
+      "description": "Low-code platform for internal tools — drag-and-drop UI builder with AI assistance and 100+ data source connectors",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "saas",
+        "database"
+      ],
+      "isFree": true,
+      "demoUrl": "https://retool.com",
+      "isFeatured": false,
+      "slug": "retool",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Gong",
+      "description": "Revenue intelligence platform — AI analyzes sales calls to surface winning patterns, deal risks, and coaching insights",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "crm",
+        "data-analysis",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.gong.io",
+      "isFeatured": false,
+      "slug": "gong",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Outreach",
+      "description": "AI-powered sales engagement platform — automated email sequences, call tracking, and deal forecasting",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "outreach",
+        "crm",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.outreach.io",
+      "isFeatured": false,
+      "slug": "outreach",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Salesloft",
+      "description": "AI revenue orchestration platform — cadence automation, conversation intelligence, and deal management",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "outreach",
+        "crm",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.salesloft.com",
+      "isFeatured": false,
+      "slug": "salesloft",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "AssemblyAI",
+      "description": "Speech-to-text API with AI models — real-time transcription, speaker diarization, content moderation, and PII redaction",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "transcription",
+        "api",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.assemblyai.com",
+      "isFeatured": false,
+      "slug": "assemblyai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Speechify",
+      "description": "AI text-to-speech reader — listen to any text, PDF, or webpage with natural-sounding AI voices",
+      "categorySlug": "ai-voice",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "tts",
+        "mobile",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://speechify.com",
+      "isFeatured": false,
+      "slug": "speechify",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Jasper Art",
+      "description": "AI image generator built into Jasper — create brand-consistent marketing images alongside your content workflow",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "marketing",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.jasper.ai/art",
+      "isFeatured": false,
+      "slug": "jasper-art",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Loom AI",
+      "description": "AI-powered video messaging — auto-generate titles, summaries, chapters, and action items from screen recordings",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "video-editing",
+        "productivity",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.loom.com",
+      "isFeatured": false,
+      "slug": "loom-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Wiz",
+      "description": "Cloud security platform with AI — agentless vulnerability scanning across AWS, Azure, and GCP with attack path analysis",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "security",
+        "cloud",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.wiz.io",
+      "isFeatured": true,
+      "slug": "wiz",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Lacework",
+      "description": "AI-powered cloud security with polygraph behavioral analysis — anomaly detection across cloud workloads and containers",
+      "categorySlug": "ai-security",
+      "spaceSlug": "ai-security-space",
+      "tags": [
+        "security",
+        "cloud",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.lacework.com",
+      "isFeatured": false,
+      "slug": "lacework",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Cursor Tab",
+      "description": "AI autocomplete inside Cursor editor — predicts multi-line edits based on your recent changes and codebase patterns",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "devtools",
+      "tags": [
+        "coding",
+        "llm",
+        "desktop"
+      ],
+      "isFree": true,
+      "demoUrl": "https://cursor.com",
+      "isFeatured": false,
+      "slug": "cursor-tab",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Weights & Biases Prompts",
+      "description": "LLM evaluation and prompt engineering platform — version, test, and optimize prompts with automated scoring",
+      "categorySlug": "ai-ml-platforms",
+      "spaceSlug": "ai-ml",
+      "tags": [
+        "llm",
+        "mlops",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://wandb.ai/site/prompts",
+      "isFeatured": false,
+      "slug": "weights-biases-prompts",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Jasper Brand Voice",
+      "description": "Train Jasper on your brand's tone, style, and terminology — ensure every AI-generated output sounds authentically you",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "marketing",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.jasper.ai",
+      "isFeatured": false,
+      "slug": "jasper-brand-voice",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Hemingway Editor Plus",
+      "description": "AI writing tool focused on clarity and readability — highlights complex sentences, passive voice, and suggests rewrites",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "productivity"
+      ],
+      "isFree": false,
+      "price": "10",
+      "demoUrl": "https://hemingwayapp.com",
+      "isFeatured": false,
+      "slug": "hemingway-editor-plus",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Webloom",
+      "description": "AI website builder — generate complete multi-page websites with custom content, images, and responsive design from a prompt",
+      "categorySlug": "vibe-coded-apps",
+      "spaceSlug": "vibe-coding",
+      "tags": [
+        "web-app",
+        "no-code",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.webloom.ai",
+      "isFeatured": false,
+      "slug": "webloom",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Webflow AI",
+      "description": "Visual web development platform with AI site builder — design and launch responsive websites without code",
+      "categorySlug": "vibe-coded-apps",
+      "spaceSlug": "vibe-coding",
+      "tags": [
+        "web-app",
+        "no-code",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://webflow.com",
+      "isFeatured": false,
+      "slug": "webflow-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "NotebookLM",
+      "description": "Google's AI research notebook — upload documents and get AI-generated summaries, Q&A, and audio overviews",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "research",
+        "llm",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://notebooklm.google.com",
+      "isFeatured": true,
+      "slug": "notebooklm",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Pi",
+      "description": "Personal AI assistant by Inflection — emotionally intelligent conversational AI for daily questions and companionship",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "llm",
+        "mobile",
+        "chatbot"
+      ],
+      "isFree": true,
+      "demoUrl": "https://pi.ai",
+      "isFeatured": false,
+      "slug": "pi",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Character.AI",
+      "description": "AI chatbot platform with millions of user-created characters — role-play, tutoring, and creative conversation",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-assistants",
+      "tags": [
+        "chatbot",
+        "llm",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://character.ai",
+      "isFeatured": false,
+      "slug": "character-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Runway Gen-3 Alpha",
+      "description": "Next-generation AI video model — photorealistic text-to-video with precise camera controls and scene composition",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "api",
+        "saas"
+      ],
+      "isFree": false,
+      "demoUrl": "https://runwayml.com/gen-3",
+      "isFeatured": false,
+      "slug": "runway-gen-3-alpha",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Pictory",
+      "description": "AI video creation from blog posts and scripts — automatically creates short-form social media videos with captions",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "marketing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://pictory.ai",
+      "isFeatured": false,
+      "slug": "pictory",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "InVideo AI",
+      "description": "AI video generator from text prompts — create full-length videos with stock footage, voiceover, and music in minutes",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "video-gen",
+        "marketing",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://invideo.io",
+      "isFeatured": false,
+      "slug": "invideo-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Buildship",
+      "description": "No-code AI workflow builder — create backend APIs, scheduled tasks, and AI agents with visual node-based interface",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "api",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://buildship.com",
+      "isFeatured": false,
+      "slug": "buildship",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "FlutterFlow",
+      "description": "Visual app builder for Flutter — drag-and-drop mobile and web app creation with AI generation and Firebase integration",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "mobile",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://flutterflow.io",
+      "isFeatured": false,
+      "slug": "flutterflow",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Tactiq",
+      "description": "AI meeting transcript tool for Google Meet and Zoom — real-time captions with AI summary and action item extraction",
+      "categorySlug": "ai-meeting",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "meeting",
+        "transcription",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://tactiq.io",
+      "isFeatured": false,
+      "slug": "tactiq",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Smartlead",
+      "description": "AI cold email infrastructure — unlimited sender accounts, email warmup, and smart rotation for deliverability",
+      "categorySlug": "ai-sales",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "outreach",
+        "automation",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "39",
+      "demoUrl": "https://www.smartlead.ai",
+      "isFeatured": false,
+      "slug": "smartlead",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Coda AI",
+      "description": "AI-powered doc and workflow platform — build custom docs with AI formulas, automation, and team knowledge management",
+      "categorySlug": "ai-assistants",
+      "spaceSlug": "ai-business",
+      "tags": [
+        "productivity",
+        "no-code",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://coda.io",
+      "isFeatured": false,
+      "slug": "coda-ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Luma AI Video",
+      "description": "Text-to-3D scene generation with NeRF technology — create photorealistic 3D captures from phone video",
+      "categorySlug": "ai-media",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "image-gen",
+        "mobile",
+        "api"
+      ],
+      "isFree": true,
+      "demoUrl": "https://lumalabs.ai",
+      "isFeatured": false,
+      "slug": "luma-ai-video",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    },
+    {
+      "title": "Canva Magic Write",
+      "description": "AI text generator inside Canva — draft social captions, blog intros, and marketing copy while designing",
+      "categorySlug": "ai-writing",
+      "spaceSlug": "ai-creative",
+      "tags": [
+        "writing",
+        "content",
+        "saas"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.canva.com/magic-write",
+      "isFeatured": false,
+      "slug": "canva-magic-write",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE"
+    }
+  ],
+  "wikiArticles": [
+    {
+      "slug": "ai-writing-tools-guide",
+      "title": "AI Writing Tools: The Complete Guide",
+      "summary": "AI writing tools use large language models to generate, edit, and optimize text content.",
+      "content": "AI writing tools use large language models to generate, edit, and optimize text content. They range from general-purpose assistants like Grammarly to specialized SEO content platforms like Surfer SEO and Frase. Key capabilities include content generation, grammar correction, tone adjustment, SEO optimization, and brand voice consistency. Enterprise tools like Jasper and Writer add compliance guardrails and team collaboration. The market splits between creative writing tools (Sudowrite for fiction), marketing copy tools (Copy.ai, Anyword), and SEO content platforms (Writesonic, Scalenut).",
+      "categorySlug": "ai-writing"
+    },
+    {
+      "slug": "ai-image-generation-guide",
+      "title": "AI Image Generation: Models, Tools & Workflows",
+      "summary": "AI image generation has evolved from early GANs to sophisticated diffusion models.",
+      "content": "AI image generation has evolved from early GANs to sophisticated diffusion models. Midjourney leads in artistic quality, Stable Diffusion dominates open-source with full local control, DALL-E 3 excels at text rendering and semantic accuracy, and FLUX offers Midjourney-quality results with open weights. ComfyUI provides node-based workflows for power users. Key concepts include prompting, negative prompts, LoRAs (fine-tuned style adaptations), ControlNet (structural guidance), and inpainting. Commercial safety varies — Adobe Firefly is trained exclusively on licensed content for commercial use.",
+      "categorySlug": "ai-media"
+    },
+    {
+      "slug": "ai-voice-synthesis-guide",
+      "title": "AI Voice Synthesis & Speech Recognition",
+      "summary": "AI voice technology splits into text-to-speech (TTS) and speech-to-text (STT).",
+      "content": "AI voice technology splits into text-to-speech (TTS) and speech-to-text (STT). ElevenLabs leads TTS with 5000+ voices, emotional control, and voice cloning. Open-source options include Kokoro-82M (lightweight, runs offline) and Bark. For STT, OpenAI Whisper set the standard with 99-language support — optimized implementations include Whisper.cpp (C++ for mobile/CPU) and Faster Whisper (4x speed via CTranslate2). Enterprise platforms like Deepgram and AssemblyAI offer real-time APIs with speaker diarization and content moderation.",
+      "categorySlug": "ai-voice"
+    },
+    {
+      "slug": "ai-customer-support-guide",
+      "title": "AI Customer Support: Chatbots, Agents & Helpdesks",
+      "summary": "AI customer support tools automate ticket resolution, routing, and response generation.",
+      "content": "AI customer support tools automate ticket resolution, routing, and response generation. Enterprise leaders include Zendesk AI (80+ languages, 1.7B users) and Intercom Fin (67% resolution rate with outcome-based pricing). eCommerce-focused tools like Gorgias integrate with Shopify for order-aware responses. No-code chatbot builders like Chatbase let anyone train an AI on their docs. The trend is toward autonomous agents that handle refunds, exchanges, and complex multi-step workflows without human intervention.",
+      "categorySlug": "ai-customer-support"
+    },
+    {
+      "slug": "ai-sales-outreach-guide",
+      "title": "AI Sales & Outreach: Lead Gen to Close",
+      "summary": "AI sales tools cover the full pipeline from prospecting to close.",
+      "content": "AI sales tools cover the full pipeline from prospecting to close. Apollo.io provides 275M+ contacts with built-in sequences. Clay enriches leads from 100+ data providers with AI-personalized outreach. Instantly and Lemlist handle cold email at scale with smart sending and warmup. Conversation intelligence platforms like Gong analyze sales calls to surface winning patterns. The key differentiator is AI personalization — tools like Lavender coach reps on email quality in real-time.",
+      "categorySlug": "ai-sales"
+    },
+    {
+      "slug": "vector-databases-guide",
+      "title": "Vector Databases for AI Applications",
+      "summary": "Vector databases store and search high-dimensional embeddings for RAG, semantic search, and recommendations.",
+      "content": "Vector databases store and search high-dimensional embeddings for RAG, semantic search, and recommendations. Pinecone leads managed solutions with sub-50ms queries. Open-source options include Weaviate (hybrid search), Qdrant (Rust-based, sub-millisecond), and ChromaDB (simplest setup). LlamaIndex and LangChain provide framework-level abstractions for connecting vector stores to LLMs. Key considerations: query latency, filtering capabilities, metadata support, and whether you need managed vs self-hosted.",
+      "categorySlug": "rag-frameworks"
+    }
+  ],
+  "glossaryTerms": [
+    {
+      "term": "Text-to-Speech (TTS)",
+      "slug": "tts",
+      "definition": "AI technology that converts written text into natural-sounding spoken audio, with modern systems supporting voice cloning, emotional control, and multilingual synthesis"
+    },
+    {
+      "term": "Speech-to-Text (STT)",
+      "slug": "stt",
+      "definition": "AI technology that converts spoken audio into written text, also called automatic speech recognition (ASR), with capabilities including real-time transcription, speaker diarization, and multilingual support"
+    },
+    {
+      "term": "Diffusion Model",
+      "slug": "diffusion-model",
+      "definition": "A type of generative AI model that creates images by gradually removing noise from random data, used by Stable Diffusion, DALL-E, Midjourney, and FLUX"
+    },
+    {
+      "term": "LoRA",
+      "slug": "lora",
+      "definition": "Low-Rank Adaptation — a technique for fine-tuning AI models efficiently by training small adapter layers instead of the full model, commonly used to customize image generation styles"
+    },
+    {
+      "term": "Vector Database",
+      "slug": "vector-database",
+      "definition": "A database optimized for storing and searching high-dimensional vector embeddings, enabling semantic search, RAG, and AI-powered recommendations"
+    },
+    {
+      "term": "MLOps",
+      "slug": "mlops",
+      "definition": "Machine Learning Operations — practices for deploying and maintaining ML models in production, including experiment tracking, model versioning, monitoring, and automated retraining"
+    },
+    {
+      "term": "AutoML",
+      "slug": "automl",
+      "definition": "Automated Machine Learning — tools and techniques that automate the process of selecting, training, and tuning machine learning models without manual intervention"
+    },
+    {
+      "term": "Outcome-Based Pricing",
+      "slug": "outcome-based-pricing",
+      "definition": "A SaaS pricing model where customers pay only for successful results (e.g., resolved support tickets) rather than per-seat or per-query, common in AI customer support tools"
+    },
+    {
+      "term": "Voice Cloning",
+      "slug": "voice-cloning",
+      "definition": "AI technology that replicates a specific person's voice from audio samples, enabling text-to-speech in that person's voice with natural intonation and emotion"
+    },
+    {
+      "term": "Intelligent Document Processing (IDP)",
+      "slug": "idp",
+      "definition": "AI-powered extraction of structured data from unstructured documents like invoices, contracts, and forms using OCR, NLP, and machine learning"
+    }
+  ],
+  "entityLinks": [
+    {
+      "sourceSlug": "stable-diffusion",
+      "targetSlug": "comfyui",
+      "relationship": "works_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "elevenlabs",
+      "targetSlug": "heygen",
+      "relationship": "integrates_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "openai-whisper",
+      "targetSlug": "whisper-cpp",
+      "relationship": "fork_of",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "openai-whisper",
+      "targetSlug": "faster-whisper",
+      "relationship": "fork_of",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "jasper",
+      "targetSlug": "jasper-art",
+      "relationship": "part_of",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "jasper",
+      "targetSlug": "jasper-brand-voice",
+      "relationship": "part_of",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "runway-ml",
+      "targetSlug": "runway-gen-3-alpha",
+      "relationship": "part_of",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "pinecone",
+      "targetSlug": "llamaindex",
+      "relationship": "works_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "qdrant",
+      "targetSlug": "llamaindex",
+      "relationship": "works_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "chromadb",
+      "targetSlug": "llamaindex",
+      "relationship": "works_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "hugging-face",
+      "targetSlug": "pytorch",
+      "relationship": "works_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "hugging-face",
+      "targetSlug": "tensorflow",
+      "relationship": "works_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "weights-biases",
+      "targetSlug": "pytorch",
+      "relationship": "integrates_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "mlflow",
+      "targetSlug": "pytorch",
+      "relationship": "integrates_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "apollo-io",
+      "targetSlug": "clay",
+      "relationship": "integrates_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "figma-make",
+      "targetSlug": "ux-pilot",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "zendesk-ai",
+      "targetSlug": "intercom-fin",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "otter-ai",
+      "targetSlug": "fireflies-ai",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "midjourney",
+      "targetSlug": "stable-diffusion",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "suno",
+      "targetSlug": "udio",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "deepl",
+      "targetSlug": "phrase",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "crowdstrike-falcon",
+      "targetSlug": "sentinelone",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "pytorch",
+      "targetSlug": "tensorflow",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    },
+    {
+      "sourceSlug": "harvey-ai",
+      "targetSlug": "casetext-cocounsel",
+      "relationship": "competes_with",
+      "sourceType": "listing",
+      "targetType": "listing"
+    }
+  ]
+}
