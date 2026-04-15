@@ -44,12 +44,14 @@ function getRedirectParam(): string | undefined {
   const params = new URLSearchParams(window.location.search);
   const raw = params.get("redirect_url");
   if (!raw) return undefined;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.includes("\\")) return undefined;
   try {
     const url = new URL(raw, window.location.origin);
-    if (url.origin === window.location.origin) return url.pathname;
-  } catch {}
-  if (raw.startsWith("/")) return raw;
-  return undefined;
+    if (url.origin !== window.location.origin) return undefined;
+    return url.pathname;
+  } catch {
+    return undefined;
+  }
 }
 
 function buildAuthSwitchUrl(target: "sign-in" | "sign-up", redirectUrl: string | undefined): string {
