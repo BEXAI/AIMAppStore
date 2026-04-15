@@ -53,4 +53,3 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-ADMIN_API_KEY = "87577dfe5f1ded9f58e7a40661ccabbb9c239e2d3d8067831452549b5b624201"
