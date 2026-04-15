@@ -10,7 +10,6 @@ import wikiRouter from "./wiki";
 import spacesRouter from "./spaces";
 import glossaryRouter from "./glossary";
 import sitemapRouter from "./sitemap";
-import llmRouter from "./llm";
 import adminRouter from "./admin";
 import seoRouter from "./seo";
 
@@ -27,7 +26,6 @@ router.use(wikiRouter);
 router.use(spacesRouter);
 router.use(glossaryRouter);
 router.use(sitemapRouter);
-router.use(llmRouter);
 router.use(adminRouter);
 router.use(seoRouter);
 

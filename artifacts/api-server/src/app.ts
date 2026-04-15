@@ -236,7 +236,15 @@ app.get("/.well-known/security.txt", (_req, res) => {
 
 app.use(botSeoMiddleware);
 app.use(robotsRouter);
-app.use(llmRouter);
+app.use("/api", llmRouter);
+app.get("/llms.txt", (req, res, next) => {
+  req.url = "/llms.txt";
+  llmRouter(req, res, next);
+});
+app.get("/llms-full.txt", (req, res, next) => {
+  req.url = "/llms-full.txt";
+  llmRouter(req, res, next);
+});
 app.use("/api", router);
 
 export default app;

@@ -1,5 +1,6 @@
 import { db, pool } from "@workspace/db";
-import { spacesTable } from "@workspace/db";
+import { spacesTable, listingsTable, wikiArticlesTable, glossaryTermsTable, categoriesTable } from "@workspace/db";
+import { sql } from "drizzle-orm";
 import { executeBulkImport } from "./lib/bulk-import";
 import type { BulkImportPayload } from "./lib/bulk-import";
 import seedData from "../../../scripts/data/full-export.json";
@@ -7,17 +8,37 @@ import seedData from "../../../scripts/data/full-export.json";
 async function seedProduction() {
   console.log("[seed-production] Checking if database needs seeding...");
 
-  const existing = await db.select().from(spacesTable).limit(1);
+  const [spacesCount] = await db.select({ count: sql<number>`count(*)::int` }).from(spacesTable);
+  const [listingsCount] = await db.select({ count: sql<number>`count(*)::int` }).from(listingsTable);
+  const [wikiCount] = await db.select({ count: sql<number>`count(*)::int` }).from(wikiArticlesTable);
+  const [glossaryCount] = await db.select({ count: sql<number>`count(*)::int` }).from(glossaryTermsTable);
+  const [catCount] = await db.select({ count: sql<number>`count(*)::int` }).from(categoriesTable);
 
-  if (existing.length > 0) {
-    console.log("[seed-production] Database already has data (spaces exist). Skipping seed.");
+  const payload = seedData as unknown as BulkImportPayload;
+  const expectedSpaces = payload.spaces.length;
+  const expectedListings = payload.listings.length;
+  const expectedWiki = payload.wikiArticles.length;
+  const expectedGlossary = payload.glossaryTerms.length;
+  const expectedCats = payload.categories.length;
+
+  const allPresent =
+    spacesCount.count >= expectedSpaces &&
+    listingsCount.count >= expectedListings &&
+    wikiCount.count >= expectedWiki &&
+    glossaryCount.count >= expectedGlossary &&
+    catCount.count >= expectedCats;
+
+  if (allPresent) {
+    console.log(`[seed-production] Database fully seeded (spaces=${spacesCount.count}, listings=${listingsCount.count}, wiki=${wikiCount.count}, glossary=${glossaryCount.count}, categories=${catCount.count}). Skipping.`);
     await pool.end();
     return;
   }
 
-  console.log("[seed-production] Database is empty. Seeding production data...");
+  if (spacesCount.count > 0 || listingsCount.count > 0) {
+    console.log(`[seed-production] Partial data detected (spaces=${spacesCount.count}/${expectedSpaces}, listings=${listingsCount.count}/${expectedListings}). Re-running seed to fill gaps...`);
+  }
 
-  const payload = seedData as unknown as BulkImportPayload;
+  console.log("[seed-production] Seeding production data...");
 
   console.log(`[seed-production] Importing:`);
   console.log(`  - ${payload.categories.length} categories`);

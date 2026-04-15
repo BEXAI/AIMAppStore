@@ -21,6 +21,11 @@ router.get("/seo/indexnow-key.txt", (_req, res) => {
 
 router.post("/seo/indexnow", async (req, res) => {
   try {
+    const apiKey = req.headers["x-api-key"];
+    if (!apiKey || apiKey !== process.env.ADMIN_API_KEY) {
+      return void res.status(401).json({ error: "Unauthorized — admin API key required" });
+    }
+
     const { urls } = req.body as { urls?: string[] };
 
     if (!urls || !Array.isArray(urls) || urls.length === 0) {

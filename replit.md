@@ -100,7 +100,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `GET /api/sitemap-glossary.xml` — Glossary terms sitemap
 - `GET /api/sitemap-spaces.xml` — Spaces sitemap
 - `GET /api/sitemap-categories.xml` — Categories sitemap
-- `POST /api/seo/indexnow` — Submit URLs to IndexNow for instant Bing/Yandex indexing
+- `POST /api/seo/indexnow` — Submit URLs to IndexNow for instant Bing/Yandex indexing (admin auth required via X-Api-Key header)
 - `GET /api/seo/indexnow/ping` — Generate list of recently-updated URLs for IndexNow
 - `GET /api/seo/validate` — Comprehensive SEO audit checking all content for issues
 - `POST /api/admin/import` — Bulk data import endpoint (ADMIN_API_KEY auth via X-Admin-Api-Key header, supports `?dryRun=true`, 10MB body limit, 5 req/min rate limit). Upserts categories, spaces, listings, wiki articles, glossary terms, tags, entity links in a single transaction with automatic count recalculation.
