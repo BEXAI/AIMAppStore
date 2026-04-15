@@ -26,6 +26,16 @@ async function seed() {
     { slug: "kalshi-bots", name: "Kalshi Bots", description: "Trading bots and prediction market agents for Kalshi", icon: "TrendingUp", count: 2 },
     { slug: "vibe-coded-apps", name: "Vibe-Coded Apps", description: "Applications built with AI-assisted vibe coding", icon: "Sparkles", count: 3 },
     { slug: "ai-assistants", name: "AI Assistants", description: "Personal and professional AI assistants and copilots", icon: "MessageSquare", count: 2 },
+    { slug: "llm-retrieval", name: "LLM Retrieval", description: "Tools and systems for LLM-based information retrieval and RAG", icon: "Search", count: 0 },
+    { slug: "data-pipelines", name: "Data Pipelines", description: "ETL, data orchestration, and pipeline automation tools", icon: "Database", count: 0 },
+    { slug: "website-builders", name: "Website Builders", description: "AI-powered website and landing page generators", icon: "Globe", count: 0 },
+    { slug: "coding-tools", name: "Coding Tools", description: "AI-assisted coding, debugging, and development tools", icon: "Code", count: 0 },
+    { slug: "trading-bots", name: "Trading Bots", description: "Algorithmic trading and market automation systems", icon: "LineChart", count: 0 },
+    { slug: "content-creation", name: "Content Creation", description: "AI tools for writing, video, image, and media generation", icon: "PenTool", count: 0 },
+    { slug: "data-analysis", name: "Data Analysis", description: "Data visualization, analytics, and insight extraction tools", icon: "BarChart3", count: 0 },
+    { slug: "prompt-engineering", name: "Prompt Engineering", description: "Prompt optimization, testing, and management platforms", icon: "Terminal", count: 0 },
+    { slug: "open-source-models", name: "Open Source Models", description: "Open-weight LLMs, fine-tuning tools, and model hosting", icon: "GitBranch", count: 0 },
+    { slug: "legal-ai", name: "Legal AI", description: "AI tools for legal research, contract analysis, and compliance", icon: "Scale", count: 0 },
   ]).onConflictDoNothing();
 
   const spaces = await db.insert(spacesTable).values([

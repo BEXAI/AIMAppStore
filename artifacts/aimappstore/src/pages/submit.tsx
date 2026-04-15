@@ -13,9 +13,14 @@ import { z } from "zod";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useLocation, Redirect } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Rocket, HelpCircle } from "lucide-react";
+import { Upload, Rocket, HelpCircle, Bot, TrendingUp, Sparkles, MessageSquare, Search, Database, Globe, Code, LineChart, PenTool, BarChart3, Terminal, GitBranch, Scale, ChevronRight, type LucideIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@clerk/react";
+
+const iconMap: Record<string, LucideIcon> = {
+  Bot, TrendingUp, Sparkles, MessageSquare, Search, Database, Globe,
+  Code, LineChart, PenTool, BarChart3, Terminal, GitBranch, Scale,
+};
 
 const formSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(100),
@@ -103,39 +108,63 @@ export default function Submit() {
     <div className="min-h-screen flex flex-col bg-background">
       <SeoHead title="Submit a Tool" description="Submit your AI agent, bot, or tool to the AIMAPPSTORE marketplace." path="/submit" />
       <Navbar />
-      
-      <main className="flex-1 bg-muted py-12">
-        <div className="container mx-auto px-4 max-w-3xl">
-          
-          <div className="mb-8 text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-primary border-4 border-black mb-4 transform -rotate-6">
-              <Rocket className="w-8 h-8 text-primary-foreground" />
+
+      <main className="flex-1 py-10 md:py-16" style={{ background: "linear-gradient(180deg, #f5f3f0 0%, #eae6e1 100%)" }}>
+        <div className="container mx-auto px-4 max-w-2xl">
+
+          <div className="mb-10 text-center">
+            <div
+              className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
+              style={{ background: "#7a3b2e" }}
+            >
+              <Rocket className="w-7 h-7 text-white" />
             </div>
-            <h1 className="text-4xl font-display font-black uppercase tracking-tight">Submit Your Tool</h1>
-            <p className="font-mono text-muted-foreground mt-2">Share your creation with the hacker collective.</p>
+            <h1 className="text-3xl md:text-4xl font-display font-black tracking-tight" style={{ color: "#2d2420" }}>
+              Submit Your Tool
+            </h1>
+            <p className="text-sm mt-2" style={{ color: "#8a7e76" }}>
+              Share your AI creation with the community.
+            </p>
           </div>
 
-          <div className="bg-card border-4 border-black p-6 md:p-10 shadow-sm relative">
-            <div className="absolute top-0 right-0 w-16 h-16 border-b-4 border-l-4 border-black bg-accent flex items-center justify-center transform translate-x-4 -translate-y-4">
-              <span className="font-black text-xl font-display">#1</span>
+          <div
+            className="rounded-2xl shadow-lg border overflow-hidden"
+            style={{ background: "#ffffff", borderColor: "#e0d8d0" }}
+          >
+            <div
+              className="px-6 md:px-8 py-5 border-b flex items-center gap-2"
+              style={{ background: "#faf8f6", borderColor: "#e0d8d0" }}
+            >
+              <div className="w-2 h-2 rounded-full" style={{ background: "#7a3b2e" }} />
+              <span className="font-display font-bold text-sm uppercase tracking-wider" style={{ color: "#5c4a3f" }}>
+                New Listing
+              </span>
             </div>
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                
-                <div className="space-y-6">
-                  <h3 className="font-display font-bold text-xl border-b-2 border-black pb-2">The Basics</h3>
-                  
+              <form onSubmit={form.handleSubmit(onSubmit)} className="px-6 md:px-8 py-8 space-y-8">
+
+                <section className="space-y-5">
+                  <div className="flex items-center gap-2 pb-2 border-b" style={{ borderColor: "#e8e2dc" }}>
+                    <ChevronRight className="w-4 h-4" style={{ color: "#7a3b2e" }} />
+                    <h3 className="font-display font-bold text-base" style={{ color: "#3d322b" }}>The Basics</h3>
+                  </div>
+
                   <FormField
                     control={form.control}
                     name="title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-bold font-mono">Title</FormLabel>
+                        <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Title</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g. SupaAgent v2" className="rounded-none border-2 border-black h-12" {...field} />
+                          <Input
+                            placeholder="e.g. SupaAgent v2"
+                            className="h-11 rounded-lg border focus:ring-2 focus:ring-offset-0"
+                            style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                            {...field}
+                          />
                         </FormControl>
-                        <FormMessage className="font-mono text-xs" />
+                        <FormMessage className="text-xs" />
                       </FormItem>
                     )}
                   />
@@ -145,43 +174,64 @@ export default function Submit() {
                     name="description"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-bold font-mono flex items-center gap-1">
+                        <FormLabel className="text-sm font-semibold flex items-center gap-1" style={{ color: "#4a3f37" }}>
                           Short Description
                           <Tooltip>
-                            <TooltipTrigger type="button"><HelpCircle className="w-4 h-4 text-muted-foreground" /></TooltipTrigger>
-                            <TooltipContent>Appears on the listing card. Max 300 chars.</TooltipContent>
+                            <TooltipTrigger type="button"><HelpCircle className="w-3.5 h-3.5" style={{ color: "#b0a59a" }} /></TooltipTrigger>
+                            <TooltipContent className="text-xs">Appears on the listing card. Max 300 chars.</TooltipContent>
                           </Tooltip>
                         </FormLabel>
                         <FormControl>
-                          <Textarea placeholder="What does it do in one sentence?" className="rounded-none border-2 border-black resize-none" {...field} />
+                          <Textarea
+                            placeholder="What does it do in one sentence?"
+                            className="rounded-lg border resize-none min-h-[80px] focus:ring-2 focus:ring-offset-0"
+                            style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                            {...field}
+                          />
                         </FormControl>
-                        <FormMessage className="font-mono text-xs" />
+                        <FormMessage className="text-xs" />
                       </FormItem>
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormField
                       control={form.control}
                       name="categorySlug"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-bold font-mono">Category</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Category</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger className="rounded-none border-2 border-black h-12">
+                              <SelectTrigger
+                                className="h-11 rounded-lg border focus:ring-2 focus:ring-offset-0"
+                                style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                              >
                                 <SelectValue placeholder="Select a category" />
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="rounded-none border-2 border-black">
-                              {categories?.map((category) => (
-                                <SelectItem key={category.slug} value={category.slug}>
-                                  {category.name}
-                                </SelectItem>
-                              ))}
+                            <SelectContent
+                              className="rounded-lg border shadow-lg max-h-[300px]"
+                              style={{ borderColor: "#d4ccc4", background: "#ffffff" }}
+                            >
+                              {categories?.map((category) => {
+                                const Icon = iconMap[category.icon] || Bot;
+                                return (
+                                  <SelectItem
+                                    key={category.slug}
+                                    value={category.slug}
+                                    className="rounded-md cursor-pointer"
+                                  >
+                                    <span className="flex items-center gap-2">
+                                      <Icon className="w-4 h-4 shrink-0" style={{ color: "#7a3b2e" }} />
+                                      {category.name}
+                                    </span>
+                                  </SelectItem>
+                                );
+                              })}
                             </SelectContent>
                           </Select>
-                          <FormMessage className="font-mono text-xs" />
+                          <FormMessage className="text-xs" />
                         </FormItem>
                       )}
                     />
@@ -191,45 +241,65 @@ export default function Submit() {
                       name="tags"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-bold font-mono">Tags (comma separated)</FormLabel>
+                          <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Tags (comma separated)</FormLabel>
                           <FormControl>
-                            <Input placeholder="react, agent, automation" className="rounded-none border-2 border-black h-12" {...field} value={Array.isArray(field.value) ? field.value.join(", ") : field.value} />
+                            <Input
+                              placeholder="react, agent, automation"
+                              className="h-11 rounded-lg border focus:ring-2 focus:ring-offset-0"
+                              style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                              {...field}
+                              value={Array.isArray(field.value) ? field.value.join(", ") : field.value}
+                            />
                           </FormControl>
-                          <FormMessage className="font-mono text-xs" />
+                          <FormMessage className="text-xs" />
                         </FormItem>
                       )}
                     />
                   </div>
-                </div>
+                </section>
 
-                <div className="space-y-6">
-                  <h3 className="font-display font-bold text-xl border-b-2 border-black pb-2">Details</h3>
+                <section className="space-y-5">
+                  <div className="flex items-center gap-2 pb-2 border-b" style={{ borderColor: "#e8e2dc" }}>
+                    <ChevronRight className="w-4 h-4" style={{ color: "#7a3b2e" }} />
+                    <h3 className="font-display font-bold text-base" style={{ color: "#3d322b" }}>Details</h3>
+                  </div>
 
                   <FormField
                     control={form.control}
                     name="longDescription"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-bold font-mono">Long Description (Optional)</FormLabel>
+                        <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Long Description (Optional)</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="Detailed explanation, features, installation instructions..." className="rounded-none border-2 border-black min-h-[200px]" {...field} />
+                          <Textarea
+                            placeholder="Detailed explanation, features, installation instructions..."
+                            className="rounded-lg border min-h-[160px] focus:ring-2 focus:ring-offset-0"
+                            style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                            {...field}
+                          />
                         </FormControl>
-                        <FormMessage className="font-mono text-xs" />
+                        <FormMessage className="text-xs" />
                       </FormItem>
                     )}
                   />
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <FormField
                       control={form.control}
                       name="demoUrl"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-bold font-mono">Demo URL (Optional)</FormLabel>
+                          <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Demo URL (Optional)</FormLabel>
                           <FormControl>
-                            <Input type="url" placeholder="https://" className="rounded-none border-2 border-black h-12" {...field} />
+                            <Input
+                              type="url"
+                              placeholder="https://"
+                              className="h-11 rounded-lg border focus:ring-2 focus:ring-offset-0"
+                              style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                              {...field}
+                            />
                           </FormControl>
-                          <FormMessage className="font-mono text-xs" />
+                          <FormMessage className="text-xs" />
                         </FormItem>
                       )}
                     />
@@ -239,46 +309,69 @@ export default function Submit() {
                       name="repoUrl"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="font-bold font-mono">Repo URL (Optional)</FormLabel>
+                          <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Repo URL (Optional)</FormLabel>
                           <FormControl>
-                            <Input type="url" placeholder="https://github.com/..." className="rounded-none border-2 border-black h-12" {...field} />
+                            <Input
+                              type="url"
+                              placeholder="https://github.com/..."
+                              className="h-11 rounded-lg border focus:ring-2 focus:ring-offset-0"
+                              style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                              {...field}
+                            />
                           </FormControl>
-                          <FormMessage className="font-mono text-xs" />
+                          <FormMessage className="text-xs" />
                         </FormItem>
                       )}
                     />
                   </div>
-                  
+
                   <FormField
                     control={form.control}
                     name="imageUrl"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-bold font-mono">Hero Image URL (Optional)</FormLabel>
+                        <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Hero Image URL (Optional)</FormLabel>
                         <FormControl>
-                          <Input type="url" placeholder="https://" className="rounded-none border-2 border-black h-12" {...field} />
+                          <Input
+                            type="url"
+                            placeholder="https://"
+                            className="h-11 rounded-lg border focus:ring-2 focus:ring-offset-0"
+                            style={{ borderColor: "#d4ccc4", background: "#faf8f6" }}
+                            {...field}
+                          />
                         </FormControl>
-                        <FormDescription className="font-mono text-xs">Direct link to an image to use as the card hero.</FormDescription>
-                        <FormMessage className="font-mono text-xs" />
+                        <FormDescription className="text-xs" style={{ color: "#a09689" }}>
+                          Direct link to an image to use as the card hero.
+                        </FormDescription>
+                        <FormMessage className="text-xs" />
                       </FormItem>
                     )}
                   />
-                </div>
+                </section>
 
-                <div className="space-y-6">
-                  <h3 className="font-display font-bold text-xl border-b-2 border-black pb-2">Pricing</h3>
+                <section className="space-y-5">
+                  <div className="flex items-center gap-2 pb-2 border-b" style={{ borderColor: "#e8e2dc" }}>
+                    <ChevronRight className="w-4 h-4" style={{ color: "#7a3b2e" }} />
+                    <h3 className="font-display font-bold text-base" style={{ color: "#3d322b" }}>Pricing</h3>
+                  </div>
 
-                  <div className="bg-accent p-6 border-2 border-black flex flex-col gap-4">
+                  <div
+                    className="rounded-xl p-5 space-y-4"
+                    style={{ background: "#f7f4f1", border: "1px solid #e0d8d0" }}
+                  >
                     <FormField
                       control={form.control}
                       name="isFree"
                       render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg p-4 bg-white border-2 border-black">
+                        <FormItem
+                          className="flex flex-row items-center justify-between rounded-lg p-4"
+                          style={{ background: "#ffffff", border: "1px solid #e0d8d0" }}
+                        >
                           <div className="space-y-0.5">
-                            <FormLabel className="text-base font-bold font-mono text-black">
+                            <FormLabel className="text-sm font-bold" style={{ color: "#3d322b" }}>
                               Open Source / Free
                             </FormLabel>
-                            <FormDescription className="font-mono text-xs">
+                            <FormDescription className="text-xs" style={{ color: "#a09689" }}>
                               Anyone can download and use this for free.
                             </FormDescription>
                           </div>
@@ -286,7 +379,6 @@ export default function Submit() {
                             <Switch
                               checked={field.value}
                               onCheckedChange={field.onChange}
-                              className="data-[state=checked]:bg-primary"
                             />
                           </FormControl>
                         </FormItem>
@@ -299,34 +391,47 @@ export default function Submit() {
                         name="price"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="font-bold font-mono">Price (USD)</FormLabel>
+                            <FormLabel className="text-sm font-semibold" style={{ color: "#4a3f37" }}>Price (USD)</FormLabel>
                             <FormControl>
                               <div className="relative">
-                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold">$</span>
-                                <Input type="number" step="0.01" min="0.01" placeholder="49.99" className="rounded-none border-2 border-black h-12 pl-8 font-mono font-bold text-lg" {...field} />
+                                <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold" style={{ color: "#7a3b2e" }}>$</span>
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  min="0.01"
+                                  placeholder="49.99"
+                                  className="h-11 rounded-lg border pl-8 font-semibold text-lg focus:ring-2 focus:ring-offset-0"
+                                  style={{ borderColor: "#d4ccc4", background: "#ffffff" }}
+                                  {...field}
+                                />
                               </div>
                             </FormControl>
-                            <FormMessage className="font-mono text-xs" />
+                            <FormMessage className="text-xs" />
                           </FormItem>
                         )}
                       />
                     )}
                   </div>
-                </div>
+                </section>
 
-                <Button 
-                  type="submit" 
-                  size="lg" 
+                <Button
+                  type="submit"
+                  size="lg"
                   disabled={createListing.isPending}
-                  className="w-full h-16 rounded-none border-4 border-black font-black font-display text-2xl uppercase tracking-widest hover:translate-y-1 hover:shadow-none transition-all shadow-[4px_4px_0px_0px_#000]"
+                  className="w-full h-14 rounded-xl font-display font-bold text-lg uppercase tracking-wider text-white transition-all hover:opacity-90 disabled:opacity-60"
+                  style={{ background: "#7a3b2e", boxShadow: "0 4px 14px rgba(122, 59, 46, 0.3)" }}
                 >
                   {createListing.isPending ? "Submitting..." : (
-                    <>Submit Tool <Upload className="ml-2 w-6 h-6" /></>
+                    <>Submit Tool <Upload className="ml-2 w-5 h-5" /></>
                   )}
                 </Button>
               </form>
             </Form>
           </div>
+
+          <p className="text-center text-xs mt-6" style={{ color: "#a09689" }}>
+            By submitting, you agree to our community guidelines and terms of use.
+          </p>
         </div>
       </main>
 
