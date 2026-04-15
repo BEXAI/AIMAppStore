@@ -48,7 +48,7 @@ function getRedirectParam(): string | undefined {
   try {
     const url = new URL(raw, window.location.origin);
     if (url.origin !== window.location.origin) return undefined;
-    return url.pathname;
+    return url.pathname + url.search + url.hash;
   } catch {
     return undefined;
   }
