@@ -1,0 +1,1224 @@
+{
+  "categories": [
+    {
+      "slug": "no-code-builders",
+      "name": "No-Code AI Builders",
+      "description": "Visual, no-code platforms for building AI agents, chatbots, and automation workflows",
+      "icon": "Blocks"
+    },
+    {
+      "slug": "self-hosted-ai",
+      "name": "Self-Hosted AI",
+      "description": "Run AI models and tools locally with full control over your data and infrastructure",
+      "icon": "Server"
+    },
+    {
+      "slug": "mcp-servers",
+      "name": "MCP Servers",
+      "description": "Model Context Protocol servers that connect AI assistants to tools, databases, and services",
+      "icon": "Plug"
+    },
+    {
+      "slug": "ai-platforms",
+      "name": "AI Platforms",
+      "description": "Full-stack AI development and deployment platforms for building apps",
+      "icon": "Layers"
+    }
+  ],
+  "spaces": [
+    {
+      "slug": "no-code",
+      "name": "No-Code & Low-Code",
+      "description": "Build AI agents and workflows without writing code using visual builders and automation platforms",
+      "icon": "Blocks",
+      "color": "#a855f7"
+    },
+    {
+      "slug": "self-hosted",
+      "name": "Self-Hosted AI",
+      "description": "Run models locally, deploy your own AI stack, and keep full control over your data",
+      "icon": "Server",
+      "color": "#22c55e"
+    },
+    {
+      "slug": "mcp",
+      "name": "MCP Ecosystem",
+      "description": "Model Context Protocol servers, tools, and integrations for AI assistants",
+      "icon": "Plug",
+      "color": "#3b82f6"
+    }
+  ],
+  "listings": [
+    {
+      "title": "Ollama",
+      "description": "Run large language models locally with a single command — supports Llama, Mistral, Gemma, DeepSeek, and 100+ models with Apple Silicon acceleration",
+      "longDescription": "The r/LocalLLaMA community's top-rated tool for running AI models locally. One command downloads and runs any model from a library of 100+. Pairs with Open WebUI for a browser-based ChatGPT-like interface. Reaches ~55 tokens/sec on Llama 3.1 8B. OpenAI-compatible API endpoint out of the box.",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "open-source",
+        "python",
+        "cli"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/ollama/ollama",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "ollama"
+    },
+    {
+      "title": "Open WebUI",
+      "description": "Self-hosted ChatGPT-like interface for Ollama and OpenAI-compatible APIs with multi-user support, plugins, and RAG",
+      "longDescription": "Self-hosted, extensible AI interface that supports Ollama, OpenAI API, and various LLM runners. Features granular permissions, full Markdown/LaTeX support, hands-free voice/video calls, native Python function calling, and RAG pipeline. Reddit's top recommendation for a local ChatGPT alternative.",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "open-source",
+        "rag",
+        "web-app"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/open-webui/open-webui",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "open-webui"
+    },
+    {
+      "title": "vLLM",
+      "description": "High-throughput LLM serving engine with PagedAttention for 2-4x faster inference — production-grade model deployment",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "open-source",
+        "python",
+        "api"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/vllm-project/vllm",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "vllm"
+    },
+    {
+      "title": "LM Studio",
+      "description": "Desktop application for running LLMs locally with a visual interface — download, chat, and serve models without command-line setup",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "desktop"
+      ],
+      "isFree": true,
+      "demoUrl": "https://lmstudio.ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "lm-studio"
+    },
+    {
+      "title": "LocalAI",
+      "description": "Full multimodal AI stack — drop-in OpenAI API replacement supporting text, image, audio generation locally",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "open-source",
+        "api",
+        "docker"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/mudler/LocalAI",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "localai"
+    },
+    {
+      "title": "AnythingLLM",
+      "description": "All-in-one local RAG chatbot — chat with your documents, built-in vector database, multi-user, self-hosted",
+      "longDescription": "All-in-one desktop and Docker application for running RAG-based AI chatbots against your own documents. Built-in vector database, supports Ollama, OpenAI, Anthropic, and more. Multi-user with workspace isolation.",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "rag",
+        "open-source",
+        "desktop"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/Mintplex-Labs/anything-llm",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "anythingllm"
+    },
+    {
+      "title": "Jan",
+      "description": "Offline-first, open-source ChatGPT alternative that runs 100% on your computer — no cloud required",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "open-source",
+        "desktop",
+        "cross-platform"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/janhq/jan",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "jan"
+    },
+    {
+      "title": "LibreChat",
+      "description": "Multi-model open-source chat UI supporting OpenAI, Anthropic, Google, and local models with plugins and presets",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "open-source",
+        "web-app",
+        "docker"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/danny-avila/LibreChat",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "librechat"
+    },
+    {
+      "title": "Dify",
+      "description": "Open-source LLM app development platform — visual builder for RAG pipelines, AI agents, and chatbots with 100k+ GitHub stars",
+      "longDescription": "Self-hostable platform combining prompt engineering, RAG pipelines, agent capabilities, and model management. Visual workflow builder lets you create complex AI applications without code. Supports all major LLM providers.",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "rag",
+        "open-source",
+        "no-code",
+        "framework",
+        "web-app"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/langgenius/dify",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "dify"
+    },
+    {
+      "title": "n8n",
+      "description": "Open-source workflow automation platform with 160k+ GitHub stars — combine AI agents, 1100+ app integrations, and custom code",
+      "longDescription": "Flexible workflow automation combining low-code drag-and-drop with JavaScript and Python. Chain LLM prompts, store agent memory, and call external APIs automatically. Self-hosted with complete data control. Raised to $2.3B valuation in 2025.",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "workflow",
+        "open-source",
+        "self-hosted"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/n8n-io/n8n",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "n8n"
+    },
+    {
+      "title": "Voiceflow",
+      "description": "Build AI agents for conversational and customer-facing channels with a visual drag-and-drop builder",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "chatbot",
+        "voice",
+        "automation"
+      ],
+      "isFree": true,
+      "demoUrl": "https://www.voiceflow.com",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "voiceflow"
+    },
+    {
+      "title": "Botpress",
+      "description": "Open-source chatbot and AI agent builder with visual flow editor, NLU, and multi-channel deployment",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "chatbot",
+        "open-source",
+        "automation"
+      ],
+      "isFree": true,
+      "demoUrl": "https://botpress.com",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "botpress"
+    },
+    {
+      "title": "Lindy AI",
+      "description": "No-code AI employee builder for sales, support, and HR automation — create agents that handle real workflows",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "sales",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "99",
+      "demoUrl": "https://www.lindy.ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "lindy-ai"
+    },
+    {
+      "title": "MindStudio",
+      "description": "Ultra-fast AI prototyping platform with 100+ templates — build AI tools and workflows in minutes without code",
+      "categorySlug": "no-code-builders",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "saas",
+        "productivity"
+      ],
+      "isFree": true,
+      "demoUrl": "https://mindstudio.ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "mindstudio"
+    },
+    {
+      "title": "Claude Code",
+      "slug": "claude-code",
+      "description": "Anthropic's terminal-based coding agent — deep reasoning for hard problems, multi-file refactors, and autonomous debugging",
+      "longDescription": "The #1 most-loved developer tool — 46% of developers rated it their favorite. Opus 4.5 scored 80.9% on SWE-bench Verified. 200K token context window holds entire codebases. Agent Teams feature enables multi-agent coordination. 4% of all public GitHub commits are now authored by Claude Code.",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "claude",
+        "cli",
+        "autonomous",
+        "llm"
+      ],
+      "isFree": false,
+      "price": "20",
+      "demoUrl": "https://docs.anthropic.com/en/docs/claude-code",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true
+    },
+    {
+      "title": "OpenCode",
+      "description": "Open-source terminal UI coding agent with 95k+ GitHub stars — works with any LLM provider through OpenAI-compatible API",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "cli",
+        "open-source",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/opencode-ai/opencode",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "opencode"
+    },
+    {
+      "title": "Cline",
+      "description": "VS Code extension for AI coding with step-by-step approval — 59k+ GitHub stars, supports any LLM via API",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "open-source",
+        "llm",
+        "devtools"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/cline/cline",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "cline"
+    },
+    {
+      "title": "Continue.dev",
+      "description": "Open-source AI code assistant for VS Code and JetBrains — autocomplete, chat, and inline editing with any LLM",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "open-source",
+        "llm",
+        "devtools"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/continuedev/continue",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "continue-dev"
+    },
+    {
+      "title": "Roo Code",
+      "description": "Multi-agent VS Code extension with different modes for coding, debugging, and architecture — cost-optimized LLM usage",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "open-source",
+        "multi-agent",
+        "devtools"
+      ],
+      "isFree": true,
+      "demoUrl": "https://roocode.com",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "roo-code"
+    },
+    {
+      "title": "Codex CLI",
+      "description": "OpenAI's terminal coding agent — fast autonomous code generation and editing powered by the OpenAI ecosystem",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "cli",
+        "llm",
+        "gpt-4"
+      ],
+      "isFree": false,
+      "price": "20",
+      "demoUrl": "https://openai.com/index/codex-cli",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "codex-cli"
+    },
+    {
+      "title": "GitHub MCP Server",
+      "description": "Official MCP server for GitHub — manage repos, PRs, issues, and CI workflows directly from AI assistants",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "devtools",
+        "coding"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "github-mcp-server"
+    },
+    {
+      "title": "Filesystem MCP Server",
+      "description": "MCP server for secure local file read/write/search — the foundation of AI-assisted local development",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "devtools",
+        "cli"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "filesystem-mcp-server"
+    },
+    {
+      "title": "Sequential Thinking MCP",
+      "description": "MCP server that helps AI break complex tasks into logical reasoning steps — improves accuracy on multi-step problems",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "llm",
+        "research"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "sequential-thinking-mcp"
+    },
+    {
+      "title": "Memory MCP Server",
+      "description": "Persistent knowledge graph MCP server — gives AI assistants long-term memory across sessions",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "memory",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "memory-mcp-server"
+    },
+    {
+      "title": "Playwright MCP",
+      "description": "Browser automation MCP server using Microsoft Playwright — AI-driven web scraping, testing, and interaction",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "testing",
+        "automation"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/executeautomation/mcp-playwright",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "playwright-mcp"
+    },
+    {
+      "title": "Supabase MCP Server",
+      "description": "Official Supabase MCP server with 20+ tools — table design, migrations, SQL queries, database branching, and TypeScript types",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "supabase",
+        "devtools"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/supabase-community/supabase-mcp",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "supabase-mcp-server"
+    },
+    {
+      "title": "Firecrawl MCP",
+      "description": "Turn any website into clean, LLM-ready data — 85k+ GitHub stars, 13+ tools for scraping, crawling, and batch processing",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "automation",
+        "research"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/mendableai/firecrawl",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "firecrawl-mcp"
+    },
+    {
+      "title": "Context7 MCP",
+      "description": "Documentation-aware MCP server — feeds real-time library docs to AI so it uses current APIs instead of deprecated patterns",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "coding",
+        "devtools"
+      ],
+      "isFree": true,
+      "demoUrl": "https://context7.com",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "context7-mcp"
+    },
+    {
+      "title": "Docker MCP Server",
+      "description": "Build, run, and inspect Docker containers through AI commands — generate Dockerfiles and manage environments",
+      "categorySlug": "mcp-servers",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "open-source",
+        "docker",
+        "devtools"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "docker-mcp-server"
+    },
+    {
+      "title": "Mem0",
+      "description": "Long-term memory layer for AI agents — persistent, searchable memory that works across sessions and conversations",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "memory",
+        "llm",
+        "open-source",
+        "api",
+        "framework"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/mem0ai/mem0",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "mem0"
+    },
+    {
+      "title": "Zep",
+      "description": "AI agent memory and knowledge graph platform — enriches conversations with persistent context and entity relationships",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "memory",
+        "llm",
+        "open-source",
+        "rag",
+        "vector-db"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/getzep/zep",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "zep"
+    },
+    {
+      "title": "Chroma",
+      "description": "Lightweight open-source vector database for AI applications — embed, store, and search with simple Python and JavaScript APIs",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "vector-db",
+        "rag",
+        "open-source",
+        "python",
+        "javascript"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/chroma-core/chroma",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "chroma"
+    },
+    {
+      "title": "Weaviate",
+      "description": "Open-source vector database with hybrid search — combines vector and keyword search for AI-powered applications",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "vector-db",
+        "rag",
+        "open-source",
+        "self-hosted",
+        "api"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/weaviate/weaviate",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "weaviate"
+    },
+    {
+      "title": "LangSmith",
+      "description": "Trace, debug, and evaluate LLM applications — production observability for LangChain agents and beyond",
+      "categorySlug": "developer-tools",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "observability",
+        "langchain",
+        "devtools",
+        "llm"
+      ],
+      "isFree": true,
+      "demoUrl": "https://smith.langchain.com",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "langsmith"
+    },
+    {
+      "title": "Lovable",
+      "description": "AI app builder that generates polished full-stack web apps from natural language — hit $100M ARR in 8 months",
+      "longDescription": "Reddit's top pick for UI-first app generation. Generates complete React + Supabase applications with polished design. The community workflow: 'Prototype fast in Lovable, then graduate to Cursor when it gets serious.'",
+      "categorySlug": "ai-platforms",
+      "spaceSlug": "vibe-coded",
+      "tags": [
+        "vibe-coding",
+        "no-code",
+        "web-app",
+        "react",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "20",
+      "demoUrl": "https://lovable.dev",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "lovable"
+    },
+    {
+      "title": "Bolt.new",
+      "description": "Fastest AI app builder — go from zero to running full-stack app in minutes, reached $40M ARR in 4.5 months",
+      "longDescription": "Speed champion among AI app builders. Generates and deploys complete web applications from prompts. Reddit verdict: 'For quick validations and prototypes you plan to throw away after user feedback, it is hard to beat at $20/month.'",
+      "categorySlug": "ai-platforms",
+      "spaceSlug": "vibe-coded",
+      "tags": [
+        "vibe-coding",
+        "no-code",
+        "web-app",
+        "saas"
+      ],
+      "isFree": false,
+      "price": "20",
+      "demoUrl": "https://bolt.new",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "bolt-new"
+    },
+    {
+      "title": "v0.dev",
+      "description": "Vercel's AI UI generation tool — best-in-class React component generation with Tailwind CSS and shadcn/ui",
+      "categorySlug": "ai-platforms",
+      "spaceSlug": "vibe-coded",
+      "tags": [
+        "vibe-coding",
+        "react",
+        "tailwind",
+        "web-app",
+        "nextjs"
+      ],
+      "isFree": true,
+      "demoUrl": "https://v0.dev",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "v0-dev"
+    },
+    {
+      "title": "Windsurf",
+      "description": "Agentic IDE by Codeium with Cascade agent — handles multi-step coding tasks autonomously across large codebases",
+      "categorySlug": "coding-agents",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "vibe-coding",
+        "llm",
+        "autonomous"
+      ],
+      "isFree": false,
+      "price": "15",
+      "demoUrl": "https://codeium.com/windsurf",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "windsurf"
+    },
+    {
+      "title": "Emergent",
+      "description": "Autonomous full-stack AI builder with flat pricing — multi-file projects that actually work, praised on r/vibecoding",
+      "categorySlug": "ai-platforms",
+      "spaceSlug": "vibe-coded",
+      "tags": [
+        "vibe-coding",
+        "no-code",
+        "web-app",
+        "autonomous"
+      ],
+      "isFree": false,
+      "demoUrl": "https://www.emergentapp.ai",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "emergent"
+    },
+    {
+      "title": "Composio",
+      "description": "Tool integrations platform for AI agents — connect 200+ APIs and services to any agent framework",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "framework",
+        "api",
+        "open-source",
+        "automation",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/ComposioHQ/composio",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "composio"
+    },
+    {
+      "title": "E2B",
+      "description": "Sandboxed code execution for AI agents — secure cloud environments where agents can safely run code",
+      "categorySlug": "developer-tools",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "framework",
+        "api",
+        "coding",
+        "security",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/e2b-dev/E2B",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "e2b"
+    },
+    {
+      "title": "Semantic Kernel",
+      "description": "Microsoft's enterprise AI agent framework — C#, Python, and Java SDKs for building AI agents with Azure integration",
+      "categorySlug": "multi-agent-frameworks",
+      "spaceSlug": "multi-agent",
+      "tags": [
+        "framework",
+        "multi-agent",
+        "open-source",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/microsoft/semantic-kernel",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "semantic-kernel"
+    },
+    {
+      "title": "AgentKit (Coinbase)",
+      "description": "Framework for building crypto and Web3 AI agents — onchain actions, wallet management, and DeFi automation",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "framework",
+        "blockchain",
+        "open-source",
+        "python",
+        "typescript"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/coinbase/agentkit",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "agentkit-coinbase"
+    },
+    {
+      "title": "Haystack",
+      "description": "Modular NLP framework for building production-ready search, RAG, and conversational AI pipelines by deepset",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": [
+        "rag",
+        "framework",
+        "open-source",
+        "python",
+        "llm"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/deepset-ai/haystack",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "haystack"
+    },
+    {
+      "title": "DeepSeek R1",
+      "description": "High-performance open-weight reasoning model rivaling GPT-4 — chain-of-thought capabilities with fully open weights",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "local-llm",
+        "open-source",
+        "llm",
+        "research"
+      ],
+      "isFree": true,
+      "repoUrl": "https://github.com/deepseek-ai/DeepSeek-R1",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": true,
+      "slug": "deepseek-r1"
+    },
+    {
+      "title": "Qwen 3",
+      "description": "Alibaba's open-weight model family with reasoning and multimodal capabilities — top performer on coding benchmarks",
+      "categorySlug": "self-hosted-ai",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "local-llm",
+        "open-source",
+        "llm",
+        "coding"
+      ],
+      "isFree": true,
+      "demoUrl": "https://qwenlm.github.io",
+      "sellerClerkId": "import_system",
+      "sellerName": "AIMAPPSTORE",
+      "isFeatured": false,
+      "slug": "qwen-3"
+    }
+  ],
+  "wikiArticles": [
+    {
+      "slug": "self-hosted-ai-stack",
+      "title": "Building a Self-Hosted AI Stack",
+      "summary": "How to run AI locally with full control — the community-recommended 3-layer architecture for self-hosted AI.",
+      "content": "# Building a Self-Hosted AI Stack\n\nThe r/LocalLLaMA and r/selfhosted communities have converged on a 3-layer architecture for running AI locally with full data control.\n\n## The Stack\n\n```\nLayer 3 — Automation:    n8n\nLayer 2 — LLM App/RAG:   Dify / Open WebUI\nLayer 1 — Model Runtime:  Ollama / vLLM\n```\n\n## Layer 1: Model Runtime\n\nThis is where your LLMs actually run.\n\n### Ollama (Recommended for most users)\n- One-command install and model download\n- Supports 100+ models: Llama, Mistral, Gemma, DeepSeek, Qwen\n- OpenAI-compatible API endpoint at port 11434\n- Great Apple Silicon support via Metal acceleration\n- ~55 tokens/sec on Llama 3.1 8B\n\n### vLLM (For production/high-throughput)\n- PagedAttention reduces memory fragmentation by 50%+\n- 2-4x throughput improvement over standard serving\n- Supports omni-modality: text, images, audio, video\n\n### LM Studio (For GUI users)\n- Desktop app with visual model management\n- No command-line setup required\n- Best for beginners\n\n## Layer 2: Chat UI & RAG\n\n### Open WebUI\n- Self-hosted ChatGPT-like interface\n- Supports Ollama + OpenAI API\n- Multi-user with permissions\n- Built-in RAG pipeline\n\n### AnythingLLM\n- All-in-one local RAG chatbot\n- Chat with your documents\n- Built-in vector database\n\n### Dify\n- Visual workflow builder for AI apps\n- 100k+ GitHub stars\n- Supports all major providers\n\n## Layer 3: Automation\n\n### n8n\n- 160k+ GitHub stars, self-hosted\n- 1100+ app integrations\n- Chain AI agents into workflows\n- Connect to any API\n\n## Hardware Recommendations\n\n- **Minimum**: M1/M2 Mac with 16GB RAM → run 7B-8B models\n- **Recommended**: M2/M3 Pro with 32GB RAM → run 13B-14B models\n- **Power user**: M2/M3 Max with 64GB+ RAM → run 70B+ models\n- **GPU**: NVIDIA RTX 3090/4090 (24GB VRAM) → fast inference on large models",
+      "category": "guide",
+      "spaceSlug": "self-hosted",
+      "tags": [
+        "self-hosted",
+        "local-llm",
+        "ollama",
+        "open-source"
+      ],
+      "icon": "Server",
+      "relatedSlugs": [
+        "what-are-ai-agents",
+        "llm-frameworks-compared"
+      ]
+    },
+    {
+      "slug": "mcp-guide",
+      "title": "Model Context Protocol (MCP) Explained",
+      "summary": "Everything you need to know about MCP — the universal protocol connecting AI assistants to external tools and data.",
+      "content": "# Model Context Protocol (MCP) Explained\n\nMCP is an open protocol introduced by Anthropic in late 2024 that standardizes how AI assistants connect to external tools, databases, and services. Think of it as USB-C for AI — one standard connector that works everywhere.\n\n## Why MCP Matters\n\nBefore MCP, every AI tool had its own proprietary way of connecting to external services. MCP provides a universal interface so:\n- Tools work across all MCP-compatible AI assistants\n- Developers build one integration, not many\n- Users can mix and match tools freely\n\n## Supported AI Tools (2026)\n\n- Claude Desktop & Claude Code\n- Cursor\n- Windsurf\n- VS Code with GitHub Copilot\n- Cline\n- Zed\n- Continue.dev\n\n## Must-Install MCP Servers\n\n### Tier 1: Foundation (covers 95% of use cases)\n1. **GitHub MCP** — Manage repos, PRs, issues, CI\n2. **Filesystem MCP** — Read/write/search local files\n3. **Sequential Thinking** — Break tasks into logical steps\n4. **Memory MCP** — Persistent knowledge graph\n5. **Fetch/Web** — Retrieve web content for AI\n\n### Tier 2: Developer Powerhouses\n- **Playwright** — Browser automation and testing\n- **Supabase** — Database management (20+ tools)\n- **Context7** — Real-time library documentation\n- **Firecrawl** — Web scraping (85k+ GitHub stars)\n- **Docker** — Container management\n\n### Tier 3: Productivity\n- **Notion** — Knowledge base access\n- **Slack** — Communication context\n- **Google Drive** — File management\n\n## Configuration\n\nMCP servers are configured via JSON in your AI tool's settings:\n\n```json\n{\n  \"mcpServers\": {\n    \"filesystem\": {\n      \"command\": \"npx\",\n      \"args\": [\"@modelcontextprotocol/server-filesystem\", \"/absolute/path\"]\n    }\n  }\n}\n```\n\n**Important**: Always use absolute paths, not relative paths.",
+      "category": "guide",
+      "spaceSlug": "mcp",
+      "tags": [
+        "mcp",
+        "claude",
+        "devtools",
+        "open-source"
+      ],
+      "icon": "Plug",
+      "relatedSlugs": [
+        "coding-agents-guide",
+        "what-are-ai-agents"
+      ]
+    },
+    {
+      "slug": "no-code-ai-agents-guide",
+      "title": "Building AI Agents Without Code",
+      "summary": "The complete guide to no-code AI agent platforms — which tools to use, when, and what Reddit actually recommends.",
+      "content": "# Building AI Agents Without Code\n\nNo-code AI agent builders have democratized AI development in 2025, but a critical warning from Reddit: many products labeled 'AI agents' are just automation workflows with a chatbot interface. The community calls this 'agent washing.'\n\n## True Agents vs. Automation\n\nA true AI agent:\n- Reasons about problems independently\n- Adapts when plans fail\n- Completes tasks end-to-end\n- Makes decisions without step-by-step instructions\n\nAutomation workflow with AI:\n- Follows predefined steps\n- Calls an LLM at specific points\n- Breaks when encountering unexpected situations\n- Needs human design of every branch\n\n## Top No-Code Platforms\n\n### n8n — Most Flexible (Open Source)\n- 160k+ GitHub stars, $2.3B valuation\n- Self-hosted or cloud\n- 1100+ app integrations\n- JavaScript and Python when needed\n- Best for: technical teams wanting control\n\n### Relevance AI — Best for Multi-Agent\n- Built-in vector database\n- Agent collaboration and data sharing\n- Custom logic builders\n- Best for: LLM-heavy RAG workflows\n\n### Voiceflow — Best for Conversational\n- Visual drag-and-drop builder\n- Multi-channel deployment\n- NLU built-in\n- Best for: customer-facing chatbots\n\n### Lindy AI — Best for Business\n- Sales, support, HR automation\n- Pre-built agent templates\n- No technical skills needed\n- Best for: non-technical teams\n\n### MindStudio — Fastest Prototyping\n- 100+ templates\n- Minutes to first working agent\n- Best for: quick validation\n\n## Pricing Reality\n\nReddit consensus: 'Every AI app builder free tier is designed to show you what the tool can do, not to let you build anything real for free.' Budget $20-30/month minimum if you're serious about shipping.",
+      "category": "guide",
+      "spaceSlug": "no-code",
+      "tags": [
+        "no-code",
+        "automation",
+        "llm",
+        "chatbot"
+      ],
+      "icon": "Blocks",
+      "relatedSlugs": [
+        "what-are-ai-agents",
+        "vibe-coding-guide"
+      ]
+    },
+    {
+      "slug": "ai-coding-tools-compared",
+      "title": "AI Coding Tools Compared: 2026 Edition",
+      "summary": "Head-to-head comparison of every major AI coding tool — Claude Code, Aider, Cursor, Copilot, OpenHands, and more.",
+      "content": "# AI Coding Tools Compared: 2026 Edition\n\nBy the end of 2025, roughly 85% of developers regularly use AI coding tools. Here's how they stack up.\n\n## The Leaderboard\n\nDeveloper satisfaction survey results:\n- **Claude Code**: 46% rated it their favorite\n- **Cursor**: 19%\n- **GitHub Copilot**: 9%\n\n## Tool Comparison\n\n### Terminal/CLI Agents\n\n| Tool | Stars | BYOM | Price | Best For |\n|---|---|---|---|---|\n| Claude Code | — | No | $20/mo+ | Deep reasoning, hard problems |\n| Aider | 39K+ | Yes | Free | Git-native pair programming |\n| OpenCode | 95K+ | Yes | Free | Provider-flexible terminal |\n| Codex CLI | — | No | $20/mo | Speed, OpenAI ecosystem |\n\n### IDE-Based Agents\n\n| Tool | Stars | BYOM | Price | Best For |\n|---|---|---|---|---|\n| Cursor | — | Partial | $20/mo | Daily driver IDE |\n| Windsurf | — | Partial | $15/mo | Best value IDE agent |\n| Cline | 59K+ | Yes | Free | Step-by-step approval |\n| Continue.dev | — | Yes | Free | JetBrains / VS Code |\n| Roo Code | — | Yes | Free | Multi-agent modes |\n| GitHub Copilot | — | Partial | $10/mo | Teams, GitHub integration |\n\n### Cloud Platforms\n\n| Tool | Stars | Price | Best For |\n|---|---|---|---|\n| OpenHands | 68K+ | Free | Enterprise, sandboxed agents |\n| Devin | — | $20/mo + ACU | Fully autonomous, hands-off |\n\n## Key Stats\n\n- Claude Code Opus 4.5: **80.9% on SWE-bench Verified** (highest ever)\n- **4% of all public GitHub commits** are authored by Claude Code\n- Aider: 4.1M installs, 15B tokens processed per week\n- Real-world Claude Code cost: **$100-200/month** for heavy users\n\n## Reddit Workflow Patterns\n\nThe most common pattern on r/ClaudeCode:\n1. Use Cursor or Copilot for daily feature work\n2. Switch to Claude Code for genuinely hard problems\n3. Use Aider for quick git-aware edits\n\n> 'Claude Code is what you reach for when the problem is actually difficult.' — r/ClaudeCode consensus",
+      "category": "comparison",
+      "spaceSlug": "coding-agents",
+      "tags": [
+        "coding",
+        "claude",
+        "llm",
+        "devtools"
+      ],
+      "icon": "Code",
+      "relatedSlugs": [
+        "coding-agents-guide",
+        "vibe-coding-guide"
+      ]
+    }
+  ],
+  "glossaryTerms": [
+    {
+      "slug": "mcp-model-context-protocol",
+      "term": "Model Context Protocol (MCP)",
+      "definition": "An open protocol introduced by Anthropic that standardizes how AI assistants connect to external tools, databases, and services. Supported by Claude, Cursor, Windsurf, VS Code, Cline, and Zed. Think of it as USB-C for AI — one standard connector that works everywhere.",
+      "spaceSlug": "mcp",
+      "relatedWikiSlugs": [
+        "mcp-guide"
+      ]
+    },
+    {
+      "slug": "vllm",
+      "term": "vLLM",
+      "definition": "A high-throughput LLM serving engine using PagedAttention to reduce memory fragmentation by 50%+ and achieve 2-4x throughput improvements. The production standard for self-hosted model deployment.",
+      "spaceSlug": "self-hosted",
+      "relatedWikiSlugs": [
+        "self-hosted-ai-stack"
+      ]
+    },
+    {
+      "slug": "agent-washing",
+      "term": "Agent Washing",
+      "definition": "A term coined by the Reddit AI community for products marketed as 'AI agents' that are actually just automation workflows with a chatbot interface — they don't reason, adapt, or complete tasks independently.",
+      "spaceSlug": "no-code",
+      "relatedWikiSlugs": [
+        "no-code-ai-agents-guide"
+      ]
+    },
+    {
+      "slug": "swe-bench",
+      "term": "SWE-bench",
+      "definition": "A benchmark for evaluating AI coding agents on real-world software engineering tasks from GitHub issues. The 'Verified' subset is the gold standard — Claude Code Opus 4.5 holds the record at 80.9%.",
+      "spaceSlug": "coding-agents",
+      "relatedWikiSlugs": [
+        "ai-coding-tools-compared"
+      ]
+    },
+    {
+      "slug": "paged-attention",
+      "term": "PagedAttention",
+      "definition": "A memory management technique for LLM serving that borrows concepts from OS virtual memory. Used by vLLM to reduce GPU memory waste and increase inference throughput by 2-4x.",
+      "spaceSlug": "self-hosted",
+      "relatedWikiSlugs": [
+        "self-hosted-ai-stack"
+      ]
+    },
+    {
+      "slug": "local-llm",
+      "term": "Local LLM",
+      "definition": "Running large language models on your own hardware (laptop, desktop, or server) rather than through cloud APIs. Popular tools include Ollama, LM Studio, and vLLM. Provides full data privacy and zero API costs.",
+      "spaceSlug": "self-hosted",
+      "relatedWikiSlugs": [
+        "self-hosted-ai-stack"
+      ]
+    },
+    {
+      "slug": "no-code-ai",
+      "term": "No-Code AI",
+      "definition": "Building AI agents, chatbots, and automation workflows using visual drag-and-drop interfaces without writing code. Leading platforms include n8n, Voiceflow, Relevance AI, and MindStudio.",
+      "spaceSlug": "no-code",
+      "relatedWikiSlugs": [
+        "no-code-ai-agents-guide"
+      ]
+    }
+  ],
+  "entityLinks": [
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "self-hosted-ai-stack",
+      "targetType": "listing",
+      "targetSlug": "ollama",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "self-hosted-ai-stack",
+      "targetType": "listing",
+      "targetSlug": "open-webui",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "self-hosted-ai-stack",
+      "targetType": "listing",
+      "targetSlug": "dify",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "self-hosted-ai-stack",
+      "targetType": "listing",
+      "targetSlug": "n8n",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "mcp-guide",
+      "targetType": "listing",
+      "targetSlug": "github-mcp-server",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "mcp-guide",
+      "targetType": "listing",
+      "targetSlug": "firecrawl-mcp",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "no-code-ai-agents-guide",
+      "targetType": "listing",
+      "targetSlug": "n8n",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "no-code-ai-agents-guide",
+      "targetType": "listing",
+      "targetSlug": "voiceflow",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "ai-coding-tools-compared",
+      "targetType": "listing",
+      "targetSlug": "claude-code",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "ai-coding-tools-compared",
+      "targetType": "listing",
+      "targetSlug": "cline",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "ai-coding-tools-compared",
+      "targetType": "listing",
+      "targetSlug": "windsurf",
+      "relationship": "references"
+    },
+    {
+      "sourceType": "listing",
+      "sourceSlug": "ollama",
+      "targetType": "glossary",
+      "targetSlug": "local-llm",
+      "relationship": "uses_concept"
+    },
+    {
+      "sourceType": "listing",
+      "sourceSlug": "open-webui",
+      "targetType": "listing",
+      "targetSlug": "ollama",
+      "relationship": "integrates_with"
+    }
+  ],
+  "tags": [
+    {
+      "name": "no-code",
+      "slug": "no-code"
+    },
+    {
+      "name": "self-hosted",
+      "slug": "self-hosted"
+    },
+    {
+      "name": "mcp",
+      "slug": "mcp"
+    },
+    {
+      "name": "ollama",
+      "slug": "ollama"
+    },
+    {
+      "name": "rag",
+      "slug": "rag"
+    },
+    {
+      "name": "voice",
+      "slug": "voice"
+    },
+    {
+      "name": "automation",
+      "slug": "automation"
+    },
+    {
+      "name": "vector-db",
+      "slug": "vector-db"
+    },
+    {
+      "name": "workflow",
+      "slug": "workflow"
+    },
+    {
+      "name": "supabase",
+      "slug": "supabase"
+    },
+    {
+      "name": "observability",
+      "slug": "observability"
+    },
+    {
+      "name": "memory",
+      "slug": "memory"
+    },
+    {
+      "name": "docker",
+      "slug": "docker"
+    },
+    {
+      "name": "local-llm",
+      "slug": "local-llm"
+    },
+    {
+      "name": "product-hunt",
+      "slug": "product-hunt"
+    },
+    {
+      "name": "saas",
+      "slug": "saas"
+    },
+    {
+      "name": "nextjs",
+      "slug": "nextjs"
+    },
+    {
+      "name": "tailwind",
+      "slug": "tailwind"
+    }
+  ]
+}
