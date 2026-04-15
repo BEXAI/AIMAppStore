@@ -11,9 +11,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useLocation, Link } from "wouter";
+import { useLocation, Redirect } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { Upload, Rocket, HelpCircle, LogIn } from "lucide-react";
+import { Upload, Rocket, HelpCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@clerk/react";
 
@@ -66,22 +66,7 @@ export default function Submit() {
   const isFree = form.watch("isFree");
 
   if (isLoaded && !isSignedIn) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center max-w-md">
-            <LogIn className="w-16 h-16 mx-auto mb-4 text-primary" />
-            <h1 className="text-3xl font-display font-black mb-2">Sign In Required</h1>
-            <p className="font-mono text-muted-foreground mb-6">You need to sign in to submit a tool to the marketplace.</p>
-            <Button asChild className="rounded-none border-2 border-black font-bold">
-              <Link href="/sign-in#/submit">Sign In</Link>
-            </Button>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
+    return <Redirect to="/sign-in?redirect_url=/submit" />;
   }
 
   const onSubmit = (values: FormValues) => {

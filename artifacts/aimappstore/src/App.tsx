@@ -40,13 +40,28 @@ if (!clerkPubKey) {
   throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
 }
 
+function useRedirectUrl(): string | undefined {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("redirect_url");
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw, window.location.origin);
+    if (url.origin === window.location.origin) return url.pathname;
+  } catch {}
+  if (raw.startsWith("/")) return raw;
+  return undefined;
+}
+
 function SignInPage() {
+  const redirectUrl = useRedirectUrl();
+  const forceUrl = redirectUrl ? `${basePath}${redirectUrl}` : undefined;
   return (
     <div className="flex min-h-screen items-center justify-center p-4 bg-background">
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}
         signUpUrl={`${basePath}/sign-up`}
+        forceRedirectUrl={forceUrl}
         fallbackRedirectUrl={`${basePath}/`}
       />
     </div>
@@ -54,12 +69,15 @@ function SignInPage() {
 }
 
 function SignUpPage() {
+  const redirectUrl = useRedirectUrl();
+  const forceUrl = redirectUrl ? `${basePath}${redirectUrl}` : undefined;
   return (
     <div className="flex min-h-screen items-center justify-center p-4 bg-background">
       <SignUp
         routing="path"
         path={`${basePath}/sign-up`}
         signInUrl={`${basePath}/sign-in`}
+        forceRedirectUrl={forceUrl}
         fallbackRedirectUrl={`${basePath}/`}
       />
     </div>

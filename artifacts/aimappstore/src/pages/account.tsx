@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "wouter";
+import { Link, Redirect } from "wouter";
 import { User, Shield, Mail, Calendar, Github, Globe, Save, LogOut, AlertCircle } from "lucide-react";
 
 export default function Account() {
@@ -34,20 +34,7 @@ export default function Account() {
   }, [account]);
 
   if (isLoaded && !isSignedIn) {
-    return (
-      <div className="min-h-screen flex flex-col bg-background">
-        <Navbar />
-        <main className="flex-1 flex items-center justify-center">
-          <div className="text-center font-mono p-12 border-4 border-black bg-card">
-            <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
-            <h1 className="text-2xl font-bold mb-2">Sign In Required</h1>
-            <p className="text-muted-foreground mb-6">You need to be signed in to view your account.</p>
-            <Link href="/sign-in#/account" className="text-primary hover:underline font-bold">Sign In</Link>
-          </div>
-        </main>
-        <Footer />
-      </div>
-    );
+    return <Redirect to="/sign-in?redirect_url=/account" />;
   }
 
   const handleSave = async () => {
