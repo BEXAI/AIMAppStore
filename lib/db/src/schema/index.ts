@@ -8,3 +8,4 @@ export * from "./wiki";
 export * from "./spaces";
 export * from "./glossary";
 export * from "./entity-links";
+export * from "../import-schema";
