@@ -302,8 +302,8 @@
         "marketing",
         "saas"
       ],
-      "isFree": false,
-      "price": "59",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.jasper.ai",
       "isFeatured": true,
       "slug": "jasper",
@@ -389,7 +389,7 @@
         "content",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://writer.com",
       "isFeatured": false,
       "slug": "writer",
@@ -407,8 +407,8 @@
         "writing",
         "marketing"
       ],
-      "isFree": false,
-      "price": "89",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://surferseo.com",
       "isFeatured": false,
       "slug": "surfer-seo",
@@ -426,7 +426,7 @@
         "writing",
         "research"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.frase.io",
       "isFeatured": false,
       "slug": "frase",
@@ -443,7 +443,7 @@
         "fiction",
         "llm"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.sudowrite.com",
       "isFeatured": false,
       "slug": "sudowrite",
@@ -461,7 +461,7 @@
         "marketing",
         "data-analysis"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://anyword.com",
       "isFeatured": false,
       "slug": "anyword",
@@ -513,8 +513,8 @@
         "midjourney",
         "saas"
       ],
-      "isFree": false,
-      "price": "10",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.midjourney.com",
       "isFeatured": true,
       "slug": "midjourney",
@@ -549,7 +549,7 @@
         "gpt-4",
         "api"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://openai.com/dall-e-3",
       "isFeatured": false,
       "slug": "dall-e-3",
@@ -598,8 +598,8 @@
         "ui-design",
         "saas"
       ],
-      "isFree": false,
-      "price": "10",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://firefly.adobe.com",
       "isFeatured": false,
       "slug": "adobe-firefly",
@@ -960,7 +960,7 @@
         "saas",
         "audio"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://soundraw.io",
       "isFeatured": false,
       "slug": "soundraw",
@@ -993,8 +993,8 @@
         "chatbot",
         "saas"
       ],
-      "isFree": false,
-      "price": "39",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.intercom.com/fin",
       "isFeatured": true,
       "slug": "intercom-fin",
@@ -1011,8 +1011,8 @@
         "saas",
         "automation"
       ],
-      "isFree": false,
-      "price": "19",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.zendesk.com",
       "isFeatured": true,
       "slug": "zendesk-ai",
@@ -1063,8 +1063,8 @@
         "ecommerce",
         "saas"
       ],
-      "isFree": false,
-      "price": "10",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.gorgias.com",
       "isFeatured": false,
       "slug": "gorgias",
@@ -1081,8 +1081,8 @@
         "saas",
         "productivity"
       ],
-      "isFree": false,
-      "price": "25",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.helpscout.com",
       "isFeatured": false,
       "slug": "help-scout",
@@ -1133,7 +1133,7 @@
         "ecommerce",
         "automation"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://yuma.ai",
       "isFeatured": false,
       "slug": "yuma-ai",
@@ -1150,7 +1150,7 @@
         "productivity",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://front.com",
       "isFeatured": false,
       "slug": "front",
@@ -1325,8 +1325,8 @@
         "saas",
         "automation"
       ],
-      "isFree": false,
-      "price": "30",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://instantly.ai",
       "isFeatured": false,
       "slug": "instantly",
@@ -1343,7 +1343,7 @@
         "lead-gen",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.lemlist.com",
       "isFeatured": false,
       "slug": "lemlist",
@@ -1558,7 +1558,7 @@
         "figma",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.figma.com",
       "isFeatured": true,
       "slug": "figma-make",
@@ -1591,7 +1591,7 @@
         "ui-design",
         "figma"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.usegalileo.ai",
       "isFeatured": false,
       "slug": "galileo-ai",
@@ -1678,7 +1678,7 @@
         "devtools",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://lokalise.com",
       "isFeatured": false,
       "slug": "lokalise",
@@ -1695,7 +1695,7 @@
         "localization",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://phrase.com",
       "isFeatured": false,
       "slug": "phrase",
@@ -1711,7 +1711,7 @@
         "endpoint-security",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.crowdstrike.com",
       "isFeatured": true,
       "slug": "crowdstrike-falcon",
@@ -1727,7 +1727,7 @@
         "endpoint-security",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.sentinelone.com",
       "isFeatured": false,
       "slug": "sentinelone",
@@ -1743,7 +1743,7 @@
         "endpoint-security",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://darktrace.com",
       "isFeatured": false,
       "slug": "darktrace",
@@ -1830,8 +1830,8 @@
         "productivity",
         "saas"
       ],
-      "isFree": false,
-      "price": "30",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://superhuman.com",
       "isFeatured": true,
       "slug": "superhuman",
@@ -1848,8 +1848,8 @@
         "automation",
         "saas"
       ],
-      "isFree": false,
-      "price": "19",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.usemotion.com",
       "isFeatured": false,
       "slug": "motion",
@@ -2041,7 +2041,7 @@
         "api",
         "research"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.diffbot.com",
       "isFeatured": false,
       "slug": "diffbot",
@@ -2074,8 +2074,8 @@
         "llm",
         "saas"
       ],
-      "isFree": false,
-      "price": "4",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.khanmigo.ai",
       "isFeatured": false,
       "slug": "khanmigo",
@@ -2125,7 +2125,7 @@
         "llm",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.harvey.ai",
       "isFeatured": true,
       "slug": "harvey-ai",
@@ -2143,8 +2143,8 @@
         "llm",
         "saas"
       ],
-      "isFree": false,
-      "price": "110",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://casetext.com",
       "isFeatured": true,
       "slug": "casetext-cocounsel",
@@ -2161,7 +2161,7 @@
         "contract",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.legalon.ai",
       "isFeatured": false,
       "slug": "legalon",
@@ -2178,7 +2178,7 @@
         "contract",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.luminance.com",
       "isFeatured": false,
       "slug": "luminance",
@@ -2195,8 +2195,8 @@
         "contract",
         "saas"
       ],
-      "isFree": false,
-      "price": "99",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.spellbook.legal",
       "isFeatured": false,
       "slug": "spellbook",
@@ -2214,7 +2214,7 @@
         "saas",
         "automation"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://ironcladapp.com",
       "isFeatured": false,
       "slug": "ironclad",
@@ -2231,7 +2231,7 @@
         "medical",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.aidoc.com",
       "isFeatured": true,
       "slug": "aidoc",
@@ -2248,7 +2248,7 @@
         "medical",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.viz.ai",
       "isFeatured": false,
       "slug": "viz-ai",
@@ -2266,7 +2266,7 @@
         "transcription",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.nuance.com/healthcare/dragon-ambient-experience.html",
       "isFeatured": true,
       "slug": "nuance-dax-copilot",
@@ -2283,7 +2283,7 @@
         "medical",
         "research"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.pathai.com",
       "isFeatured": false,
       "slug": "pathai",
@@ -2300,7 +2300,7 @@
         "medical",
         "data-analysis"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.tempus.com",
       "isFeatured": false,
       "slug": "tempus-ai",
@@ -2335,8 +2335,8 @@
         "accounting",
         "saas"
       ],
-      "isFree": false,
-      "price": "549",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.zeni.ai",
       "isFeatured": false,
       "slug": "zeni",
@@ -2354,7 +2354,7 @@
         "automation",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.vic.ai",
       "isFeatured": false,
       "slug": "vic-ai",
@@ -2371,7 +2371,7 @@
         "data-analysis",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.datarails.com",
       "isFeatured": false,
       "slug": "datarails",
@@ -2388,8 +2388,8 @@
         "accounting",
         "saas"
       ],
-      "isFree": false,
-      "price": "30",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://numeric.io",
       "isFeatured": false,
       "slug": "numeric",
@@ -2407,7 +2407,7 @@
         "chatbot",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.paradox.ai",
       "isFeatured": true,
       "slug": "paradox-olivia",
@@ -2425,7 +2425,7 @@
         "data-analysis",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://eightfold.ai",
       "isFeatured": false,
       "slug": "eightfold-ai",
@@ -2443,7 +2443,7 @@
         "outreach",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://hireez.com",
       "isFeatured": false,
       "slug": "hireez",
@@ -2460,8 +2460,8 @@
         "hr",
         "saas"
       ],
-      "isFree": false,
-      "price": "189",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.workable.com",
       "isFeatured": false,
       "slug": "workable",
@@ -2811,7 +2811,7 @@
         "automation",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.kubiya.ai",
       "isFeatured": false,
       "slug": "kubiya",
@@ -2829,7 +2829,7 @@
         "automation",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.harness.io",
       "isFeatured": false,
       "slug": "harness-aida",
@@ -2897,7 +2897,7 @@
         "ui-design",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.beautiful.ai",
       "isFeatured": false,
       "slug": "beautiful-ai",
@@ -2932,7 +2932,7 @@
         "data-analysis",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.datadoghq.com",
       "isFeatured": false,
       "slug": "datadog-ai",
@@ -2949,7 +2949,7 @@
         "marketing",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.hootsuite.com",
       "isFeatured": false,
       "slug": "hootsuite-owlywriter",
@@ -2984,7 +2984,7 @@
         "marketing",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.synthesia.io",
       "isFeatured": true,
       "slug": "synthesia",
@@ -3138,7 +3138,7 @@
         "automation",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.mabl.com",
       "isFeatured": false,
       "slug": "mabl",
@@ -3155,7 +3155,7 @@
         "web-app",
         "llm"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.adept.ai",
       "isFeatured": false,
       "slug": "adept-act-1",
@@ -3295,7 +3295,7 @@
         "data-analysis",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.gong.io",
       "isFeatured": false,
       "slug": "gong",
@@ -3312,7 +3312,7 @@
         "crm",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.outreach.io",
       "isFeatured": false,
       "slug": "outreach",
@@ -3329,7 +3329,7 @@
         "crm",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.salesloft.com",
       "isFeatured": false,
       "slug": "salesloft",
@@ -3380,7 +3380,7 @@
         "marketing",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.jasper.ai/art",
       "isFeatured": false,
       "slug": "jasper-art",
@@ -3414,7 +3414,7 @@
         "cloud",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.wiz.io",
       "isFeatured": true,
       "slug": "wiz",
@@ -3431,7 +3431,7 @@
         "cloud",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.lacework.com",
       "isFeatured": false,
       "slug": "lacework",
@@ -3482,7 +3482,7 @@
         "marketing",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://www.jasper.ai",
       "isFeatured": false,
       "slug": "jasper-brand-voice",
@@ -3498,8 +3498,8 @@
         "writing",
         "productivity"
       ],
-      "isFree": false,
-      "price": "10",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://hemingwayapp.com",
       "isFeatured": false,
       "slug": "hemingway-editor-plus",
@@ -3601,7 +3601,7 @@
         "api",
         "saas"
       ],
-      "isFree": false,
+      "isFree": true,
       "demoUrl": "https://runwayml.com/gen-3",
       "isFeatured": false,
       "slug": "runway-gen-3-alpha",
@@ -3704,8 +3704,8 @@
         "automation",
         "saas"
       ],
-      "isFree": false,
-      "price": "39",
+      "isFree": true,
+      "price": null,
       "demoUrl": "https://www.smartlead.ai",
       "isFeatured": false,
       "slug": "smartlead",

@@ -5412,8 +5412,8 @@
         "python",
         "data-analysis"
       ],
-      "isFree": false,
-      "price": "49.99",
+      "isFree": true,
+      "price": null,
       "sellerClerkId": "import_system",
       "sellerName": "PredictiveEdge Labs",
       "isFeatured": false
@@ -5431,8 +5431,8 @@
         "data-analysis",
         "research"
       ],
-      "isFree": false,
-      "price": "79.99",
+      "isFree": true,
+      "price": null,
       "sellerClerkId": "import_system",
       "sellerName": "PoliQuant",
       "isFeatured": false
