@@ -13,13 +13,25 @@ import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute, Link } from "wouter";
-import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash, BookOpen, BookA, Flag, Shield, Check, Download } from "lucide-react";
+import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash, BookOpen, BookA, Flag, Shield, Check, Download, ArrowRight } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
 import { useMemo, useState, useCallback } from "react";
 import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const RELATIONSHIP_LABELS: Record<string, string> = {
+  competes_with: "Competes with",
+  works_with: "Works with",
+  integrates_with: "Integrates with",
+  part_of: "Part of",
+  fork_of: "Fork of",
+  same_space: "From same space",
+  related: "Related",
+};
 
 export default function Listing() {
   const [, params] = useRoute("/listing/:id");
@@ -36,6 +48,16 @@ export default function Listing() {
   });
 
   const toggleStar = useToggleListingStar();
+
+  const { data: relatedData } = useQuery({
+    queryKey: ["related-listings", id],
+    queryFn: async () => {
+      const res = await fetch(`${BASE}/api/listings/${id}/related`);
+      if (!res.ok) return { related: [] };
+      return res.json() as Promise<{ related: Array<{ id: number; title: string; slug: string; description: string; categorySlug: string; spaceSlug: string | null; imageUrl: string | null; starCount: number; isFree: boolean; price: string | null; isFeatured: boolean; relationship: string }> }>;
+    },
+    enabled: !!id,
+  });
 
   const spaceSlug = listing?.space?.slug ?? "";
   const wikiParams = { space: spaceSlug };
@@ -151,6 +173,8 @@ export default function Listing() {
       </div>
     );
   }
+
+  const relatedListings = relatedData?.related ?? [];
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -294,7 +318,7 @@ export default function Listing() {
 
               {crossRefs.length > 0 && (
                 <div className="mt-12">
-                  <h3 className="text-2xl font-display font-bold mb-6 border-b-2 border-black pb-2">Related</h3>
+                  <h3 className="text-2xl font-display font-bold mb-6 border-b-2 border-black pb-2">Cross-References</h3>
                   <div className="space-y-2">
                     {crossRefs.filter(r => r.type === "wiki").map((ref) => (
                       <Link key={`wiki-${ref.slug}`} href={`/wiki/${ref.slug}`}>
@@ -318,6 +342,44 @@ export default function Listing() {
                 </div>
               )}
             </div>
+
+            {relatedListings.length > 0 && (
+              <div className="bg-card border-4 border-black p-6 md:p-8 mb-8 shadow-sm">
+                <h3 className="text-2xl font-display font-bold mb-6 border-b-2 border-black pb-2">Related Tools</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {relatedListings.slice(0, 6).map((rel) => (
+                    <Link key={rel.id} href={`/listing/${rel.id}`}>
+                      <div className="group border-2 border-black p-4 bg-background hover-elevate transition-all cursor-pointer">
+                        <div className="flex items-start gap-3">
+                          {rel.imageUrl ? (
+                            <img src={rel.imageUrl} alt={rel.title} loading="lazy" className="w-12 h-12 object-cover border border-black shrink-0" />
+                          ) : (
+                            <div className="w-12 h-12 bg-muted border border-black flex items-center justify-center shrink-0">
+                              <Hash className="w-5 h-5 text-muted-foreground" />
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <h4 className="font-display font-bold text-sm group-hover:text-primary transition-colors truncate">{rel.title}</h4>
+                            <p className="font-sans text-muted-foreground text-xs line-clamp-2 mt-1">{rel.description}</p>
+                            <div className="flex items-center gap-2 mt-2">
+                              <Badge variant="outline" className="rounded-none border-black/40 text-[10px] font-mono px-1.5 py-0">
+                                {RELATIONSHIP_LABELS[rel.relationship] ?? rel.relationship}
+                              </Badge>
+                              {rel.starCount > 0 && (
+                                <span className="flex items-center gap-1 text-[10px] font-mono text-muted-foreground">
+                                  <Star className="w-3 h-3" /> {rel.starCount}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors shrink-0 mt-1" />
+                        </div>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="space-y-6">

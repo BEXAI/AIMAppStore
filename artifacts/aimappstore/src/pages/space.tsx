@@ -5,10 +5,60 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useRoute, Link } from "wouter";
-import { AlertCircle, ArrowLeft, Users, Package, BookOpen, BookA, Hash } from "lucide-react";
+import { AlertCircle, ArrowLeft, Users, Package, BookOpen, BookA, Hash, Bell, BellOff } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { useMemo } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
+import { useAuth } from "@clerk/react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function useSpaceSubscription(slug: string) {
+  const { isSignedIn } = useAuth();
+  const queryClient = useQueryClient();
+  const [optimisticSubscribed, setOptimisticSubscribed] = useState<boolean | null>(null);
+  const [isPending, setIsPending] = useState(false);
+
+  const { data } = useQuery({
+    queryKey: ["space-subscription", slug],
+    queryFn: async () => {
+      const res = await fetch(`${BASE}/api/spaces/${slug}/subscribed`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to check subscription");
+      return res.json() as Promise<{ subscribed: boolean }>;
+    },
+    enabled: !!slug && !!isSignedIn,
+  });
+
+  useEffect(() => {
+    setOptimisticSubscribed(null);
+  }, [data]);
+
+  const subscribed = optimisticSubscribed ?? data?.subscribed ?? false;
+
+  const toggle = useCallback(async () => {
+    if (isPending) return;
+    setIsPending(true);
+    setOptimisticSubscribed(!subscribed);
+    try {
+      const res = await fetch(`${BASE}/api/spaces/${slug}/subscribe`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to toggle subscription");
+      const result = await res.json();
+      queryClient.invalidateQueries({ queryKey: ["space-subscription", slug] });
+      queryClient.invalidateQueries({ queryKey: getGetSpaceQueryKey(slug) });
+      return result;
+    } catch {
+      setOptimisticSubscribed(null);
+    } finally {
+      setIsPending(false);
+    }
+  }, [slug, subscribed, isPending, queryClient]);
+
+  return { subscribed, toggle, isPending, isSignedIn };
+}
 
 export default function SpacePage() {
   const [, params] = useRoute("/s/:slug");
@@ -35,6 +85,8 @@ export default function SpacePage() {
     glossaryParams,
     { query: { enabled: !!slug, queryKey: getGetGlossaryQueryKey(glossaryParams) } }
   );
+
+  const { subscribed, toggle, isPending, isSignedIn } = useSpaceSubscription(slug);
 
   const breadcrumbsLd = useMemo(() => buildBreadcrumbs([
     { name: "Home", url: "/" },
@@ -135,11 +187,41 @@ export default function SpacePage() {
             <div className="w-20 h-20 bg-white border-4 border-black flex items-center justify-center text-3xl font-bold font-mono shrink-0 shadow-sm">
               <Hash className="w-10 h-10" />
             </div>
-            <div className="text-white">
-              <h1 className="text-4xl md:text-6xl font-display font-black uppercase tracking-tight mb-2">
-                s/{space.slug}
-              </h1>
-              <p className="text-lg md:text-xl font-mono opacity-90 max-w-3xl">{space.description}</p>
+            <div className="text-white flex-1">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                <div className="flex-1">
+                  <h1 className="text-4xl md:text-6xl font-display font-black uppercase tracking-tight mb-2">
+                    s/{space.slug}
+                  </h1>
+                  <p className="text-lg md:text-xl font-mono opacity-90 max-w-3xl">{space.description}</p>
+                </div>
+                {isSignedIn ? (
+                  <Button
+                    onClick={toggle}
+                    disabled={isPending}
+                    className={`rounded-none border-2 border-white font-bold font-mono shrink-0 transition-all ${
+                      subscribed
+                        ? "bg-white text-black hover:bg-white/90"
+                        : "bg-transparent text-white hover:bg-white/10"
+                    }`}
+                  >
+                    {subscribed ? (
+                      <><Bell className="w-4 h-4 mr-2 fill-current" /> Following</>
+                    ) : (
+                      <><BellOff className="w-4 h-4 mr-2" /> Follow</>
+                    )}
+                  </Button>
+                ) : (
+                  <Button
+                    asChild
+                    className="rounded-none border-2 border-white bg-transparent text-white hover:bg-white/10 font-bold font-mono shrink-0"
+                  >
+                    <Link href="/sign-in">
+                      <BellOff className="w-4 h-4 mr-2" /> Follow
+                    </Link>
+                  </Button>
+                )}
+              </div>
 
               <div className="flex flex-wrap gap-6 mt-6 font-mono text-sm font-bold">
                 <span className="flex items-center gap-2 bg-black/20 px-3 py-1">

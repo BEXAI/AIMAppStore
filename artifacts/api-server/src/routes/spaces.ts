@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { spacesTable, listingsTable, wikiArticlesTable } from "@workspace/db";
-import { eq, desc, sql, and } from "drizzle-orm";
+import { spacesTable, listingsTable, wikiArticlesTable, spaceSubscriptionsTable } from "@workspace/db";
+import { eq, desc, sql, and, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { apiCache } from "../utils/cache";
 
@@ -22,6 +22,37 @@ router.get("/spaces", async (req, res) => {
     return void res.json(spaces);
   } catch (err) {
     req.log.error({ err }, "Error fetching spaces");
+    return void res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/spaces/subscribed", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const subs = await db
+      .select({ spaceSlug: spaceSubscriptionsTable.spaceSlug })
+      .from(spaceSubscriptionsTable)
+      .where(eq(spaceSubscriptionsTable.userClerkId, userId));
+
+    if (subs.length === 0) {
+      return void res.json([]);
+    }
+
+    const slugs = subs.map(s => s.spaceSlug);
+    const spaces = await db
+      .select()
+      .from(spacesTable)
+      .where(inArray(spacesTable.slug, slugs))
+      .orderBy(spacesTable.name);
+
+    return void res.json(spaces);
+  } catch (err) {
+    req.log.error({ err }, "Error fetching subscribed spaces");
     return void res.status(500).json({ error: "Internal server error" });
   }
 });
@@ -57,6 +88,75 @@ router.get("/spaces/:slug", async (req, res) => {
     });
   } catch (err) {
     req.log.error({ err }, "Error fetching space");
+    return void res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/spaces/:slug/subscribed", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const { slug } = req.params;
+    const [sub] = await db
+      .select()
+      .from(spaceSubscriptionsTable)
+      .where(and(eq(spaceSubscriptionsTable.userClerkId, userId), eq(spaceSubscriptionsTable.spaceSlug, slug)))
+      .limit(1);
+
+    return void res.json({ subscribed: !!sub });
+  } catch (err) {
+    req.log.error({ err }, "Error checking subscription status");
+    return void res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.post("/spaces/:slug/subscribe", async (req, res) => {
+  const auth = getAuth(req);
+  const userId = auth?.userId;
+  if (!userId) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  try {
+    const { slug } = req.params;
+
+    const [space] = await db.select().from(spacesTable).where(eq(spacesTable.slug, slug)).limit(1);
+    if (!space) {
+      return res.status(404).json({ error: "Space not found" });
+    }
+
+    const result = await db.transaction(async (tx) => {
+      const [deleted] = await tx
+        .delete(spaceSubscriptionsTable)
+        .where(and(eq(spaceSubscriptionsTable.userClerkId, userId), eq(spaceSubscriptionsTable.spaceSlug, slug)))
+        .returning();
+
+      if (deleted) {
+        const [updated] = await tx
+          .update(spacesTable)
+          .set({ subscriberCount: sql`GREATEST(${spacesTable.subscriberCount} - 1, 0)` })
+          .where(eq(spacesTable.slug, slug))
+          .returning({ subscriberCount: spacesTable.subscriberCount });
+        return { subscribed: false, subscriberCount: updated?.subscriberCount ?? 0 };
+      } else {
+        await tx.insert(spaceSubscriptionsTable).values({ userClerkId: userId, spaceSlug: slug });
+        const [updated] = await tx
+          .update(spacesTable)
+          .set({ subscriberCount: sql`${spacesTable.subscriberCount} + 1` })
+          .where(eq(spacesTable.slug, slug))
+          .returning({ subscriberCount: spacesTable.subscriberCount });
+        return { subscribed: true, subscriberCount: updated?.subscriberCount ?? 0 };
+      }
+    });
+
+    apiCache.invalidate("spaces:list");
+    return void res.json(result);
+  } catch (err) {
+    req.log.error({ err }, "Error toggling subscription");
     return void res.status(500).json({ error: "Internal server error" });
   }
 });

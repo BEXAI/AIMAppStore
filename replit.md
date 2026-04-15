@@ -35,14 +35,15 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `wiki_articles` — Knowledge base articles with JSON-LD, `spaceSlug`
 - `glossary_terms` — AI terminology glossary with definitions, related wiki slugs, space association
 - `entity_links` — Cross-links between entities (listings, wiki articles, glossary terms)
+- `space_subscriptions` — User space subscriptions (Follow/Unfollow), composite PK of `user_clerk_id + space_slug`
 
 ## Frontend Pages
 
 - `/` — Homepage with hero, featured listings, trending, new, **Spaces grid**, stats
 - `/browse` — Full browse/search with **space filter**, sort, tag input, price range filters
-- `/s/:slug` — **Space landing page** with listings, wiki articles, sidebar content, stats
+- `/s/:slug` — **Space landing page** with listings, wiki articles, sidebar content, stats, **Follow/Unfollow button**
 - `/glossary` — **AI Glossary** with A-Z navigation, search, space filtering, related wiki links
-- `/listing/:id` — Listing detail page with **space badge**, **Specs infobox** from metadata, **JSON-LD injection**
+- `/listing/:id` — Listing detail page with **space badge**, **Specs infobox** from metadata, **JSON-LD injection**, **Related Tools** section
 - `/profile/:clerkUserId` — Seller profile
 - `/submit` — Submit new listing (auth required)
 - `/starred` — User's starred listings (auth required)

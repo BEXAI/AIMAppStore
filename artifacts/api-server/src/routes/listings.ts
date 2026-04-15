@@ -361,6 +361,119 @@ router.get("/listings/:id", async (req, res) => {
   }
 });
 
+router.get("/listings/:id/related", async (req, res) => {
+  try {
+    const params = GetListingParams.safeParse({ id: Number(req.params.id) });
+    if (!params.success) {
+      return res.status(400).json({ error: "Invalid id" });
+    }
+
+    const cacheKey = `related:${params.data.id}`;
+    const cached = apiCache.get<unknown>(cacheKey);
+    if (cached) {
+      res.set("Cache-Control", "public, max-age=600");
+      return void res.json(cached);
+    }
+
+    const [listing] = await db
+      .select({ id: listingsTable.id, slug: listingsTable.slug, spaceSlug: listingsTable.spaceSlug, categorySlug: listingsTable.categorySlug })
+      .from(listingsTable)
+      .where(eq(listingsTable.id, params.data.id))
+      .limit(1);
+
+    if (!listing) {
+      return res.status(404).json({ error: "Listing not found" });
+    }
+
+    const links = await db
+      .select()
+      .from(entityLinksTable)
+      .where(
+        or(
+          and(eq(entityLinksTable.sourceType, "listing"), eq(entityLinksTable.sourceSlug, listing.slug)),
+          and(eq(entityLinksTable.targetType, "listing"), eq(entityLinksTable.targetSlug, listing.slug))
+        )
+      );
+
+    const relatedSlugs = links
+      .filter(l => {
+        if (l.sourceType === "listing" && l.targetType === "listing") return true;
+        return false;
+      })
+      .map(l => ({
+        slug: l.sourceSlug === listing.slug ? l.targetSlug : l.sourceSlug,
+        relationship: l.relationship,
+      }));
+
+    const uniqueSlugs = [...new Map(relatedSlugs.map(r => [r.slug, r])).values()];
+
+    let relatedListings: Array<Record<string, unknown>> = [];
+
+    if (uniqueSlugs.length > 0) {
+      const slugList = uniqueSlugs.map(r => r.slug);
+      const listings = await db
+        .select({
+          id: listingsTable.id,
+          title: listingsTable.title,
+          slug: listingsTable.slug,
+          description: listingsTable.description,
+          categorySlug: listingsTable.categorySlug,
+          spaceSlug: listingsTable.spaceSlug,
+          imageUrl: listingsTable.imageUrl,
+          starCount: listingsTable.starCount,
+          isFree: listingsTable.isFree,
+          price: listingsTable.price,
+          isFeatured: listingsTable.isFeatured,
+        })
+        .from(listingsTable)
+        .where(and(inArray(listingsTable.slug, slugList), eq(listingsTable.status, "active")));
+
+      relatedListings = listings.map(l => {
+        const rel = uniqueSlugs.find(r => r.slug === l.slug);
+        return { ...l, relationship: rel?.relationship ?? "related" };
+      });
+    }
+
+    if (relatedListings.length < 6 && listing.spaceSlug) {
+      const existingIds = new Set([listing.id, ...relatedListings.map(r => (r as any).id)]);
+      const sameSpace = await db
+        .select({
+          id: listingsTable.id,
+          title: listingsTable.title,
+          slug: listingsTable.slug,
+          description: listingsTable.description,
+          categorySlug: listingsTable.categorySlug,
+          spaceSlug: listingsTable.spaceSlug,
+          imageUrl: listingsTable.imageUrl,
+          starCount: listingsTable.starCount,
+          isFree: listingsTable.isFree,
+          price: listingsTable.price,
+          isFeatured: listingsTable.isFeatured,
+        })
+        .from(listingsTable)
+        .where(and(eq(listingsTable.spaceSlug, listing.spaceSlug), eq(listingsTable.status, "active")))
+        .orderBy(desc(listingsTable.starCount))
+        .limit(6 + existingIds.size);
+
+      for (const l of sameSpace) {
+        if (relatedListings.length >= 6) break;
+        if (!existingIds.has(l.id)) {
+          relatedListings.push({ ...l, relationship: "same_space" });
+          existingIds.add(l.id);
+        }
+      }
+    }
+
+    const result = { related: relatedListings };
+    apiCache.set(cacheKey, result, 600);
+    res.set("Cache-Control", "public, max-age=600");
+    return void res.json(result);
+  } catch (err) {
+    req.log.error({ err }, "Error fetching related listings");
+    return void res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 router.post("/listings", async (req, res) => {
   const auth = getAuth(req);
   const userId = auth?.userId;
