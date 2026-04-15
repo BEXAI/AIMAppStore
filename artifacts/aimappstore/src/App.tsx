@@ -27,7 +27,7 @@ const KnowledgeHub = lazy(() => import("@/pages/knowledge"));
 const queryClient = new QueryClient();
 
 const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL;
+const clerkProxyUrl = import.meta.env.VITE_CLERK_PROXY_URL || undefined;
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 function stripBase(path: string): string {
@@ -40,7 +40,7 @@ if (!clerkPubKey) {
   throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in .env file");
 }
 
-function useRedirectUrl(): string | undefined {
+function getRedirectParam(): string | undefined {
   const params = new URLSearchParams(window.location.search);
   const raw = params.get("redirect_url");
   if (!raw) return undefined;
@@ -52,15 +52,20 @@ function useRedirectUrl(): string | undefined {
   return undefined;
 }
 
+function buildAuthSwitchUrl(target: "sign-in" | "sign-up", redirectUrl: string | undefined): string {
+  const base = `${basePath}/${target}`;
+  return redirectUrl ? `${base}?redirect_url=${encodeURIComponent(redirectUrl)}` : base;
+}
+
 function SignInPage() {
-  const redirectUrl = useRedirectUrl();
+  const redirectUrl = getRedirectParam();
   const forceUrl = redirectUrl ? `${basePath}${redirectUrl}` : undefined;
   return (
     <div className="flex min-h-screen items-center justify-center p-4 bg-background">
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}
-        signUpUrl={`${basePath}/sign-up`}
+        signUpUrl={buildAuthSwitchUrl("sign-up", redirectUrl)}
         forceRedirectUrl={forceUrl}
         fallbackRedirectUrl={`${basePath}/`}
       />
@@ -69,14 +74,14 @@ function SignInPage() {
 }
 
 function SignUpPage() {
-  const redirectUrl = useRedirectUrl();
+  const redirectUrl = getRedirectParam();
   const forceUrl = redirectUrl ? `${basePath}${redirectUrl}` : undefined;
   return (
     <div className="flex min-h-screen items-center justify-center p-4 bg-background">
       <SignUp
         routing="path"
         path={`${basePath}/sign-up`}
-        signInUrl={`${basePath}/sign-in`}
+        signInUrl={buildAuthSwitchUrl("sign-in", redirectUrl)}
         forceRedirectUrl={forceUrl}
         fallbackRedirectUrl={`${basePath}/`}
       />
@@ -113,6 +118,10 @@ function ClerkProviderWithRoutes() {
     <ClerkProvider
       publishableKey={clerkPubKey}
       proxyUrl={clerkProxyUrl}
+      signInUrl={`${basePath}/sign-in`}
+      signUpUrl={`${basePath}/sign-up`}
+      signInFallbackRedirectUrl={`${basePath}/`}
+      signUpFallbackRedirectUrl={`${basePath}/`}
       routerPush={(to) => setLocation(stripBase(to))}
       routerReplace={(to) => setLocation(stripBase(to), { replace: true })}
     >
