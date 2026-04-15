@@ -11,6 +11,7 @@ import spacesRouter from "./spaces";
 import glossaryRouter from "./glossary";
 import sitemapRouter from "./sitemap";
 import llmRouter from "./llm";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(spacesRouter);
 router.use(glossaryRouter);
 router.use(sitemapRouter);
 router.use(llmRouter);
+router.use(adminRouter);
 
 export default router;

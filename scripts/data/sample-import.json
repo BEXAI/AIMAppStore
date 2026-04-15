@@ -1,0 +1,125 @@
+{
+  "categories": [
+    {
+      "slug": "ai-agents",
+      "name": "AI Agents",
+      "description": "Autonomous AI agents that perform tasks, make decisions, and interact with external systems",
+      "icon": "Bot"
+    },
+    {
+      "slug": "kalshi-bots",
+      "name": "Kalshi Bots",
+      "description": "Automated trading bots for Kalshi prediction markets",
+      "icon": "TrendingUp"
+    }
+  ],
+  "spaces": [
+    {
+      "slug": "ai-agents",
+      "name": "AI Agents",
+      "description": "Community space for discovering and discussing autonomous AI agents",
+      "icon": "Bot",
+      "color": "#6366f1",
+      "isDefault": true
+    },
+    {
+      "slug": "kalshi-bots",
+      "name": "Kalshi Bots",
+      "description": "Prediction market trading bots and strategies for Kalshi",
+      "icon": "TrendingUp",
+      "color": "#f59e0b"
+    }
+  ],
+  "tags": [
+    { "name": "open-source", "slug": "open-source" },
+    { "name": "python", "slug": "python" },
+    { "name": "gpt-4", "slug": "gpt-4" },
+    { "name": "prediction-markets", "slug": "prediction-markets" },
+    { "name": "langchain", "slug": "langchain" }
+  ],
+  "listings": [
+    {
+      "title": "AutoGPT",
+      "slug": "autogpt",
+      "description": "An experimental open-source autonomous AI agent that chains LLM calls to accomplish complex goals",
+      "longDescription": "AutoGPT is one of the first and most popular autonomous AI agent frameworks. It uses GPT-4 to break down high-level goals into actionable sub-tasks, execute them, and learn from results. Features include internet access, long-term memory management, and extensible plugin system.",
+      "categorySlug": "ai-agents",
+      "spaceSlug": "ai-agents",
+      "tags": ["open-source", "gpt-4", "python"],
+      "isFree": true,
+      "demoUrl": "https://agpt.co",
+      "repoUrl": "https://github.com/Significant-Gravitas/AutoGPT",
+      "sellerClerkId": "import_system",
+      "sellerName": "Significant Gravitas",
+      "isFeatured": true
+    },
+    {
+      "title": "Kalshi Weather Bot",
+      "slug": "kalshi-weather-bot",
+      "description": "Automated trading bot specializing in Kalshi weather prediction markets using ensemble models",
+      "categorySlug": "kalshi-bots",
+      "spaceSlug": "kalshi-bots",
+      "tags": ["prediction-markets", "python"],
+      "isFree": false,
+      "price": "49.99",
+      "sellerClerkId": "import_system",
+      "sellerName": "PredictiveEdge Labs"
+    }
+  ],
+  "wikiArticles": [
+    {
+      "slug": "what-are-ai-agents",
+      "title": "What Are AI Agents?",
+      "summary": "A comprehensive introduction to autonomous AI agents — what they are, how they work, and where they are heading.",
+      "content": "# What Are AI Agents?\n\nAI agents are software systems powered by large language models (LLMs) that can autonomously plan, reason, and execute multi-step tasks. Unlike traditional chatbots that respond to individual prompts, agents maintain context, use tools, and work toward goals over extended interactions.\n\n## Key Characteristics\n\n- **Autonomy**: Agents can operate with minimal human intervention\n- **Tool Use**: They can call APIs, browse the web, and interact with external systems\n- **Planning**: They break complex goals into actionable sub-tasks\n- **Memory**: They maintain both short-term and long-term memory\n\n## Popular Frameworks\n\n- AutoGPT\n- LangChain Agents\n- CrewAI\n- Microsoft AutoGen",
+      "category": "guide",
+      "spaceSlug": "ai-agents",
+      "tags": ["ai-agents", "gpt-4", "langchain"],
+      "icon": "BookOpen",
+      "relatedSlugs": ["kalshi-bots-explained"]
+    },
+    {
+      "slug": "kalshi-bots-explained",
+      "title": "Kalshi Bots Explained",
+      "summary": "An overview of automated trading bots designed for Kalshi prediction markets.",
+      "content": "# Kalshi Bots Explained\n\nKalshi is a regulated prediction market exchange where users can trade on the outcome of real-world events. Kalshi bots automate the trading process using quantitative models, market data analysis, and algorithmic strategies.\n\n## How They Work\n\n1. **Data Collection**: Bots gather relevant data (weather, economic indicators, etc.)\n2. **Model Inference**: Statistical or ML models estimate event probabilities\n3. **Order Execution**: Bots place orders when market prices diverge from model estimates\n4. **Risk Management**: Position sizing and stop-loss mechanisms protect capital",
+      "category": "guide",
+      "spaceSlug": "kalshi-bots",
+      "tags": ["prediction-markets"],
+      "icon": "TrendingUp",
+      "relatedSlugs": ["what-are-ai-agents"]
+    }
+  ],
+  "glossaryTerms": [
+    {
+      "slug": "ai-agent",
+      "term": "AI Agent",
+      "definition": "An autonomous software system powered by a large language model that can plan, reason, use tools, and execute multi-step tasks with minimal human oversight.",
+      "spaceSlug": "ai-agents",
+      "relatedWikiSlugs": ["what-are-ai-agents"]
+    },
+    {
+      "slug": "prediction-market",
+      "term": "Prediction Market",
+      "definition": "A market where participants trade contracts whose payoffs depend on the outcome of future events, effectively creating crowd-sourced probability estimates.",
+      "spaceSlug": "kalshi-bots",
+      "relatedWikiSlugs": ["kalshi-bots-explained"]
+    }
+  ],
+  "entityLinks": [
+    {
+      "sourceType": "listing",
+      "sourceSlug": "autogpt",
+      "targetType": "wiki",
+      "targetSlug": "what-are-ai-agents",
+      "relationship": "documented_by"
+    },
+    {
+      "sourceType": "wiki",
+      "sourceSlug": "kalshi-bots-explained",
+      "targetType": "listing",
+      "targetSlug": "kalshi-weather-bot",
+      "relationship": "references"
+    }
+  ]
+}

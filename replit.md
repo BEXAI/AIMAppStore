@@ -90,6 +90,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `GET /api/llm/schemas` — Machine-readable catalog of LLM API endpoints
 - `GET /.well-known/ai-plugin.json` — AI plugin manifest for LLM agent discovery
 - `GET /robots.txt` — Robots.txt for crawlers (served at root, not under /api)
+- `POST /api/admin/import` — Bulk data import endpoint (ADMIN_API_KEY auth via X-Admin-Api-Key header, supports `?dryRun=true`, 10MB body limit, 5 req/min rate limit). Upserts categories, spaces, listings, wiki articles, glossary terms, tags, entity links in a single transaction with automatic count recalculation.
 
 ## Production Features
 
@@ -117,6 +118,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 - `pnpm --filter @workspace/aimappstore run dev` — run frontend dev server
+- `pnpm --filter @workspace/scripts run bulk-import <path-to-json>` — CLI bulk import (requires ADMIN_API_KEY env var, optional --dry-run flag)
 
 ## Seed Data
 

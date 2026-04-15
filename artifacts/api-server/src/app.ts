@@ -159,6 +159,16 @@ app.use("/api/profiles", (req, _res, next) => {
   next();
 });
 
+const adminImportLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many admin import requests, please try again later" },
+});
+
+app.use("/api/admin/import", express.json({ limit: "10mb" }), adminImportLimiter);
+
 const llmLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 60,
