@@ -13,12 +13,12 @@ import { Navbar, Footer } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRoute, Link } from "wouter";
-import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash, BookOpen, BookA, Flag, Shield } from "lucide-react";
+import { ExternalLink, Github, Star, AlertCircle, Share2, Tag, Hash, BookOpen, BookA, Flag, Shield, Check, Download } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { Badge } from "@/components/ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/react";
-import { useMemo } from "react";
+import { useMemo, useState, useCallback } from "react";
 import { SeoHead, buildBreadcrumbs } from "@/components/seo-head";
 
 export default function Listing() {
@@ -87,6 +87,8 @@ export default function Listing() {
     return items.length > 0 ? items : undefined;
   }, [listing, breadcrumbs]);
 
+  const [shareCopied, setShareCopied] = useState(false);
+
   const handleStar = () => {
     if (!id) return;
     toggleStar.mutate({ id }, {
@@ -96,6 +98,18 @@ export default function Listing() {
       }
     });
   };
+
+  const handleShare = useCallback(() => {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title: listing?.title ?? "AIMAPPSTORE", url }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(url).then(() => {
+        setShareCopied(true);
+        setTimeout(() => setShareCopied(false), 2000);
+      }).catch(() => {});
+    }
+  }, [listing]);
 
   if (isLoading) {
     return (
@@ -198,9 +212,19 @@ export default function Listing() {
               </p>
 
               <div className="flex flex-wrap gap-4 border-y-2 border-black/10 py-6 mb-8 font-mono">
-                <Button size="lg" className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white text-lg">
-                  {listing.isFree ? "Get — Free" : `Buy — $${listing.price}`}
-                </Button>
+                {(listing.demoUrl || listing.repoUrl) ? (
+                  <Button asChild size="lg" className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none flex-1 sm:flex-none bg-green-600 hover:bg-green-700 text-white text-lg">
+                    <a href={(listing.demoUrl || listing.repoUrl)!} target="_blank" rel="noopener noreferrer">
+                      <Download className="w-5 h-5 mr-2" />
+                      {listing.isFree ? "Get — Free" : `Buy — $${listing.price}`}
+                    </a>
+                  </Button>
+                ) : (
+                  <Button size="lg" disabled className="rounded-none border-2 border-black font-bold shadow-xs flex-1 sm:flex-none bg-green-600 text-white text-lg opacity-60 cursor-not-allowed">
+                    <Download className="w-5 h-5 mr-2" />
+                    {listing.isFree ? "Get — Free" : `Buy — $${listing.price}`}
+                  </Button>
+                )}
                 {listing.demoUrl && (
                   <Button asChild size="lg" className="rounded-none border-2 border-black font-bold shadow-xs hover:translate-y-px hover:translate-x-px hover:shadow-none flex-1 sm:flex-none">
                     <a href={listing.demoUrl} target="_blank" rel="noopener noreferrer">
@@ -376,8 +400,16 @@ export default function Listing() {
               </div>
             </div>
             
-            <Button variant="outline" className="w-full rounded-none border-2 border-black font-bold font-mono py-6">
-              <Share2 className="w-4 h-4 mr-2" /> Share Listing
+            <Button
+              variant="outline"
+              onClick={handleShare}
+              className="w-full rounded-none border-2 border-black font-bold font-mono py-6"
+            >
+              {shareCopied ? (
+                <><Check className="w-4 h-4 mr-2 text-green-600" /> Link Copied!</>
+              ) : (
+                <><Share2 className="w-4 h-4 mr-2" /> Share Listing</>
+              )}
             </Button>
 
             <a
