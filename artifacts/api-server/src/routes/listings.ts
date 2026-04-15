@@ -75,6 +75,10 @@ router.get("/listings", async (req, res) => {
       }
     }
 
+    if (category) {
+      conditions.push(eq(listingsTable.categorySlug, category));
+    }
+
     if (space) {
       conditions.push(eq(listingsTable.spaceSlug, space));
     }

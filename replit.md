@@ -122,11 +122,14 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 
 ## Seed Data
 
-- 14 spaces, 25 marketplace listings with structured metadata, 33 tags, 39 wiki articles, 56 glossary terms, 51 entity links
-- Every space has at least 3 wiki articles — no empty spaces
+- **550 listings** across 38 categories and 25 spaces, imported from 3 curated sources:
+  - `scripts/data/bootstrap-import.json` (278 listings) — GitHub awesome lists (e2b-dev/awesome-ai-agents, awesome-vibecoded-apps, Kalshi bots)
+  - `scripts/data/reddit-import.json` (46 listings) — Reddit-sourced tools (Ollama, n8n, Claude Code, MCP servers, etc.)
+  - `scripts/data/google-import.json` (200 listings) — Google-researched tools across writing, media, voice, music, support, sales, legal, healthcare, finance, HR, design, security, translation, ML platforms
+- **54 wiki articles**, **74 glossary terms**, **98 entity links**, **117 tags**
+- Import pipeline: `pnpm --filter @workspace/scripts run bulk-import <path-to-json> --local [--dry-run]` — idempotent upserts, no duplicates
 - Content expansion script: `pnpm --filter @workspace/scripts run seed:content`
 - All new content is cross-referenced: wiki articles have `relatedSlugs`, glossary terms have `relatedWikiSlugs`
-- All 14 spaces have enriched sidebar content with links to key wiki articles
 - Featured listings across multiple spaces
 - Listings include JSONB metadata (model, framework, language, license, etc.)
 
