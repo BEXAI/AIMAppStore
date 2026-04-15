@@ -5,7 +5,9 @@ import { ListingCard } from "@/components/listing-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Star, Library } from "lucide-react";
 import { useAuth } from "@clerk/react";
-import { Redirect } from "wouter";
+import { Link } from "wouter";
+import { LogIn } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Starred() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -15,7 +17,22 @@ export default function Starred() {
   });
 
   if (isLoaded && !isSignedIn) {
-    return <Redirect to="/sign-in" />;
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <Navbar />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center max-w-md">
+            <LogIn className="w-16 h-16 mx-auto mb-4 text-primary" />
+            <h1 className="text-3xl font-display font-black mb-2">Sign In Required</h1>
+            <p className="font-mono text-muted-foreground mb-6">You need to sign in to view your starred tools.</p>
+            <Button asChild className="rounded-none border-2 border-black font-bold">
+              <Link href="/sign-in#/starred">Sign In</Link>
+            </Button>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
   }
 
   return (

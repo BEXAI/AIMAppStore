@@ -42,7 +42,7 @@ export default function Account() {
             <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
             <h1 className="text-2xl font-bold mb-2">Sign In Required</h1>
             <p className="text-muted-foreground mb-6">You need to be signed in to view your account.</p>
-            <Link href="/sign-in" className="text-primary hover:underline font-bold">Sign In</Link>
+            <Link href="/sign-in#/account" className="text-primary hover:underline font-bold">Sign In</Link>
           </div>
         </main>
         <Footer />
@@ -210,7 +210,7 @@ export default function Account() {
                 <Button
                   variant="destructive"
                   className="rounded-none border-2 border-black font-bold"
-                  onClick={() => signOut()}
+                  onClick={() => signOut({ redirectUrl: "/" })}
                 >
                   <LogOut className="w-4 h-4 mr-2" /> Sign Out
                 </Button>

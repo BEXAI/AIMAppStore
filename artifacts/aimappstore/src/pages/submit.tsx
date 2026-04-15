@@ -75,7 +75,7 @@ export default function Submit() {
             <h1 className="text-3xl font-display font-black mb-2">Sign In Required</h1>
             <p className="font-mono text-muted-foreground mb-6">You need to sign in to submit a tool to the marketplace.</p>
             <Button asChild className="rounded-none border-2 border-black font-bold">
-              <Link href="/sign-in">Sign In</Link>
+              <Link href="/sign-in#/submit">Sign In</Link>
             </Button>
           </div>
         </main>
