@@ -374,24 +374,72 @@ export async function dryRunImport(payload: BulkImportPayload): Promise<{
   const wikiSlugs = new Set(existingSlugs.wikiArticles);
   const glossarySlugs = new Set(existingSlugs.glossaryTerms);
 
+  let tagsCounts: EntityCounts;
+  if (payload.tags.length > 0) {
+    const tagSlugs = payload.tags.map((t) => t.slug ?? slugify(t.name, { lower: true, strict: true }));
+    const existing = await db.select({ slug: tagsTable.slug }).from(tagsTable).where(inArray(tagsTable.slug, tagSlugs));
+    const existingSet = new Set(existing.map((e) => e.slug));
+    tagsCounts = projectCounts(payload.tags, (t) => existingSet.has(t.slug ?? slugify(t.name, { lower: true, strict: true })));
+  } else {
+    tagsCounts = zeroCounts(0);
+  }
+
+  const entityLinksCounts = await projectEntityLinkCounts(payload, listingSlugs, wikiSlugs, glossarySlugs);
+
   const summary: ImportSummary = {
     categories: projectCounts(payload.categories, (c) => catSlugs.has(c.slug)),
     spaces: projectCounts(payload.spaces, (s) => spaceSlugs.has(s.slug)),
     listings: projectCounts(payload.listings, (l) => listingSlugs.has(l.slug ?? makeListingSlug(l.title))),
     wikiArticles: projectCounts(payload.wikiArticles, (a) => wikiSlugs.has(a.slug)),
     glossaryTerms: projectCounts(payload.glossaryTerms, (t) => glossarySlugs.has(t.slug)),
-    entityLinks: zeroCounts(payload.entityLinks.length),
-    tags: projectCounts(payload.tags, () => false),
+    entityLinks: entityLinksCounts,
+    tags: tagsCounts,
   };
 
-  if (payload.tags.length > 0) {
-    const tagSlugs = payload.tags.map((t) => t.slug ?? slugify(t.name, { lower: true, strict: true }));
-    const existing = await db.select({ slug: tagsTable.slug }).from(tagsTable).where(inArray(tagsTable.slug, tagSlugs));
-    const existingSet = new Set(existing.map((e) => e.slug));
-    summary.tags = projectCounts(payload.tags, (t) => existingSet.has(t.slug ?? slugify(t.name, { lower: true, strict: true })));
+  return { valid: true, summary };
+}
+
+async function projectEntityLinkCounts(
+  payload: BulkImportPayload,
+  existingListingSlugs: Set<string>,
+  existingWikiSlugs: Set<string>,
+  existingGlossarySlugs: Set<string>,
+): Promise<EntityCounts> {
+  if (payload.entityLinks.length === 0) return zeroCounts(0);
+
+  const newListingSlugs = new Set(payload.listings.map((l) => l.slug ?? makeListingSlug(l.title)));
+  const newWikiSlugs = new Set(payload.wikiArticles.map((a) => a.slug));
+  const newGlossarySlugs = new Set(payload.glossaryTerms.map((t) => t.slug));
+
+  function entityExists(type: string, slug: string): boolean {
+    if (type === "listing") return existingListingSlugs.has(slug) || newListingSlugs.has(slug);
+    if (type === "wiki") return existingWikiSlugs.has(slug) || newWikiSlugs.has(slug);
+    if (type === "glossary") return existingGlossarySlugs.has(slug) || newGlossarySlugs.has(slug);
+    return false;
   }
 
-  return { valid: true, summary };
+  const existingLinkKeys = new Set<string>();
+  const allLinks = await db.select({
+    key: sql<string>`source_type || '|' || source_slug || '|' || target_type || '|' || target_slug || '|' || relationship`,
+  }).from(entityLinksTable);
+  for (const l of allLinks) existingLinkKeys.add(l.key);
+
+  let created = 0;
+  let updated = 0;
+  let skipped = 0;
+
+  for (const link of payload.entityLinks) {
+    if (!entityExists(link.sourceType, link.sourceSlug) || !entityExists(link.targetType, link.targetSlug)) {
+      skipped++;
+      continue;
+    }
+
+    const linkKey = `${link.sourceType}|${link.sourceSlug}|${link.targetType}|${link.targetSlug}|${link.relationship}`;
+    if (existingLinkKeys.has(linkKey)) updated++;
+    else created++;
+  }
+
+  return { created, updated, skipped, total: payload.entityLinks.length };
 }
 
 function projectCounts<T>(items: T[], isExisting: (item: T) => boolean): EntityCounts {
