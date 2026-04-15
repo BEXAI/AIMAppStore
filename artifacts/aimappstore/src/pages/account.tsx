@@ -167,7 +167,7 @@ export default function Account() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div>
-                    <label className="text-sm font-semibold mb-2 block flex items-center gap-2" style={{ color: "#4a3f37" }}>
+                    <label className="text-sm font-semibold mb-2 flex items-center gap-2" style={{ color: "#4a3f37" }}>
                       <Github className="w-4 h-4" /> GitHub URL
                     </label>
                     <Input
@@ -179,7 +179,7 @@ export default function Account() {
                     />
                   </div>
                   <div>
-                    <label className="text-sm font-semibold mb-2 block flex items-center gap-2" style={{ color: "#4a3f37" }}>
+                    <label className="text-sm font-semibold mb-2 flex items-center gap-2" style={{ color: "#4a3f37" }}>
                       <Globe className="w-4 h-4" /> Website URL
                     </label>
                     <Input

@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { starsTable, listingsTable } from "@workspace/db";
-import { eq, and, sql } from "drizzle-orm";
+import { starsTable, listingsTable, categoriesTable, spacesTable } from "@workspace/db";
+import { eq, and, sql, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { ToggleListingStarParams, GetListingStarStatusParams } from "@workspace/api-zod";
 import { apiCache } from "../utils/cache";
@@ -138,13 +138,26 @@ router.get("/stars/my", async (req, res) => {
     const listings = await db
       .select()
       .from(listingsTable)
-      .where(sql`${listingsTable.id} = ANY(${listingIds})`);
+      .where(inArray(listingsTable.id, listingIds));
+
+    const uniqueCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
+      : [];
+    const catMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+    const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const spaces = uniqueSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, uniqueSpaceSlugs))
+      : [];
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
 
     return void res.json(
       listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
-        category: l.categorySlug,
+        category: l.spaceSlug && spaceMap.has(l.spaceSlug) ? spaceMap.get(l.spaceSlug)! : catMap.get(l.categorySlug) ?? l.categorySlug,
+        space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
       }))
     );
   } catch (err) {

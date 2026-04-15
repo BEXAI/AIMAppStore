@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { sellersTable, listingsTable, starsTable } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { sellersTable, listingsTable, starsTable, categoriesTable, spacesTable } from "@workspace/db";
+import { eq, sql, inArray } from "drizzle-orm";
 import { getAuth } from "@clerk/express";
 import { GetProfileParams, UpdateProfileParams, UpdateProfileBody } from "@workspace/api-zod";
 
@@ -51,6 +51,18 @@ router.get("/profiles/:clerkUserId", async (req, res) => {
       .where(eq(listingsTable.sellerClerkId, clerkUserId))
       .orderBy(sql`${listingsTable.createdAt} DESC`);
 
+    const uniqueCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const categories = uniqueCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, uniqueCatSlugs))
+      : [];
+    const catMap = new Map(categories.map((c) => [c.slug, c.name]));
+
+    const uniqueSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const spaces = uniqueSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, uniqueSpaceSlugs))
+      : [];
+    const spaceMap = new Map(spaces.map((s) => [s.slug, s.name]));
+
     const [starRow] = await db
       .select({ total: sql<number>`sum(${listingsTable.starCount})::int` })
       .from(listingsTable)
@@ -67,7 +79,8 @@ router.get("/profiles/:clerkUserId", async (req, res) => {
       listings: listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
-        category: l.categorySlug,
+        category: l.spaceSlug && spaceMap.has(l.spaceSlug) ? spaceMap.get(l.spaceSlug)! : catMap.get(l.categorySlug) ?? l.categorySlug,
+        space: l.spaceSlug ? { slug: l.spaceSlug, name: spaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
       })),
       totalStars: starRow?.total ?? 0,
       totalListings: listings.length,
@@ -136,6 +149,18 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
       .from(listingsTable)
       .where(eq(listingsTable.sellerClerkId, clerkUserId));
 
+    const patchCatSlugs = [...new Set(listings.map((l) => l.categorySlug))];
+    const patchCategories = patchCatSlugs.length > 0
+      ? await db.select().from(categoriesTable).where(inArray(categoriesTable.slug, patchCatSlugs))
+      : [];
+    const patchCatMap = new Map(patchCategories.map((c) => [c.slug, c.name]));
+
+    const patchSpaceSlugs = [...new Set(listings.map((l) => l.spaceSlug).filter(Boolean))] as string[];
+    const patchSpaces = patchSpaceSlugs.length > 0
+      ? await db.select().from(spacesTable).where(inArray(spacesTable.slug, patchSpaceSlugs))
+      : [];
+    const patchSpaceMap = new Map(patchSpaces.map((s) => [s.slug, s.name]));
+
     const [starRow] = await db
       .select({ total: sql<number>`sum(${listingsTable.starCount})::int` })
       .from(listingsTable)
@@ -152,7 +177,8 @@ router.patch("/profiles/:clerkUserId", async (req, res) => {
       listings: listings.map((l) => ({
         ...l,
         price: l.price ? parseFloat(l.price) : null,
-        category: l.categorySlug,
+        category: l.spaceSlug && patchSpaceMap.has(l.spaceSlug) ? patchSpaceMap.get(l.spaceSlug)! : patchCatMap.get(l.categorySlug) ?? l.categorySlug,
+        space: l.spaceSlug ? { slug: l.spaceSlug, name: patchSpaceMap.get(l.spaceSlug) ?? l.spaceSlug } : null,
       })),
       totalStars: starRow?.total ?? 0,
       totalListings: listings.length,

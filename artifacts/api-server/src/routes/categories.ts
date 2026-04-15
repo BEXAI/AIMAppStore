@@ -34,10 +34,10 @@ router.get("/categories", async (req, res) => {
 
     apiCache.set("categories", result, 600);
     res.set("Cache-Control", "public, max-age=600");
-    res.json(result);
+    return void res.json(result);
   } catch (err) {
     req.log.error({ err }, "Error fetching categories");
-    res.status(500).json({ error: "Internal server error" });
+    return void res.status(500).json({ error: "Internal server error" });
   }
 });
 
