@@ -1,12 +1,6 @@
-import { pgTable, text, serial, integer, timestamp, index, customType } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
-
-const tsvector = customType<{ data: string }>({
-  dataType() {
-    return "tsvector";
-  },
-});
 
 export const wikiArticlesTable = pgTable("wiki_articles", {
   id: serial("id").primaryKey(),
@@ -23,11 +17,9 @@ export const wikiArticlesTable = pgTable("wiki_articles", {
   viewCount: integer("view_count").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-  searchTsv: tsvector("search_tsv"),
 }, (table) => [
   index("wiki_articles_space_slug_idx").on(table.spaceSlug),
   index("wiki_articles_category_idx").on(table.category),
-  index("wiki_articles_fts_idx").using("gin", table.searchTsv),
 ]);
 
 export const insertWikiArticleSchema = createInsertSchema(wikiArticlesTable).omit({

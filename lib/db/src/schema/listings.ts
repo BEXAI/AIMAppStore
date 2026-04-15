@@ -1,12 +1,6 @@
-import { pgTable, text, serial, integer, boolean, numeric, timestamp, jsonb, index, customType } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, numeric, timestamp, jsonb, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
-
-const tsvector = customType<{ data: string }>({
-  dataType() {
-    return "tsvector";
-  },
-});
 
 export const listingsTable = pgTable("listings", {
   id: serial("id").primaryKey(),
@@ -32,7 +26,6 @@ export const listingsTable = pgTable("listings", {
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-  searchTsv: tsvector("search_tsv"),
 }, (table) => [
   index("listings_category_slug_idx").on(table.categorySlug),
   index("listings_space_slug_idx").on(table.spaceSlug),
@@ -41,7 +34,6 @@ export const listingsTable = pgTable("listings", {
   index("listings_is_featured_idx").on(table.isFeatured),
   index("listings_star_count_idx").on(table.starCount),
   index("listings_tags_gin_idx").using("gin", table.tags),
-  index("listings_fts_idx").using("gin", table.searchTsv),
 ]);
 
 export const insertListingSchema = createInsertSchema(listingsTable).omit({

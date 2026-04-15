@@ -25,8 +25,8 @@ router.get("/wiki", async (req, res) => {
         );
       } else {
         const tsq = buildPrefixTsquery(search);
-        conditions.push(sql`${wikiArticlesTable.searchTsv} @@ ${tsq}`);
-        searchRank = sql<number>`ts_rank(${wikiArticlesTable.searchTsv}, ${tsq})`;
+        conditions.push(sql`search_tsv @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(search_tsv, ${tsq})`;
       }
     }
 

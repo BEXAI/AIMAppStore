@@ -102,7 +102,7 @@ A marketplace website for AI Agents, Kalshi Bot agents, Vibe-Coded Apps, and AI 
 - Request body size limit (1MB) on API server
 - SPA routing with catch-all rewrite for static deployment (configured in artifact.toml `[[services.production.rewrites]]`)
 - Clerk FAPI proxy for production auth on custom domains
-- Production DB migration runs automatically during deployment build (Drizzle push + FTS indexes in API server artifact.toml)
+- FTS (full-text search) is managed entirely at runtime via `lib/db/scripts/fts-indexes.sql` — NOT in Drizzle schema (to avoid pg_dump/restore failures during deployment). The `search_tsv` columns, triggers, functions, and GIN indexes are created by the FTS script at server startup. The production startup script (`start-production.sh`) runs only the FTS SQL then starts the server.
 - CORS hardened for production: explicit allowlist for `.replit.app`, `.replit.dev`, and `aimappstore.com` origins
 - License badges on listing cards (green shield with license name)
 - Report Content mailto link on listing detail pages

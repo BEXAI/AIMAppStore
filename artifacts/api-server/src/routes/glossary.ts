@@ -24,8 +24,8 @@ router.get("/glossary", async (req, res) => {
         );
       } else {
         const tsq = buildPrefixTsquery(search);
-        conditions.push(sql`${glossaryTermsTable.searchTsv} @@ ${tsq}`);
-        searchRank = sql<number>`ts_rank(${glossaryTermsTable.searchTsv}, ${tsq})`;
+        conditions.push(sql`search_tsv @@ ${tsq}`);
+        searchRank = sql<number>`ts_rank(search_tsv, ${tsq})`;
       }
     }
 
@@ -51,7 +51,7 @@ router.get("/glossary", async (req, res) => {
       rawTerms = await db.select().from(glossaryTermsTable).where(and(...conditions)).orderBy(orderExpr);
     }
 
-    const terms = rawTerms.map(({ searchTsv: _s, ...t }) => t);
+    const terms = rawTerms;
     if (conditions.length === 0) {
       apiCache.set("glossary:all", terms, 600);
       res.set("Cache-Control", "public, max-age=600");
@@ -94,8 +94,7 @@ router.get("/glossary/:slug", async (req, res) => {
       relationship: l.relationship,
     }));
 
-    const { searchTsv: _tsv, ...cleanTerm } = term;
-    return void res.json({ ...cleanTerm, relatedEntities });
+    return void res.json({ ...term, relatedEntities });
   } catch (err) {
     req.log.error({ err }, "Error fetching glossary term");
     return void res.status(500).json({ error: "Internal server error" });

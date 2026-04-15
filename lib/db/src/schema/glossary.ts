@@ -1,12 +1,6 @@
-import { pgTable, text, serial, timestamp, index, customType } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, index } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
-
-const tsvector = customType<{ data: string }>({
-  dataType() {
-    return "tsvector";
-  },
-});
 
 export const glossaryTermsTable = pgTable("glossary_terms", {
   id: serial("id").primaryKey(),
@@ -17,10 +11,8 @@ export const glossaryTermsTable = pgTable("glossary_terms", {
   relatedWikiSlugs: text("related_wiki_slugs").array().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
-  searchTsv: tsvector("search_tsv"),
 }, (table) => [
   index("glossary_terms_space_slug_idx").on(table.spaceSlug),
-  index("glossary_terms_fts_idx").using("gin", table.searchTsv),
 ]);
 
 export const insertGlossaryTermSchema = createInsertSchema(glossaryTermsTable).omit({

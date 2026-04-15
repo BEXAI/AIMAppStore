@@ -436,11 +436,11 @@ router.get("/llm/answer", async (req, res) => {
             spaceSlug: wikiArticlesTable.spaceSlug,
             tags: wikiArticlesTable.tags,
             updatedAt: wikiArticlesTable.updatedAt,
-            rank: sql<number>`ts_rank(${wikiArticlesTable.searchTsv}, ${tsq})`,
+            rank: sql<number>`ts_rank(search_tsv, ${tsq})`,
           })
           .from(wikiArticlesTable)
-          .where(sql`${wikiArticlesTable.searchTsv} @@ ${tsq}`)
-          .orderBy(desc(sql`ts_rank(${wikiArticlesTable.searchTsv}, ${tsq})`))
+          .where(sql`search_tsv @@ ${tsq}`)
+          .orderBy(desc(sql`ts_rank(search_tsv, ${tsq})`))
           .limit(10),
         db
           .select({
@@ -449,11 +449,11 @@ router.get("/llm/answer", async (req, res) => {
             definition: glossaryTermsTable.definition,
             spaceSlug: glossaryTermsTable.spaceSlug,
             updatedAt: glossaryTermsTable.updatedAt,
-            rank: sql<number>`ts_rank(${glossaryTermsTable.searchTsv}, ${tsq})`,
+            rank: sql<number>`ts_rank(search_tsv, ${tsq})`,
           })
           .from(glossaryTermsTable)
-          .where(sql`${glossaryTermsTable.searchTsv} @@ ${tsq}`)
-          .orderBy(desc(sql`ts_rank(${glossaryTermsTable.searchTsv}, ${tsq})`))
+          .where(sql`search_tsv @@ ${tsq}`)
+          .orderBy(desc(sql`ts_rank(search_tsv, ${tsq})`))
           .limit(10),
         db
           .select({
@@ -464,16 +464,16 @@ router.get("/llm/answer", async (req, res) => {
             spaceSlug: listingsTable.spaceSlug,
             tags: listingsTable.tags,
             updatedAt: listingsTable.updatedAt,
-            rank: sql<number>`ts_rank(${listingsTable.searchTsv}, ${tsq})`,
+            rank: sql<number>`ts_rank(search_tsv, ${tsq})`,
           })
           .from(listingsTable)
           .where(
             and(
               eq(listingsTable.status, "active"),
-              sql`${listingsTable.searchTsv} @@ ${tsq}`
+              sql`search_tsv @@ ${tsq}`
             )
           )
-          .orderBy(desc(sql`ts_rank(${listingsTable.searchTsv}, ${tsq})`))
+          .orderBy(desc(sql`ts_rank(search_tsv, ${tsq})`))
           .limit(10),
       ]);
 
